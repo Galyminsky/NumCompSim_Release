@@ -7,20 +7,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
 >
     <data/>
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/ncs_v2_paper"
         android:fitsSystemWindows="true"
-        android:fillViewport="true"
-        android:overScrollMode="never"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:scrollbars="none"
     >
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -48,7 +45,7 @@
                     android:minHeight="48dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                >
+                 android:foreground="?android:attr/selectableItemBackground">
                     <TextView
                         style="@style/TextAppearance.NcsV2.BackArrow"
                         android:layout_width="wrap_content"
@@ -61,7 +58,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_back"
                         android:textColor="@color/ncs_v2_primary"
@@ -73,7 +70,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="end"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_comparison_game_context"
@@ -100,8 +97,8 @@
                     android:layout_weight="1"
                 />
                 <ImageView
-                    android:layout_width="88dp"
-                    android:layout_height="88dp"
+                    android:layout_width="66dp"
+                    android:layout_height="66dp"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
                     android:src="@drawable/decor_sparkles"
@@ -111,15 +108,17 @@
             <FrameLayout
                 android:id="@+id/ncs_v2_comparison_expression_card"
                 android:layout_width="match_parent"
-                android:layout_height="150dp"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/ncs_v2_equation_height"
                 android:background="@drawable/ncs_v2_comparison_expression"
                 android:contentDescription="@string/ncs_v2_comparison_game_expression_accessibility"
                 android:paddingStart="@dimen/ncs_v2_space_12"
                 android:paddingEnd="@dimen/ncs_v2_space_12"
+                android:paddingTop="@dimen/ncs_v2_space_24"
+                android:paddingBottom="@dimen/ncs_v2_space_24"
                 android:layout_marginTop="@dimen/ncs_v2_space_8"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:layout_weight="1"
             >
                 <LinearLayout
                     android:id="@+id/ncs_v2_comparison_expression_row"
@@ -138,7 +137,7 @@
                         android:layout_weight="1"
                         android:gravity="end"
                         android:maxLines="1"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_rules_example_left"
                         android:textColor="@color/ncs_v2_expression_ink"
@@ -152,7 +151,7 @@
                         android:layout_marginStart="@dimen/ncs_v2_space_8"
                         android:layout_marginEnd="@dimen/ncs_v2_space_8"
                         android:maxLines="1"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_math_question_mark"
                         android:textColor="@color/ncs_v2_yellow"
@@ -165,7 +164,7 @@
                         android:layout_weight="1"
                         android:gravity="start"
                         android:maxLines="1"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_rules_example_right"
                         android:textColor="@color/ncs_v2_expression_ink"
@@ -176,7 +175,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_comparison_game_choose_sign"
                 android:textColor="@color/ncs_v2_ink"
@@ -201,14 +200,14 @@
                     android:background="@drawable/ncs_v2_answer_card"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_comparison_less_sign"
                     android:textColor="@color/ncs_v2_ink"
                     android:textSize="@dimen/ncs_v2_text_34"
                     android:elevation="6dp"
-                />
+                 android:foreground="?android:attr/selectableItemBackground"/>
                 <Space
                     android:layout_width="@dimen/ncs_v2_space_12"
                     android:layout_height="0dp"
@@ -221,14 +220,14 @@
                     android:background="@drawable/ncs_v2_answer_card"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_math_equals"
                     android:textColor="@color/ncs_v2_ink"
                     android:textSize="@dimen/ncs_v2_text_34"
                     android:elevation="6dp"
-                />
+                 android:foreground="?android:attr/selectableItemBackground"/>
                 <Space
                     android:layout_width="@dimen/ncs_v2_space_12"
                     android:layout_height="0dp"
@@ -241,14 +240,14 @@
                     android:background="@drawable/ncs_v2_answer_card"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_comparison_rules_example_sign"
                     android:textColor="@color/ncs_v2_yellow"
                     android:textSize="@dimen/ncs_v2_text_34"
                     android:elevation="6dp"
-                />
+                 android:foreground="?android:attr/selectableItemBackground"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -266,7 +265,7 @@
                     android:layout_width="@dimen/ncs_v2_space_32"
                     android:layout_height="@dimen/ncs_v2_space_32"
                     android:background="@drawable/ncs_v2_indicator_success"
-                    android:fontFamily="@font/ncs_v2_inter_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_checkmark"
@@ -278,8 +277,9 @@
                     android:id="@+id/ncs_v2_comparison_feedback_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center" android:minLines="2"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:gravity="center_vertical"
+                    android:minHeight="32dp"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_comparison_game_hint"
                     android:textColor="@color/ncs_v2_muted"
@@ -308,7 +308,7 @@
                         android:id="@+id/ncs_v2_comparison_game_stats_value"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_game_stats"
                         android:textColor="@color/ncs_v2_ink"
@@ -319,7 +319,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_bold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
                         android:textColor="@color/ncs_v2_primary"
                         android:textSize="@dimen/ncs_v2_text_15"
@@ -337,7 +337,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:fontFamily="@font/ncs_v2_nunito_bold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_time_left"
                         android:textColor="@color/ncs_v2_primary"
@@ -347,7 +347,7 @@
                         android:id="@+id/ncs_v2_comparison_game_time_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_game_time_preview"
                         android:textColor="@color/ncs_v2_ink"
@@ -371,6 +371,11 @@
                     android:background="@drawable/ncs_v2_progress_fill"
                 />
             </FrameLayout>
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_marginTop="@dimen/ncs_v2_space_8"
+            >
             <ImageView
                 android:layout_width="100dp"
                 android:layout_height="100dp"
@@ -378,14 +383,14 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/raccoon_timer"
                 android:id="@+id/ncs_v2_comparison_game_illustration"
-                android:layout_gravity="center_horizontal"
+                android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:layout_marginTop="@dimen/ncs_v2_space_8"
             />
+            </FrameLayout>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_comparison_game_encouragement"
@@ -395,5 +400,5 @@
                 android:layout_marginTop="@dimen/ncs_v2_space_8"
             />
         </LinearLayout>
-    </ScrollView>
+    </FrameLayout>
 </layout>

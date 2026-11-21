@@ -33,14 +33,14 @@
         <item name="ncs_v2_metric_preview_value">@string/ncs_v2_result_failure_accuracy_value</item>
     </style>
     <style name="TextAppearance.NcsV2" parent="@android:style/TextAppearance">
-        <item name="android:fontFamily">@font/ncs_v2_nunito_bold</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_bold</item>
         <item name="android:textColor">@color/ncs_v2_ink</item>
     </style>
     <style name="TextAppearance.NcsV2.Black" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_nunito_black</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_extrabold</item>
     </style>
     <style name="TextAppearance.NcsV2.ExtraBold" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_nunito_extrabold</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_extrabold</item>
     </style>
     <style name="TextAppearance.NcsV2.Hero" parent="TextAppearance.NcsV2.ExtraBold">
         <item name="android:textSize">@dimen/ncs_v2_text_36</item>
@@ -58,7 +58,7 @@
         <item name="android:lineSpacingMultiplier">1.15</item>
     </style>
     <style name="TextAppearance.NcsV2.Intro" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_nunito_semibold</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_semibold</item>
         <item name="android:textSize">@dimen/ncs_v2_text_18</item>
         <item name="android:lineSpacingMultiplier">1.35</item>
     </style>
@@ -81,15 +81,15 @@
         <item name="android:textSize">@dimen/ncs_v2_text_13</item>
     </style>
     <style name="TextAppearance.NcsV2.ForwardArrow" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_inter_bold</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_bold</item>
         <item name="android:textSize">@dimen/ncs_v2_text_24</item>
     </style>
     <style name="TextAppearance.NcsV2.BackArrow" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_inter_regular</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_regular</item>
         <item name="android:textSize">@dimen/ncs_v2_text_26</item>
     </style>
     <style name="TextAppearance.NcsV2.FeedbackSymbol" parent="TextAppearance.NcsV2">
-        <item name="android:fontFamily">@font/ncs_v2_inter_extrabold</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_extrabold</item>
         <item name="android:textSize">@dimen/ncs_v2_text_20</item>
     </style>
     <style name="NcsV2.View.TouchTarget" parent="@android:style/Widget">

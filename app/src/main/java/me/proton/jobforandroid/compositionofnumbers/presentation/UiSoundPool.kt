@@ -34,10 +34,13 @@ internal class UiSoundPool(context: Context, vararg sounds: Int) {
     fun play(sound: Int) {
         if (released) return
         val id = ids[sound] ?: return
+        // Every newer event supersedes an older event still waiting for its sample to load.
+        pending = null
         if (id in loaded) pool.play(id, 1f, 1f, 1, 0, 1f) else pending = id
     }
 
     fun release() {
+        if (released) return
         released = true
         pending = null
         pool.setOnLoadCompleteListener(null)

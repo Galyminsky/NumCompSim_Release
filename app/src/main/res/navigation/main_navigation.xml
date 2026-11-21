@@ -31,6 +31,42 @@
         <action
             android:id="@+id/action_mainHubFragment_to_fractionsLevelFragment"
             app:destination="@id/fractionsLevelFragment" />
+        <action android:id="@+id/action_mainHubFragment_to_equationsLevelFragment"
+            app:destination="@id/equationsLevelFragment" />
+    </fragment>
+
+    <fragment android:id="@+id/equationsLevelFragment"
+        android:name="me.proton.jobforandroid.compositionofnumbers.presentation.EquationsLevelFragment"
+        android:label="@string/equations_title" tools:layout="@layout/ncs_v2_equations_level">
+        <action android:id="@+id/action_equationsLevelFragment_to_equationsRulesFragment"
+            app:destination="@id/equationsRulesFragment" app:launchSingleTop="true" />
+    </fragment>
+    <fragment android:id="@+id/equationsGameFragment"
+        android:name="me.proton.jobforandroid.compositionofnumbers.presentation.EquationsGameFragment"
+        android:label="@string/equations_title" tools:layout="@layout/ncs_v2_equations_game">
+        <argument android:name="level" app:argType="string" />
+        <action android:id="@+id/action_equationsGameFragment_to_equationsResultFragment"
+            app:destination="@id/equationsResultFragment" app:launchSingleTop="true"
+            app:popUpTo="@id/equationsGameFragment" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:id="@+id/equationsResultFragment"
+        android:name="me.proton.jobforandroid.compositionofnumbers.presentation.EquationsResultFragment"
+        android:label="@string/equations_result_title" tools:layout="@layout/ncs_v2_equations_result">
+        <argument android:name="level" app:argType="string" />
+        <argument android:name="answeredCount" app:argType="integer" />
+        <argument android:name="correctCount" app:argType="integer" />
+        <argument android:name="newlyUnlocked" app:argType="string" android:defaultValue="" />
+        <argument android:name="progressSaved" app:argType="boolean" android:defaultValue="true" />
+        <action android:id="@+id/action_equationsResultFragment_to_equationsRulesFragment"
+            app:destination="@id/equationsRulesFragment" app:launchSingleTop="true"
+            app:popUpTo="@id/equationsLevelFragment" />
+    </fragment>
+    <fragment android:id="@+id/equationsRulesFragment"
+        android:name="me.proton.jobforandroid.compositionofnumbers.presentation.EquationsRulesFragment"
+        android:label="@string/equations_rules_title" tools:layout="@layout/ncs_v2_equations_rules">
+        <argument android:name="level" app:argType="string" />
+        <action android:id="@+id/action_equationsRulesFragment_to_equationsGameFragment"
+            app:destination="@id/equationsGameFragment" app:launchSingleTop="true" />
     </fragment>
 
     <fragment android:id="@+id/fractionsLevelFragment"

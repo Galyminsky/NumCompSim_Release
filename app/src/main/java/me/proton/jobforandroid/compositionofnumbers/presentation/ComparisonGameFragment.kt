@@ -176,6 +176,7 @@ class ComparisonGameFragment : Fragment() {
         }
         binding.ncsV2ComparisonCorrectIndicator.visibility = View.GONE
         binding.ncsV2ComparisonFeedbackText.setText(R.string.ncs_v2_comparison_game_hint)
+        binding.ncsV2ComparisonFeedbackText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_primary))
         renderStats()
     }
@@ -189,20 +190,28 @@ class ComparisonGameFragment : Fragment() {
             button.isEnabled = false
             button.isActivated = false
             if (buttonSign == sign && sign == correctSign) {
-                button.setBackgroundResource(R.drawable.ncs_v2_comparison_answer_card)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setBackgroundResource(R.drawable.ncs_v2_answer_correct)
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_ink))
             } else if (buttonSign == sign) {
                 button.setBackgroundResource(R.drawable.ncs_v2_answer_wrong)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_error))
             } else if (buttonSign == correctSign) {
-                button.setBackgroundResource(R.drawable.ncs_v2_comparison_answer_card)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setBackgroundResource(R.drawable.ncs_v2_answer_correct)
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_ink))
             }
         }
         val correct = requireNotNull(requireNotNull(session).lastAnswerCorrect)
-        binding.ncsV2ComparisonCorrectIndicator.visibility = if (correct) View.VISIBLE else View.GONE
-        binding.ncsV2ComparisonFeedbackText.text = explanation(question)
-        binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_muted))
+        binding.ncsV2ComparisonCorrectIndicator.apply {
+            visibility = View.VISIBLE
+            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_exclamation)
+            setBackgroundResource(if (correct) R.drawable.ncs_v2_indicator_success else R.drawable.ncs_v2_indicator_attention)
+            setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
+        }
+        binding.ncsV2ComparisonFeedbackText.apply {
+            setText(if (correct) R.string.fractions_answer_correct else R.string.fractions_answer_wrong)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
+        }
         renderStats()
     }
 
@@ -238,15 +247,6 @@ class ComparisonGameFragment : Fragment() {
                 }
             }
         }
-    }
-
-    private fun explanation(question: ComparisonQuestion): String {
-        val calculations = listOf(question.left, question.right)
-            .filterIsInstance<ComparisonSide.Expression>()
-            .joinToString("; ") { "${formatSide(it)} = ${it.value}" }
-        val comparison = "${question.leftValue} ${signSymbol(question.correctSign)} ${question.rightValue}"
-        return if (calculations.isEmpty()) comparison else
-            getString(R.string.ncs_v2_comparison_game_explanation_format, calculations, comparison)
     }
 
     private fun renderStats() {

@@ -66,7 +66,10 @@ class FractionsGameFragment : Fragment() {
             model.errorMessage?.let { message ->
                 if (errorDialog == null) {
                     errorDialog = AlertDialog.Builder(requireContext()).setMessage(message)
-                        .setCancelable(false).setPositiveButton(R.string.fractions_choose_again) { _, _ -> leaveGame() }
+                        .setCancelable(false).setPositiveButton(R.string.fractions_choose_again) { _, _ ->
+                            sounds?.play(R.raw.key_press)
+                            leaveGame()
+                        }
                         .create().also { it.show() }
                 }
             }

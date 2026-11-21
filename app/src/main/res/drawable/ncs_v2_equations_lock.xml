@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 205:838, original 20x20 SVG converted to Android VectorDrawable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp"
+    android:viewportWidth="20" android:viewportHeight="20">
+    <path android:fillColor="@android:color/transparent" android:strokeWidth="1.66667" android:strokeColor="@color/ncs_v2_muted"
+        android:pathData="M5.83333,8.33333H14.1667C15.0871,8.33333 15.8333,9.07952 15.8333,10V15.8333C15.8333,16.7538 15.0871,17.5 14.1667,17.5H5.83333C4.91286,17.5 4.16667,16.7538 4.16667,15.8333V10C4.16667,9.07952 4.91286,8.33333 5.83333,8.33333Z"/>
+    <path android:fillColor="@android:color/transparent" android:strokeWidth="1.66667" android:strokeLineCap="round" android:strokeColor="@color/ncs_v2_muted"
+        android:pathData="M6.66667,8.33333V5.83333C6.66667,4.94928 7.01786,4.10143 7.64298,3.47631C8.2681,2.85119 9.11595,2.5 10,2.5C10.8841,2.5 11.7319,2.85119 12.357,3.47631C12.9821,4.10143 13.3333,4.94928 13.3333,5.83333V8.33333"/>
+</vector>
