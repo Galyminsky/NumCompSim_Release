@@ -59,7 +59,7 @@
                 android:visibility="@{standalone ? View.VISIBLE : View.GONE}"
                 tools:visibility="gone"
             />
-            <LinearLayout
+            <LinearLayout android:baselineAligned="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/ncs_v2_feedback_height"

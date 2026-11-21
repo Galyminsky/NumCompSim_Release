@@ -21,9 +21,9 @@
                 <FrameLayout android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="12dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center">
                         <include layout="@layout/ncs_v2_fractions_rule_fraction" android:layout_width="44dp" android:layout_height="62dp" android:theme="@style/FractionsExample.TwoSevenths"/>
-                        <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:minWidth="32dp" android:gravity="center" android:textSize="27sp" android:text=" + "/>
+                        <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:minWidth="32dp" android:gravity="center" android:textSize="27sp" android:text="@string/ncs_v2_math_plus_spaced"/>
                         <include layout="@layout/ncs_v2_fractions_rule_fraction" android:layout_width="44dp" android:layout_height="62dp" android:theme="@style/FractionsExample.ThreeSevenths" android:layout_marginStart="6dp"/>
-                        <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="13dp" android:minWidth="32dp" android:gravity="center" android:textSize="27sp" android:text="="/>
+                        <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="13dp" android:minWidth="32dp" android:gravity="center" android:textSize="27sp" android:text="@string/ncs_v2_math_equals"/>
                         <include layout="@layout/ncs_v2_fractions_rule_fraction" android:layout_width="44dp" android:layout_height="62dp" android:theme="@style/FractionsExample.FiveSevenths" android:layout_marginStart="6dp"/>
                     </LinearLayout>
                 </FrameLayout>
@@ -38,7 +38,7 @@
                 <FrameLayout android:id="@+id/fractions_start" android:layout_width="match_parent" android:layout_height="60dp" android:background="@drawable/ncs_v2_primary_button" android:clickable="true" android:focusable="true" android:contentDescription="@string/fractions_start" android:foreground="?android:attr/selectableItemBackground">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical">
                         <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="20sp" android:textColor="@color/ncs_v2_paper" android:importantForAccessibility="no" android:text="@string/fractions_start"/>
-                        <TextView style="@style/TextAppearance.NcsV2.Fractions.Bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:textSize="24sp" android:textColor="@color/ncs_v2_paper" android:importantForAccessibility="no" android:text="→"/>
+                        <TextView style="@style/TextAppearance.NcsV2.Fractions.Bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:textSize="24sp" android:textColor="@color/ncs_v2_paper" android:importantForAccessibility="no" android:text="@string/ncs_v2_arrow_forward"/>
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>

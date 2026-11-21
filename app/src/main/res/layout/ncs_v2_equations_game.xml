@@ -11,7 +11,7 @@
         <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:minHeight="66dp" android:paddingEnd="78dp" android:text="@string/equations_solve" android:textSize="@dimen/ncs_v2_text_30" android:lineSpacingMultiplier="1.15" android:includeFontPadding="false"/>
+                    android:minHeight="66dp" android:paddingStart="0dp" android:paddingEnd="78dp" android:text="@string/equations_solve" android:textSize="@dimen/ncs_v2_text_30" android:lineSpacingMultiplier="1.15" android:includeFontPadding="false"/>
                 <TextView android:id="@+id/equations_expression" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/ncs_v2_equation_height" android:layout_marginTop="8dp"
                     android:padding="8dp" android:background="@drawable/ncs_v2_accent_outline" android:gravity="center"

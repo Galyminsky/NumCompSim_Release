@@ -12,6 +12,9 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LessonSelectionBinding
@@ -25,9 +28,18 @@ class NcsV2LessonSelectionFragment : Fragment() {
     private var colorAnimator: ValueAnimator? = null
     private var scaleAnimator: ValueAnimator? = null
     private var selectionStarted = false
+    private var selectionReady = false
     private val navigateAfterFeedback = Runnable {
-        if (_binding != null &&
+        selectionReady = true
+        completeSelection()
+    }
+
+    private fun completeSelection() {
+        if (selectionReady && _binding != null &&
+            viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            !parentFragmentManager.isStateSaved &&
             findNavController().currentDestination?.id == R.id.ncsV2LessonSelectionFragment) {
+            selectionReady = false
             findNavController().navigate(when (selectedOperation) {
                 Question.Operation.ADDITION -> R.id.action_ncsV2LessonSelectionFragment_to_welcomeFragment
                 Question.Operation.SUBTRACTION -> R.id.action_ncsV2LessonSelectionFragment_to_subtractionIntroFragment
@@ -51,6 +63,10 @@ class NcsV2LessonSelectionFragment : Fragment() {
         selectedOperation = savedInstanceState?.getString(SELECTED_OPERATION_KEY)
             ?.let(Question.Operation::valueOf) ?: selectedOperation
         selectionStarted = false
+        selectionReady = false
+        viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) = completeSelection()
+        })
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2BackButton.installButtonPressAnimation { !selectionStarted }
         binding.ncsV2StartAdditionButton.installButtonPressAnimation { !selectionStarted }

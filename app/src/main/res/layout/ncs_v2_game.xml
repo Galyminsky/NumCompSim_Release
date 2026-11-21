@@ -176,7 +176,7 @@
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_16"
                 />
-                <LinearLayout
+                <LinearLayout android:baselineAligned="false"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/ncs_v2_answer_height"
                     android:layout_marginTop="@dimen/ncs_v2_space_8"
@@ -223,7 +223,7 @@
                         app:pressed="@{feedbackVisible &amp;&amp; selectedOptionIndex == 2}"
                     />
                 </LinearLayout>
-                <LinearLayout
+                <LinearLayout android:baselineAligned="false"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/ncs_v2_answer_height"
                     android:layout_marginTop="@dimen/ncs_v2_space_8"

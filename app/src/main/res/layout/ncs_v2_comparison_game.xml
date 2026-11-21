@@ -286,7 +286,7 @@
                     android:textSize="@dimen/ncs_v2_text_15"
                 />
             </LinearLayout>
-            <LinearLayout
+            <LinearLayout android:baselineAligned="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
