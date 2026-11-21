@@ -3668,3 +3668,39 @@ SHA256 всех 313 существовавших файлов app/src до/по�
 - app/src/main/res/values-en/strings.xml
 - PROJECT_LOG.md
 
+## 21.11.2026 — «Уравнения»: мгновенная доступность всех уровней
+
+По требованию владельца снято условие обязательного последовательного прохождения уровней в разделе «Уравнения»:
+
+1. `EquationProgressStore.isUnlocked(level)` возвращает `true` для всех уровней (`TEST`, `EASY`, `NORMAL`, `HARD`), делая их доступными сразу без необходимости выполнять предыдущие уровни.
+2. В `EquationsLevelFragment` блокировки карточек (`disabled`, `alpha 0.72`, замок) сняты, все уровни отображаются как доступные с активными кликами.
+3. Сохранение достижений и максимального пройденного уровня (`highestUnlocked`, `recordCompletion`) в `EquationProgressStore` сохранено без изменений.
+4. Дизайн карточек, их размеры, цвета, навигация, генератор уравнений, таймеры и критерии прохождения не изменялись.
+5. Обновлён юнит-тест `EquationProgressStoreTest.kt` для соответствия новому контракту доступности `isUnlocked`.
+
+Изменённые файлы:
+- `app/src/main/java/me/proton/jobforandroid/compositionofnumbers/data/EquationProgressStore.kt`
+- `app/src/test/java/me/proton/jobforandroid/compositionofnumbers/EquationProgressStoreTest.kt`
+- `PROJECT_LOG.md`
+
+## 21.11.2026 — Корректировка вертикальной компоновки экрана «Сравни дроби» по эталонному макету
+
+Выполнена точная адаптация разметки экрана сравнения дробей `ncs_v2_fractions_game_comparison.xml`, `ncs_v2_fractions_game_feedback.xml` и `ncs_v2_fractions_footer_comparison.xml` под эталонный макет:
+
+1. Причина: верховые элементы (заголовок, карточка 2/4 = 1/2, надпись «Выбери правильный знак», варианты ответа `<`, `=`, `>` и блок обратной связи) образовывали единый непрерывный вертикальный поток, но футер не был привязан к нижней части экрана через гибкое пространство (`layout_weight="1"`), что создавало большой неиспользуемый зазор на экранах разной высоты.
+2. Исправление:
+   - Перенесён гибкий разделитель `<Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>` внутрь `ncs_v2_fractions_footer_comparison.xml` между шкалой прогресса (ProgressBar) и иллюстрацией енота.
+   - Включаемый футер (`fractions_footer`) получил `android:layout_height="0dp" android:layout_weight="1"`.
+   - Верхние блоки (карточка выражения, подпись выбора знака, варианты ответов, индикатор фидбека и статистика с таймером) размещены непрерывно друг за другом с отступами 12dp / 8dp.
+   - Иллюстрация енота (`raccoon_thinking`) и реплика-поддержка («Правильно! Продолжай!») зафиксированы в самом низу экрана.
+3. Ограничения соблюдены: Kotlin-код, математическая логика, навигация, цвета, шрифты, тени, анимации и другие упражнения раздела «Дроби» оставлены без изменений.
+
+Изменённые файлы:
+- `app/src/main/res/layout/ncs_v2_fractions_game_comparison.xml`
+- `app/src/main/res/layout/ncs_v2_fractions_game_feedback.xml`
+- `app/src/main/res/layout/ncs_v2_fractions_footer_comparison.xml`
+- `PROJECT_LOG.md`
+
+
+
+
