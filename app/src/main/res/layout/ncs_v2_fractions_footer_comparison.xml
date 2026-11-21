@@ -9,7 +9,7 @@
         <variable name="progress" type="int"/>
         <variable name="feedbackVisible" type="boolean"/>
     </data>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" tools:theme="@style/FractionsGamePreview">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" tools:theme="@style/FractionsGamePreview">
         <LinearLayout android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/ncs_v2_timer_height" android:gravity="center_vertical">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/fractions_statistics" android:textSize="20sp" tools:text="?attr/fractions_preview_statistics" android:text="@{statistics}"/>
@@ -21,6 +21,7 @@
             </LinearLayout>
         </LinearLayout>
         <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:id="@+id/fractions_progress" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="@dimen/ncs_v2_space_4" android:progressDrawable="@drawable/ncs_v2_progress_bar" android:indeterminate="false" android:max="100" android:progress="@{progress}" tools:progress="0" android:importantForAccessibility="no"/>
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginTop="@dimen/ncs_v2_space_4">
             <FrameLayout android:layout_width="120dp" android:layout_height="110dp">
                 <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/raccoon_timer" android:scaleType="fitCenter" android:contentDescription="@null" android:importantForAccessibility="no" android:visibility="@{feedbackVisible ? View.GONE : View.VISIBLE}" tools:visibility="?attr/fractions_preview_question_visibility"/>

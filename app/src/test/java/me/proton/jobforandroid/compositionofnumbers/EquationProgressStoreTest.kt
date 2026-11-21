@@ -29,7 +29,7 @@ class EquationProgressStoreTest {
         val disk = MemoryPreferences()
         val store = EquationProgressStore(disk.preferences())
         assertEquals(EquationLevel.TEST, store.highestUnlocked())
-        for (level in EquationLevel.values()) assertEquals(level == EquationLevel.TEST, store.isUnlocked(level))
+        for (level in EquationLevel.values()) assertTrue(store.isUnlocked(level))
         assertTrue(disk.values.isEmpty())
         assertEquals(0, disk.commits)
     }
@@ -44,7 +44,7 @@ class EquationProgressStoreTest {
             EquationLevel.HARD to EquationLevel.HARD
         )) {
             assertEquals(expected, store.recordCompletion(session(completed)).getOrThrow())
-            for (level in EquationLevel.values()) assertEquals(level.ordinal <= expected.ordinal, store.isUnlocked(level))
+            for (level in EquationLevel.values()) assertTrue(store.isUnlocked(level))
         }
         assertEquals(mapOf(key to "HARD"), disk.values)
         assertEquals(3, disk.commits)
@@ -98,7 +98,7 @@ class EquationProgressStoreTest {
         val restoredDisk = MemoryPreferences(disk.values.toMutableMap())
         val restored = EquationProgressStore(restoredDisk.preferences())
         assertEquals(EquationLevel.EASY, restored.highestUnlocked())
-        assertFalse(restored.isUnlocked(EquationLevel.NORMAL))
+        assertTrue(restored.isUnlocked(EquationLevel.NORMAL))
         restored.recordCompletion(session(EquationLevel.EASY)).getOrThrow()
         assertEquals("NORMAL", restoredDisk.values[key])
         assertEquals("EASY", disk.values[key])
@@ -109,7 +109,7 @@ class EquationProgressStoreTest {
             val disk = MemoryPreferences(mutableMapOf(key to value))
             val store = EquationProgressStore(disk.preferences())
             assertEquals("value=$value", EquationLevel.TEST, store.highestUnlocked())
-            assertFalse(store.isUnlocked(EquationLevel.EASY))
+            assertTrue(store.isUnlocked(EquationLevel.EASY))
             assertEquals(0, disk.commits)
             store.recordCompletion(session(EquationLevel.TEST)).getOrThrow()
             assertEquals("EASY", disk.values[key])

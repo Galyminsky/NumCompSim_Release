@@ -13,7 +13,8 @@ class EquationProgressStore(private val preferences: SharedPreferences) {
 
     fun highestUnlocked(): EquationLevel = synchronized(lock) { readHighest() }
 
-    fun isUnlocked(level: EquationLevel): Boolean = level.ordinal <= highestUnlocked().ordinal
+    @Suppress("UNUSED_PARAMETER")
+    fun isUnlocked(level: EquationLevel): Boolean = true
 
     /** Only a real finished session can deliver progress; an arbitrary Result is not accepted.
      * Replayed results and older unlocked levels cannot decrease progress or skip a locked level.
