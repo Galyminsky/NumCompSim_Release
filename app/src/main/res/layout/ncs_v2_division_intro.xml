@@ -51,7 +51,7 @@
                     android:text="@string/ncs_v2_division"
                     android:lineSpacingMultiplier="1.08"
                 />
-                <TextView
+                <TextView android:layout_gravity="center_horizontal" android:gravity="center"
                     style="@style/TextAppearance.NcsV2.Intro"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ncs_v2_nunito_bold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_together"
                 android:textColor="@color/ncs_v2_ink"
@@ -85,14 +85,13 @@
                 android:clipToPadding="false"
                 android:layout_weight="1"
             >
-                <ImageView
-                    android:layout_width="match_parent"
+                <ImageView android:layout_gravity="center_horizontal"
+                    android:layout_width="252dp"
                     android:layout_height="match_parent"
                     android:src="@drawable/raccoon_welcome"
                     android:scaleType="fitCenter"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
-                    android:layout_gravity="center|bottom"
                 />
                 <ImageView
                     android:layout_width="110dp"
@@ -120,7 +119,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_how_it_works"
                     android:textColor="@color/ncs_v2_primary"
@@ -139,7 +138,7 @@
                     <TextView
                         android:layout_width="27dp"
                         android:layout_height="match_parent"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_multiplication_intro_result_number"
@@ -150,7 +149,7 @@
                         android:layout_width="19dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="11dp"
-                        android:fontFamily="@font/ncs_v2_inter_regular"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_regular"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_math_divide"
@@ -161,7 +160,7 @@
                         android:layout_width="27dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="11dp"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_multiplication_intro_first_number"
@@ -172,7 +171,7 @@
                         android:layout_width="19dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="11dp"
-                        android:fontFamily="@font/ncs_v2_inter_regular"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_regular"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_math_equals"
@@ -184,7 +183,7 @@
                         android:layout_height="64dp"
                         android:layout_marginStart="11dp"
                         android:background="@drawable/ncs_v2_addition_number"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_multiplication_intro_second_number"
@@ -200,7 +199,7 @@
                     android:clipChildren="false"
                     android:clipToPadding="false"
                 >
-                    <TextView
+                    <TextView android:layout_gravity="center_horizontal" android:gravity="center"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/ncs_v2_nunito_semibold"
@@ -215,6 +214,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="22dp"
                         android:baselineAligned="true"
+                        android:gravity="center_horizontal"
                         android:orientation="horizontal"
                         android:clipChildren="false"
                         android:clipToPadding="false"
@@ -268,7 +268,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_choose_level_first"
@@ -289,7 +289,7 @@
                     android:orientation="horizontal"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                >
+                 android:foreground="?android:attr/selectableItemBackground">
                     <TextView
                         style="@style/TextAppearance.NcsV2.Action"
                         android:layout_width="wrap_content"

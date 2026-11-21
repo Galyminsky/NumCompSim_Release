@@ -82,7 +82,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_game_result"
                     android:textColor="@color/ncs_v2_ink"
@@ -92,7 +92,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/ncs_v2_badge_height"
                     android:background="@drawable/ncs_v2_indicator_neutral"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:paddingStart="@dimen/ncs_v2_space_12"
@@ -114,13 +114,13 @@
             >
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="146dp"
+                    android:layout_height="160dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                 >
                     <ImageView
                         android:id="@+id/ncs_v2_comparison_result_face"
-                        android:layout_width="154dp"
+                        android:layout_width="168dp"
                         android:layout_height="match_parent"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter"
@@ -162,7 +162,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/ncs_v2_space_8"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@{descriptionText}"
@@ -224,7 +224,7 @@
                 android:clipToPadding="false"
             >
                 <ImageView
-                    android:layout_width="180dp"
+                    android:layout_width="220dp"
                     android:layout_height="148dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
@@ -249,7 +249,7 @@
                     android:orientation="horizontal"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                >
+                 android:foreground="?android:attr/selectableItemBackground">
                     <TextView
                         style="@style/TextAppearance.NcsV2.Action"
                         android:layout_width="wrap_content"
@@ -276,13 +276,13 @@
                     android:layout_height="@dimen/ncs_v2_button_height"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/ncs_v2_secondary_button"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_comparison_result_choose_level"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_20"
-                />
+                 android:foreground="?android:attr/selectableItemBackground"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

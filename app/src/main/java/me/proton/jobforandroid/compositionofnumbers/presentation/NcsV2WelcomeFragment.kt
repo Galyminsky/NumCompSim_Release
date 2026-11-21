@@ -50,6 +50,7 @@ class NcsV2WelcomeFragment : Fragment() {
 
     private fun showDocuments() {
         if (documentDialog?.isShowing == true) return
+        sounds?.play(R.raw.key_press)
         val context = requireContext()
         val dialogView = layoutInflater.inflate(R.layout.ncs_v2_documents_dialog, null)
         val privacyTab = dialogView.findViewById<TextView>(R.id.ncs_v2_privacy_tab)
@@ -103,8 +104,8 @@ class NcsV2WelcomeFragment : Fragment() {
             termsTab.setTextColor(ContextCompat.getColor(context, if (privacySelected) R.color.ncs_v2_muted else R.color.ncs_v2_primary))
             scrollView.scrollTo(0, 0)
         }
-        privacyTab.setOnClickListener { selectDocument(R.string.privacy_policy_full_text) }
-        termsTab.setOnClickListener { selectDocument(R.string.terms_and_conditions_full_text) }
+        privacyTab.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.privacy_policy_full_text) }
+        termsTab.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.terms_and_conditions_full_text) }
         selectDocument(R.string.privacy_policy_full_text)
         val dialog = Dialog(context).apply {
             setContentView(dialogView)
@@ -112,7 +113,7 @@ class NcsV2WelcomeFragment : Fragment() {
             setOnDismissListener { documentDialog = null }
         }
         dialogView.findViewById<TextView>(R.id.ncs_v2_document_close_button)
-            .setOnClickListener { dialog.dismiss() }
+            .setOnClickListener { sounds?.play(R.raw.key_press); dialog.dismiss() }
         documentDialog = dialog
         dialog.show()
         dialog.window?.setLayout(

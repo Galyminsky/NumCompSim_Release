@@ -60,7 +60,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/ncs_v2_nunito_semibold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                     android:includeFontPadding="false"
                     android:lineSpacingMultiplier="1.35"
                     android:text="@string/ncs_v2_comparison_rules_instruction"
@@ -80,7 +80,7 @@
                 android:layout_weight="1"
             >
                 <ImageView
-                    android:layout_width="match_parent"
+                    android:layout_width="252dp" android:layout_gravity="center_horizontal"
                     android:layout_height="match_parent"
                     android:src="@drawable/raccoon_thinking"
                     android:scaleType="fitCenter"
@@ -113,7 +113,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:includeFontPadding="false"
                     android:gravity="start"
                     android:text="@string/ncs_v2_comparison_rules_example_label"
@@ -133,7 +133,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_rules_example_left"
                         android:textColor="@color/ncs_v2_expression_ink"
@@ -144,7 +144,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/ncs_v2_space_12"
                         android:layout_marginEnd="@dimen/ncs_v2_space_12"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_rules_example_sign"
                         android:textColor="@color/ncs_v2_yellow"
@@ -153,19 +153,19 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_comparison_rules_example_right"
                         android:textColor="@color/ncs_v2_expression_ink"
                         android:textSize="@dimen/ncs_v2_text_34"
                     />
                 </LinearLayout>
-                <TextView
+                <TextView android:layout_gravity="center_horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/ncs_v2_space_12"
-                    android:fontFamily="@font/ncs_v2_nunito_semibold"
-                    android:gravity="start"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:lineSpacingMultiplier="1.3"
                     android:text="@string/ncs_v2_comparison_rules_explanation"
@@ -180,7 +180,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ncs_v2_nunito_bold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_comparison_rules_hint"
@@ -200,7 +200,7 @@
                 android:layout_marginTop="12dp"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-            >
+             android:foreground="?android:attr/selectableItemBackground">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"

@@ -60,4 +60,6 @@
     <color
         name="ncs_v2_brand_subtitle_ink"
     >#716D88</color>
+    <!-- Figma 69:1214 / 75:1131: Error surface; no matching existing token. -->
+    <color name="ncs_v2_error_soft">#FDE9EB</color>
 </resources>

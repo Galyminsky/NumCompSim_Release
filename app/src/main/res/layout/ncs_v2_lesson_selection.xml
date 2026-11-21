@@ -39,7 +39,7 @@
             android:clipToPadding="false"
             android:scrollbars="none"
             android:layout_weight="1"
-        >
+         android:clipToOutline="true" android:outlineProvider="bounds">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -73,7 +73,7 @@
                         android:minHeight="48dp"
                         android:clipChildren="false"
                         android:clipToPadding="false"
-                    >
+                     android:foreground="?android:attr/selectableItemBackground">
                         <TextView
                             style="@style/TextAppearance.NcsV2.BackArrow"
                             android:layout_width="wrap_content"
@@ -86,7 +86,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/ncs_v2_space_8"
-                            android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                            android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                             android:includeFontPadding="false"
                             android:text="@string/ncs_v2_back"
                             android:textColor="@color/ncs_v2_primary"
@@ -97,7 +97,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="end"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_brand"
@@ -145,7 +145,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_semibold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                         android:includeFontPadding="false"
                         android:text="@{selectedOperation == Operation.ADDITION ? @string/ncs_v2_addition_intro : selectedOperation == Operation.SUBTRACTION ? @string/ncs_v2_subtraction_selection_intro : selectedOperation == Operation.MULTIPLICATION ? @string/ncs_v2_multiplication_selection_intro : @string/ncs_v2_division_selection_intro}"
                         android:textColor="@color/ncs_v2_muted"
@@ -266,7 +266,7 @@
                 android:orientation="horizontal"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-            >
+             android:foreground="?android:attr/selectableItemBackground">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"

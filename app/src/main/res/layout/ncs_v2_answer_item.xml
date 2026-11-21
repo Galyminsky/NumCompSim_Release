@@ -42,7 +42,7 @@
         android:elevation="6dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-    >
+     android:foreground="?android:attr/selectableItemBackground">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,7 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="@{correct || incorrect ? @color/ncs_v2_surface : @color/ncs_v2_ink}"
+                android:textColor="@{incorrect ? @color/ncs_v2_error : @color/ncs_v2_ink}"
                 app:numberAsText="@{answerValue}"
                 tools:text="3"
             />

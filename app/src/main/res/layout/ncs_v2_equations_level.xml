@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/ncs_v2_paper"
+    android:fitsSystemWindows="true" android:padding="@dimen/ncs_v2_space_24" android:clipToPadding="false">
+    <include android:id="@+id/equations_navigation" layout="@layout/ncs_v2_equations_navigation"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <LinearLayout android:id="@+id/equations_level_intro" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/equations_navigation">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.6" android:orientation="vertical">
+            <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/fractions_choose" android:textSize="32sp" android:lineSpacingMultiplier="1.08" android:letterSpacing="-0.019"/>
+            <TextView style="@style/TextAppearance.NcsV2.Fractions.Body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/equations_begin" android:textSize="17sp" android:textColor="@color/ncs_v2_primary"/>
+        </LinearLayout>
+        <ImageView android:layout_width="0dp" android:layout_weight="1" android:layout_height="89.5dp" android:layout_marginStart="6dp"
+            android:src="@drawable/decor_equation_solution" android:scaleType="fitCenter"
+            android:contentDescription="@null" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <!-- The 16 dp gutters belong to the cards' shadow envelope, not their faces. -->
+    <LinearLayout android:id="@+id/equations_levels" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginStart="-16dp" android:layout_marginEnd="-16dp"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="12dp"
+        android:clipChildren="false" android:clipToPadding="false" android:orientation="vertical"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/equations_level_intro">
+        <include android:id="@+id/equations_level_test" layout="@layout/ncs_v2_level_item"/>
+        <include android:id="@+id/equations_level_easy" layout="@layout/ncs_v2_level_item"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
+        <include android:id="@+id/equations_level_normal" layout="@layout/ncs_v2_level_item"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
+        <include android:id="@+id/equations_level_hard" layout="@layout/ncs_v2_level_item"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/equations_level_friend" android:layout_width="192dp" android:layout_height="0dp"
+        android:src="@drawable/raccoon_levels" android:scaleType="fitCenter"
+        android:contentDescription="@null" android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/equations_levels" app:layout_constraintBottom_toTopOf="@id/equations_level_hint"
+        app:layout_constraintHeight_max="164dp"/>
+    <TextView android:id="@+id/equations_level_hint" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/ncs_v2_space_8"
+        android:text="@string/equations_unlock_hint" android:textSize="15sp" android:gravity="center" android:lineSpacingMultiplier="1.3"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/equations_rules_action"/>
+    <TextView android:id="@+id/equations_rules_action" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="60dp"
+        android:padding="12dp" android:background="@drawable/ncs_v2_primary_button"
+        android:text="@string/equations_watch_rules" android:textColor="@color/ncs_v2_paper" android:textSize="20sp"
+        android:gravity="center" android:foreground="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -28,14 +28,14 @@
             android:clipToPadding="false"
             android:scrollbars="none"
             android:layout_weight="1"
-        >
+         android:clipToOutline="true" android:outlineProvider="bounds">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-                android:paddingTop="@dimen/ncs_v2_space_4"
+                android:paddingTop="@dimen/ncs_v2_space_24"
                 android:paddingBottom="0dp"
                 android:paddingStart="@dimen/ncs_v2_space_24"
                 android:paddingEnd="@dimen/ncs_v2_space_24"
@@ -75,7 +75,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_12"
-                        android:fontFamily="@font/ncs_v2_nunito_semibold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                         android:includeFontPadding="false"
                         android:lineSpacingMultiplier="1.3"
                         android:text="@string/ncs_v2_welcome_math_description"
@@ -116,7 +116,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="@dimen/ncs_v2_space_16"
                         android:background="@drawable/ncs_v2_welcome_speech"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:paddingStart="20dp"
@@ -154,7 +154,7 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_small_discovery"
                     android:textColor="@color/ncs_v2_primary"
@@ -172,12 +172,12 @@
                     android:clickable="true"
                     android:contentDescription="@string/ncs_v2_documents_description"
                     android:focusable="true"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:text="@string/ncs_v2_math_question_mark"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_24"
-                />
+                 android:foreground="?android:attr/selectableItemBackground"/>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/ncs_v2_choose_lesson_button"
@@ -193,7 +193,7 @@
                 android:orientation="horizontal"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-            >
+             android:foreground="?android:attr/selectableItemBackground">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"
