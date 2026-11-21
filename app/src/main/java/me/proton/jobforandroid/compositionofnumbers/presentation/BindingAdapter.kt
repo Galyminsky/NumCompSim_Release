@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 
 @BindingAdapter("numberAsText")
 fun bindNumberAsText(textView: TextView, number: Int) {
-    textView.text = number.toString()
+    textView.text = String.format(textView.resources.configuration.locales[0], "%d", number)
 }
 
 @BindingAdapter("fractionTopMargin")

@@ -32,8 +32,6 @@ class ComparisonGameFragment : Fragment() {
     private var questions: List<ComparisonQuestion>? = null
     private val answerHistory = ArrayList<ComparisonSign>()
     private var selectedSign: ComparisonSign? = null
-    private var feedbackQuestion: ComparisonQuestion? = null
-    private var displayedQuestion: ComparisonQuestion? = null
     private var feedbackEndUptimeMs = 0L
     private var expressionTextSizePx = 0f
     private var deadlineElapsedMs = 0L
@@ -112,14 +110,7 @@ class ComparisonGameFragment : Fragment() {
                 renderFeedback(requireNotNull(gameSession.currentQuestion), requireNotNull(selectedSign))
                 scheduleFeedbackEnd()
             }
-            ComparisonGameSession.State.FINISHED -> {
-                if (selectedSign != null) {
-                    renderFeedback(requireNotNull(feedbackQuestion), requireNotNull(selectedSign))
-                } else {
-                    renderQuestion(requireNotNull(displayedQuestion))
-                }
-                answerButtons().forEach { it.isEnabled = false }
-            }
+            ComparisonGameSession.State.FINISHED -> Unit // Handled by the early return above.
         }
         if (resultNavigationStarted) return
         renderTimer(binding)
@@ -158,14 +149,12 @@ class ComparisonGameFragment : Fragment() {
             }.start()
         answerHistory.add(sign)
         selectedSign = sign
-        feedbackQuestion = question
         feedbackEndUptimeMs = SystemClock.uptimeMillis() + FEEDBACK_MS
         renderFeedback(question, sign)
         scheduleFeedbackEnd()
     }
 
     private fun renderQuestion(question: ComparisonQuestion) {
-        displayedQuestion = question
         binding.ncsV2ComparisonGameIllustration.setImageResource(R.drawable.raccoon_timer)
         renderExpression(question, getString(R.string.ncs_v2_math_question_mark))
         answerButtons().forEach { button ->
@@ -261,7 +250,9 @@ class ComparisonGameFragment : Fragment() {
             gameSession.correctCount,
             gameSession.correctCount
         )
-        binding.ncsV2ComparisonGameStatsValue.text = "$answered · $correct"
+        binding.ncsV2ComparisonGameStatsValue.text = getString(
+            R.string.ncs_v2_comparison_statistics_format, answered, correct
+        )
         renderProgress(gameSession)
     }
 
@@ -311,7 +302,6 @@ class ComparisonGameFragment : Fragment() {
         feedbackEndUptimeMs = 0L
         if (gameSession.state == ComparisonGameSession.State.QUESTION) {
             selectedSign = null
-            feedbackQuestion = null
             _binding?.let { renderQuestion(requireNotNull(gameSession.currentQuestion)) }
         }
         _binding?.let { renderTimer(it) }
@@ -400,7 +390,6 @@ class ComparisonGameFragment : Fragment() {
         val savedAnswers = requireNotNull(state.getIntArray(ANSWERS_KEY))
         savedAnswers.forEachIndexed { index, ordinal ->
             val sign = ComparisonSign.entries[ordinal]
-            feedbackQuestion = restoredSession.currentQuestion
             restoredSession.answer(sign)
             answerHistory.add(sign)
             val last = index == savedAnswers.lastIndex
@@ -415,7 +404,6 @@ class ComparisonGameFragment : Fragment() {
             restoredSession.state != ComparisonGameSession.State.FINISHED) restoredSession.expireTime()
         if (restoredSession.state == ComparisonGameSession.State.QUESTION) {
             selectedSign = null
-            feedbackQuestion = null
         }
     }
 

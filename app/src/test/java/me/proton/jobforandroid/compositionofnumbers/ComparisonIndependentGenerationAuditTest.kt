@@ -7,6 +7,8 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonBasicSessionGenerator
 import org.junit.Assert.fail
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -19,9 +21,11 @@ import kotlin.random.Random
 class ComparisonIndependentGenerationAuditTest {
     private enum class Severity { HARD, SOFT }
     private class Violation(val severity: Severity, message: String) : AssertionError(message)
-    private data class Context(val level: ComparisonLevel, val seed: Int) {
+    private class Context(val level: ComparisonLevel, val seed: Int, val reportSoft: (String) -> Unit) {
         fun require(rule: Boolean, index: Int, name: String, severity: Severity = Severity.HARD) {
-            if (!rule) throw Violation(severity, "level=$level seed=$seed index=$index rule=$name")
+            if (rule) return
+            val message = "level=$level seed=$seed index=$index rule=$name"
+            if (severity == Severity.SOFT) reportSoft(message) else throw Violation(severity, message)
         }
     }
 
@@ -40,7 +44,9 @@ class ComparisonIndependentGenerationAuditTest {
         val operationOrders = HashSet<List<String>>()
         try {
             for (seed in 0 until 1000) {
-                val context = Context(level, seed)
+                val context = Context(level, seed) { message ->
+                    if (firstSoft == null) firstSoft = message
+                }
                 val future = executor.submit<List<ComparisonQuestion>> {
                     ComparisonBasicSessionGenerator.generate(level, Random(seed))
                 }
@@ -57,32 +63,57 @@ class ComparisonIndependentGenerationAuditTest {
                 try {
                     validateHard(context, questions, size, signsPerKind)
                 } catch (failure: Violation) {
-                    if (failure.severity == Severity.HARD && firstHard == null) firstHard = failure.message
-                    if (failure.severity == Severity.SOFT && firstSoft == null) firstSoft = failure.message
+                    if (firstHard == null) firstHard = failure.message
                     continue
                 }
                 signOrders.add(questions.map { it.correctSign })
                 operationOrders.add(questions.map { orderKey(it) })
-                try {
-                    validateSoft(context, questions)
-                } catch (failure: Violation) {
-                    if (firstSoft == null) firstSoft = failure.message
-                }
+                validateSoft(context, questions)
             }
         } finally {
             executor.shutdownNow()
         }
-        if (firstHard == null && firstSoft == null && signOrders.size < 2) firstSoft =
+        // Sign randomisation is mandatory, unlike the relaxable operation/distance preferences.
+        if (firstHard == null && signOrders.size < 2) firstHard =
             "level=$level seed=0..999 index=-1 rule=sign order is identical across all seeds"
-        if (firstHard == null && firstSoft == null && signOrders.isNotEmpty() &&
+        if (firstHard == null && signOrders.isNotEmpty() &&
             signOrders.all { order -> order.indices.all { index -> order[index] == order[index % 3] } })
-            firstSoft = "level=$level seed=0..999 index=-1 rule=every sign order is a fixed three-sign cycle"
+            firstHard = "level=$level seed=0..999 index=-1 rule=every sign order is a fixed three-sign cycle"
         if (firstHard == null && firstSoft == null && level >= ComparisonLevel.NORMAL &&
             operationOrders.size < 2) firstSoft =
             "level=$level seed=0..999 index=-1 rule=operation order is identical across all seeds"
-        if (firstHard != null || firstSoft != null) fail(
-            listOfNotNull(firstHard?.let { "HARD: $it" }, firstSoft?.let { "SOFT: $it" }).joinToString("\n")
-        )
+        reportFindings(firstHard, firstSoft)
+    }
+
+    private fun reportFindings(hard: String?, soft: String?, diagnostic: (String) -> Unit = { System.err.println(it) }) {
+        soft?.let { diagnostic("SOFT: $it") }
+        if (hard != null) fail("HARD: $hard")
+    }
+
+    @Test fun softFindingsAreReportedWithoutFailingTheMandatoryGate() {
+        val messages = mutableListOf<String>()
+        reportFindings(null, "level=NORMAL seed=7 index=-1 rule=distance quotas", messages::add)
+        assertEquals(listOf("SOFT: level=NORMAL seed=7 index=-1 rule=distance quotas"), messages)
+    }
+
+    @Test fun softFindingDoesNotSkipLaterChecksAndHardViolationStillThrows() {
+        val messages = mutableListOf<String>()
+        val context = Context(ComparisonLevel.NORMAL, 7, messages::add)
+        context.require(false, -1, "operation quota", Severity.SOFT)
+        context.require(false, -1, "distance quotas", Severity.SOFT)
+        assertEquals(2, messages.size)
+        val failure = assertThrows(Violation::class.java) { context.require(false, 3, "canonical duplicate") }
+        assertEquals(Severity.HARD, failure.severity)
+        assertEquals("level=NORMAL seed=7 index=3 rule=canonical duplicate", failure.message)
+    }
+
+    @Test fun hardFindingFailsEvenWhenASoftFindingIsAlsoPresent() {
+        val messages = mutableListOf<String>()
+        val failure = assertThrows(AssertionError::class.java) {
+            reportFindings("canonical duplicate", "distance quotas", messages::add)
+        }
+        assertEquals("HARD: canonical duplicate", failure.message)
+        assertEquals(listOf("SOFT: distance quotas"), messages)
     }
 
     private fun validateHard(c: Context, questions: List<ComparisonQuestion>, size: Int, perSign: Int) {

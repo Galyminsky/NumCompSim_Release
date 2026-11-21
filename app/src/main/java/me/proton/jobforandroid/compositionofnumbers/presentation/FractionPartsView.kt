@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.withTranslation
 import androidx.databinding.BindingAdapter
 import me.proton.jobforandroid.compositionofnumbers.R
 import kotlin.math.min
@@ -59,22 +60,21 @@ class FractionPartsView @JvmOverloads constructor(
         if (availableWidth <= 0 || availableHeight <= 0) return
         val groupWidth = total * partWidth + (total - 1) * gap
         val scale = min(1f, min(availableWidth / groupWidth, availableHeight / partHeight))
-        val saved = canvas.save()
-        canvas.translate(paddingLeft + (availableWidth - groupWidth * scale) / 2,
-            paddingTop + (availableHeight - partHeight * scale) / 2)
-        canvas.scale(scale, scale)
-        repeat(total) { index ->
-            val left = index * (partWidth + gap)
-            paint.style = Paint.Style.FILL
-            paint.color = if (index < shaded) shadedColor else emptyColor
-            canvas.drawRoundRect(left, 0f, left + partWidth, partHeight, radius, radius, paint)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = stroke
-            paint.color = borderColor
-            canvas.drawRoundRect(left + stroke / 2, stroke / 2, left + partWidth - stroke / 2,
-                partHeight - stroke / 2, radius - stroke / 2, radius - stroke / 2, paint)
+        canvas.withTranslation(paddingLeft + (availableWidth - groupWidth * scale) / 2,
+            paddingTop + (availableHeight - partHeight * scale) / 2) {
+            canvas.scale(scale, scale)
+            repeat(total) { index ->
+                val left = index * (partWidth + gap)
+                paint.style = Paint.Style.FILL
+                paint.color = if (index < shaded) shadedColor else emptyColor
+                canvas.drawRoundRect(left, 0f, left + partWidth, partHeight, radius, radius, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = stroke
+                paint.color = borderColor
+                canvas.drawRoundRect(left + stroke / 2, stroke / 2, left + partWidth - stroke / 2,
+                    partHeight - stroke / 2, radius - stroke / 2, radius - stroke / 2, paint)
+            }
         }
-        canvas.restoreToCount(saved)
     }
 
     companion object {

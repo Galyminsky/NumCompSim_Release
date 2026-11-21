@@ -141,7 +141,7 @@
                         android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="7"
+                        android:text="@string/equations_digit_7"
                         android:textColor="@color/ncs_v2_ink"
                         android:textSize="@dimen/ncs_v2_text_44"
                     />
@@ -163,7 +163,7 @@
                         android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="3"
+                        android:text="@string/equations_digit_3"
                         android:textColor="@color/ncs_v2_ink"
                         android:textSize="@dimen/ncs_v2_text_44"
                     />
@@ -186,7 +186,7 @@
                         android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="4"
+                        android:text="@string/equations_digit_4"
                         android:textColor="@color/ncs_v2_yellow"
                         android:textSize="@dimen/ncs_v2_text_44"
                     />
