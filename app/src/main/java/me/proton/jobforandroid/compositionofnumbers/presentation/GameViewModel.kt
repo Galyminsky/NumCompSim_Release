@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.CountDownTimer
 import android.os.Bundle
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -134,9 +135,10 @@ class GameViewModel(
         val percent = calculatePercentOfRightAnswers(countOfRightAnswers, countOfQuestions)
         _percentOfRightAnswers.value = percent
         _correctAnswers.value = countOfRightAnswers
+        val localizedResources = ContextCompat.getContextForLanguage(application).resources
         _progressAnswers.value = String.format(
-            application.resources.configuration.locales[0],
-            application.resources.getString(R.string.progress_answers),
+            localizedResources.configuration.locales[0],
+            localizedResources.getString(R.string.progress_answers),
             countOfRightAnswers,
             gameSettings.minCountOfRightAnswers
         )
@@ -186,7 +188,8 @@ class GameViewModel(
         val seconds = millisUntilFinished / MILLIS_IN_SECONDS
         val minutes = seconds / SECONDS_IN_MINUTES
         val leftSeconds = seconds - (minutes * SECONDS_IN_MINUTES)
-        return String.format(application.resources.configuration.locales[0], "%02d:%02d", minutes, leftSeconds)
+        val locale = ContextCompat.getContextForLanguage(application).resources.configuration.locales[0]
+        return String.format(locale, "%02d:%02d", minutes, leftSeconds)
     }
 
     private fun finishGame() {

@@ -99,14 +99,12 @@ class FractionsGameFragment : Fragment() {
         set(BR.feedbackCorrect, state.lastAnswerCorrect == true)
         set(BR.highlightedIndex, if (state.lastAnswerCorrect == true) state.selectedIndex else null)
         set(BR.wrongIndex, if (state.lastAnswerCorrect == false) state.selectedIndex else null)
-        set(BR.feedback, getString(if (feedback) {
-            if (state.lastAnswerCorrect == true) R.string.fractions_answer_correct else R.string.fractions_answer_wrong
-        } else R.string.fractions_answer_hint))
+        set(BR.feedback, feedbackText(exercise, feedback, state.lastAnswerCorrect == true))
         set(BR.statistics, getString(R.string.fractions_statistics, state.correct, state.answered))
         set(BR.minimum, getString(R.string.fractions_minimum, state.settings.minimumAnswers))
         val seconds = (state.remainingMs + 999) / 1000
         set(BR.time, getString(R.string.fractions_time, seconds / 60, seconds % 60))
-        set(BR.support, getString(R.string.fractions_support))
+        set(BR.support, getString(supportText(exercise, feedback, state.lastAnswerCorrect == true)))
         set(BR.progress, state.answered * 100 / state.settings.questionCount)
         var left: Fraction? = null
         var right: Fraction? = null
@@ -220,6 +218,46 @@ class FractionsGameFragment : Fragment() {
         is FractionExercise.Add -> R.string.fractions_add_title
         is FractionExercise.Subtract -> R.string.fractions_subtract_title
         is FractionExercise.ToMixedNumber -> R.string.fractions_mixed_title
+    }
+
+    private fun feedbackText(exercise: FractionExercise<out FractionAnswer>, feedback: Boolean, correct: Boolean): String {
+        if (feedback) {
+            if (exercise is FractionExercise.Compare) {
+                if (!correct) return getString(R.string.fractions_feedback_wrong_comparison,
+                    exercise.left.numerator, exercise.left.denominator, sign(exercise.correctAnswer.value),
+                    exercise.right.numerator, exercise.right.denominator)
+                if (exercise.correctAnswer.value == FractionAnswer.ComparisonValue.EQUAL)
+                    return getString(R.string.fractions_feedback_equal)
+            }
+            return getString(if (correct) R.string.fractions_answer_correct else R.string.fractions_answer_wrong)
+        }
+        return getString(when (exercise) {
+            is FractionExercise.IdentifyFraction -> R.string.fractions_hint_picture
+            is FractionExercise.IdentifyNumerator -> R.string.fractions_hint_numerator
+            is FractionExercise.IdentifyDenominator -> R.string.fractions_hint_denominator
+            is FractionExercise.Compare -> R.string.fractions_hint_comparison
+            is FractionExercise.Add -> if (exercise.left.denominator == exercise.right.denominator)
+                R.string.fractions_hint_addition_equal_denominators else R.string.fractions_answer_hint
+            is FractionExercise.Reduce -> if (exercise.source.denominator / exercise.correctAnswer.value.denominator == 2)
+                R.string.fractions_hint_reduction_by_two else R.string.fractions_answer_hint
+            is FractionExercise.ToMixedNumber -> if (exercise.source.numerator == 7 && exercise.source.denominator == 3)
+                R.string.fractions_hint_mixed_seven_thirds else R.string.fractions_answer_hint
+            is FractionExercise.Subtract -> R.string.fractions_answer_hint
+        })
+    }
+
+    private fun supportText(exercise: FractionExercise<out FractionAnswer>, feedback: Boolean, correct: Boolean): Int {
+        if (feedback) return if (correct) R.string.fractions_support_correct else R.string.fractions_support
+        return when (exercise) {
+            is FractionExercise.IdentifyFraction -> R.string.fractions_support_picture
+            is FractionExercise.IdentifyNumerator -> R.string.fractions_support_numerator
+            is FractionExercise.IdentifyDenominator -> R.string.fractions_support_denominator
+            is FractionExercise.Reduce -> R.string.fractions_support_reduction
+            is FractionExercise.ToMixedNumber -> R.string.fractions_support_mixed
+            is FractionExercise.Add -> if (exercise.left.denominator == exercise.right.denominator)
+                R.string.fractions_support_addition_equal_denominators else R.string.fractions_support
+            is FractionExercise.Compare, is FractionExercise.Subtract -> R.string.fractions_support
+        }
     }
 
     private fun levelLabel(level: Level) = when (level) {

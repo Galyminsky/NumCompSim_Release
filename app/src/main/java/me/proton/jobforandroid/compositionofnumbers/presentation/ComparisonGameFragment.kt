@@ -199,12 +199,30 @@ class ComparisonGameFragment : Fragment() {
         val correct = requireNotNull(requireNotNull(session).lastAnswerCorrect)
         binding.ncsV2ComparisonCorrectIndicator.apply {
             visibility = View.VISIBLE
-            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_exclamation)
+            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_comparison_feedback_wrong_symbol)
             setBackgroundResource(if (correct) R.drawable.ncs_v2_indicator_success else R.drawable.ncs_v2_indicator_attention)
             setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
         }
+        val relation = "${question.left.value} ${signSymbol(correctSign)} ${question.right.value}"
+        val expression = listOf(question.left, question.right)
+            .filterIsInstance<ComparisonSide.Expression>()
+            .firstOrNull()
+        val feedbackText = when {
+            !correct -> String.format(
+                resources.configuration.locales[0],
+                getString(R.string.ncs_v2_comparison_feedback_wrong),
+                relation
+            )
+            expression != null -> String.format(
+                resources.configuration.locales[0],
+                getString(R.string.ncs_v2_comparison_feedback_correct_expression),
+                "${formatSide(expression)} = ${expression.value}",
+                relation
+            )
+            else -> getString(R.string.ncs_v2_comparison_feedback_correct_number)
+        }
         binding.ncsV2ComparisonFeedbackText.apply {
-            setText(if (correct) R.string.fractions_answer_correct else R.string.fractions_answer_wrong)
+            text = feedbackText
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
         }
