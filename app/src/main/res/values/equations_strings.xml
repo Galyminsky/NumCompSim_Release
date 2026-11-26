@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="equations_title">Уравнения</string>
+    <string name="equations_hub_detail">Найди неизвестное x</string>
+    <string name="equations_begin">Начнём с уравнений!</string>
+    <string name="equations_test_detail">Сложение и вычитание · 90 с</string>
+    <string name="equations_easy_detail">Четыре действия · 120 с</string>
+    <string name="equations_normal_detail">Два шага · 180 с</string>
+    <string name="equations_hard_detail">Со скобками · 300 с</string>
+    <string name="equations_unlock_hint">Следующий уровень откроется после прохождения.</string>
+    <string name="equations_watch_rules">Смотреть правила  →</string>
+    <string name="equations_locked">Заблокирован</string>
+    <string name="equations_selected">Выбран</string>
+    <string name="equations_available">Доступен</string>
+    <string name="equations_level_description">%1$s. %2$s. %3$s</string>
+    <string name="equations_rules_title">Как играть</string>
+    <string name="equations_rules_intro">Найди число вместо x.</string>
+    <string name="equations_rules_goal">%1$d с · минимум %2$d ответов\nВерно не меньше %3$d%%</string>
+    <string name="equations_rules_common">Ответ — целое число от 0.\nИграй до конца времени.</string>
+    <string name="equations_rules_label_test">СЛОЖЕНИЕ И ВЫЧИТАНИЕ</string>
+    <string name="equations_rules_label_easy">УМНОЖЕНИЕ И ДЕЛЕНИЕ</string>
+    <string name="equations_rules_label_normal">ДВА ДЕЙСТВИЯ</string>
+    <string name="equations_rules_label_hard">СКОБКИ И ДВА ШАГА</string>
+    <string name="equations_rules_example_test">x + 7 = 15</string>
+    <string name="equations_rules_example_easy">4 × x = 28</string>
+    <string name="equations_rules_example_normal">3 × x + 5 = 20</string>
+    <string name="equations_rules_example_hard">3 × (x + 4) = 27</string>
+    <string name="equations_rules_test">Найди число x.\nВведи ответ на клавиатуре.</string>
+    <string name="equations_rules_easy">Найди значение x.\nВведи только число.</string>
+    <string name="equations_rules_normal">Решай по шагам.\nМожно использовать черновик.</string>
+    <string name="equations_rules_hard">Найди x. Если нужно,\nрешай на бумаге.</string>
+    <string name="equations_rules_work_test">x = 5 − 2</string>
+    <string name="equations_rules_work_easy">x = 12÷3</string>
+    <string name="equations_rules_work_normal">x = (26−5)÷3</string>
+    <string name="equations_rules_work_hard">x = (24+6)÷3−4</string>
+    <string name="equations_rules_solution_test">x = 3</string>
+    <string name="equations_rules_solution_easy">x = 4</string>
+    <string name="equations_rules_solution_normal">x = 7</string>
+    <string name="equations_rules_solution_hard">x = 6</string>
+    <string name="equations_feedback_waiting">Выбери ответ</string>
+    <string name="equations_feedback_correct">Верно!</string>
+    <string name="equations_feedback_wrong">Пока неверно</string>
+    <string name="equations_back_to_levels">К выбору сложности</string>
+    <string name="equations_game_context">%1$s · Уравнения</string>
+    <string name="equations_solve">Реши уравнение</string>
+    <string name="equations_enter_x">Введи значение x</string>
+    <string name="equations_submit">Ответить</string>
+    <string name="equations_delete">⌫</string>
+    <string name="equations_delete_description">Удалить последнюю цифру</string>
+    <string name="equations_clear">Сброс</string>
+    <string name="equations_answer_description">Ответ x: %1$s</string>
+    <string name="equations_time_left">Осталось</string>
+    <string name="equations_elapsed">Доля истёкшего времени</string>
+    <string name="equations_statistics">%1$d ответов · %2$d верных</string>
+    <string name="equations_goal">Цель: %1$d ответов · %2$d%% верно</string>
+    <string name="equations_support">Решай спокойно, времени достаточно!</string>
+    <string name="equations_correct">✓ Верно! x = %1$d</string>
+    <string name="equations_wrong">Неверно! x = %1$d</string>
+    <string name="equations_generation_error">Не удалось создать задание. Вернись к выбору сложности.</string>
+    <string name="equations_restore_error">Не удалось восстановить игру. Вернись к выбору сложности.</string>
+    <string name="equations_digit_0" translatable="false">0</string>
+    <string name="equations_digit_1" translatable="false">1</string>
+    <string name="equations_digit_2" translatable="false">2</string>
+    <string name="equations_digit_3" translatable="false">3</string>
+    <string name="equations_digit_4" translatable="false">4</string>
+    <string name="equations_digit_5" translatable="false">5</string>
+    <string name="equations_digit_6" translatable="false">6</string>
+    <string name="equations_digit_7" translatable="false">7</string>
+    <string name="equations_digit_8" translatable="false">8</string>
+    <string name="equations_digit_9" translatable="false">9</string>
+    <string name="equations_result_title">Результат игры</string>
+    <string name="equations_result_success">У тебя получилось!</string>
+    <string name="equations_result_failure">Пока не получилось</string>
+    <string name="equations_result_success_summary">Точность %1$d%% · принято ответов: %2$d.</string>
+    <string name="equations_result_unlocked">Открыт уровень «%1$s»!</string>
+    <string name="equations_result_both_missing">Нужно не менее %1$d ответов и точность не ниже %2$d%%.</string>
+    <string name="equations_result_count_missing">Точность достигнута, но нужно не менее %1$d ответов.</string>
+    <string name="equations_result_accuracy_missing">Минимум %1$d ответов выполнен, но точность пока ниже %2$d%%.</string>
+    <string name="equations_result_count">%1$d / %2$d</string>
+    <string name="equations_result_count_label">Верно / отвечено</string>
+    <string name="equations_result_accuracy_label">Точность</string>
+    <string name="equations_result_minimum">Минимум %1$d ответов · %2$s</string>
+    <string name="equations_result_accuracy_status">Нужно %1$d%% · %2$s</string>
+    <string name="equations_result_repeat_success">Повторить  →</string>
+    <string name="equations_progress_save_error">Не удалось сохранить открытие уровня.</string>
+</resources>

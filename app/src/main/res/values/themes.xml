@@ -2,17 +2,20 @@
     <!-- Base application theme. -->
     <style name="Theme.CompositionOfNumbers" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorPrimary">@color/ncs_v2_primary</item>
+        <item name="colorPrimaryVariant">@color/ncs_v2_primary_pressed</item>
         <item name="colorOnPrimary">@color/white</item>
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorSecondary">@color/ncs_v2_orange</item>
+        <item name="colorSecondaryVariant">@color/ncs_v2_orange</item>
         <item name="colorOnSecondary">@color/black</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor">@color/ncs_v2_paper</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:fontFamily">@font/ncs_v2_nunito_sans_regular</item>
+        <!-- Custom event sounds come exclusively from UiSoundPool. -->
+        <item name="android:soundEffectsEnabled">false</item>
         <!-- Customize your theme here. -->
     </style>
 </resources>

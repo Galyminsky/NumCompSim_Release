@@ -60,4 +60,19 @@
     <color
         name="ncs_v2_brand_subtitle_ink"
     >#716D88</color>
+    <!-- Figma 69:1214 / 75:1131: Error surface; no matching existing token. -->
+    <color name="ncs_v2_error_soft">#FDE9EB</color>
+    <color name="ncs_v2_multiplication_ink">#B57700</color>
+    <color name="ncs_v2_division_ink">#E23C41</color>
+    <color name="ncs_v2_multiplication_soft">#FFF2D6</color>
+    <color name="ncs_v2_arithmetic_add">#6851D8</color>
+    <color name="ncs_v2_arithmetic_subtract">#237A60</color>
+    <color name="ncs_v2_addition_soft">#EEE8FF</color>
+    <color name="ncs_v2_subtraction_soft">#DFF6EB</color>
+    <color name="ncs_v2_multiplication_icon">#FFBD32</color>
+    <color name="ncs_v2_division_icon">#FA474B</color>
+    <color name="ncs_v2_multiplication_card_soft">#FFF2DB</color>
+    <color name="ncs_v2_multiplication_card_stroke">#EFB52E</color>
+    <color name="ncs_v2_division_card_stroke">#E84A4E</color>
+    <color name="ncs_v2_lesson_card_border">#E5E8ED</color>
 </resources>

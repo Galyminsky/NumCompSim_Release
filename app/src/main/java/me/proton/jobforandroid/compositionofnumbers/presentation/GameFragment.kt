@@ -37,11 +37,18 @@ class GameFragment : Fragment() {
     private var showingFeedback = false
     private var sounds: UiSoundPool? = null
     private var queuedQuestion: Question? = null
-    private val showNextQuestion = Runnable {
+    private val showNextQuestion = Runnable { advanceAfterFeedback() }
+
+    private fun advanceAfterFeedback() {
         if (viewModel.gameResult.value != null ||
-            findNavController().currentDestination?.id != R.id.gameFragment) return@Runnable
+            findNavController().currentDestination?.id != R.id.gameFragment) return
+        if (viewModel.feedbackRemainingMs > 0L) {
+            _binding?.root?.postDelayed(showNextQuestion, viewModel.feedbackRemainingMs)
+            return
+        }
+        viewModel.clearFeedback()
         _binding?.let { gameBinding ->
-            queuedQuestion?.let { gameBinding.displayedQuestion = it }
+            gameBinding.displayedQuestion = queuedQuestion ?: viewModel.question.value
             gameBinding.feedbackVisible = false
             gameBinding.selectedOptionIndex = -1
             answerViews().forEach { it.scaleX = 1f; it.scaleY = 1f }
@@ -78,6 +85,7 @@ class GameFragment : Fragment() {
         binding.selectedOptionIndex = -1
         binding.feedbackVisible = false
         binding.feedbackCorrect = false
+        restoreFeedback()
         bindAnswerClicks()
         binding.ncsV2GameBackButton.setOnClickListener {
             val navController = findNavController()
@@ -135,7 +143,28 @@ class GameFragment : Fragment() {
         binding.selectedOptionIndex = optionIndex
         binding.feedbackCorrect = answer == question.rightAnswer
         binding.feedbackVisible = true
-        binding.root.postDelayed(showNextQuestion, FEEDBACK_DISPLAY_MS)
+        binding.root.postDelayed(showNextQuestion, viewModel.feedbackRemainingMs)
+    }
+
+    private fun restoreFeedback() {
+        binding.root.removeCallbacks(showNextQuestion)
+        val feedback = viewModel.feedbackQuestion
+        if (feedback != null && viewModel.feedbackRemainingMs > 0L) {
+            showingFeedback = true
+            queuedQuestion = viewModel.question.value
+            binding.displayedQuestion = feedback
+            binding.selectedOptionIndex = viewModel.selectedOptionIndex
+            binding.feedbackCorrect = feedback.options[viewModel.selectedOptionIndex] == feedback.rightAnswer
+            binding.feedbackVisible = true
+            binding.root.postDelayed(showNextQuestion, viewModel.feedbackRemainingMs)
+        } else {
+            viewModel.clearFeedback()
+            showingFeedback = false
+            queuedQuestion = null
+            binding.displayedQuestion = viewModel.question.value
+            binding.selectedOptionIndex = -1
+            binding.feedbackVisible = false
+        }
     }
 
     private fun observeViewModel() {
@@ -143,6 +172,7 @@ class GameFragment : Fragment() {
         viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) {
                 viewModel.finishIfTimeExpired()
+                restoreFeedback()
                 viewModel.gameResult.value?.let { launchGameFinishedFragment(it) }
             }
         })
@@ -187,7 +217,6 @@ class GameFragment : Fragment() {
     }
 
     companion object {
-        private const val FEEDBACK_DISPLAY_MS = 500L
         private const val ANIMATION_HALF_MS = 60L
     }
 }

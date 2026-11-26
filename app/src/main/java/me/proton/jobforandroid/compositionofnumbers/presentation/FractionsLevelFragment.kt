@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LevelItemBinding
 
 /** Only the chosen level belongs to this screen; the game is created after the rules. */
 class FractionsLevelFragment : Fragment() {
@@ -23,12 +25,29 @@ class FractionsLevelFragment : Fragment() {
             "HARD" to root.findViewById<View>(R.id.fractions_level_hard)
         )
         selectedLevel = savedInstanceState?.getString("selectedLevel") ?: selectedLevel
-        rows.forEach { (level, row) ->
-            row.isSelected = selectedLevel == level
+        val labels = intArrayOf(R.string.fractions_test, R.string.fractions_easy, R.string.fractions_normal, R.string.fractions_hard)
+        val details = intArrayOf(R.string.fractions_test_range, R.string.fractions_easy_range, R.string.fractions_normal_range, R.string.fractions_hard_range)
+        val markers = intArrayOf(R.string.ncs_v2_level_marker_test, R.string.ncs_v2_level_marker_easy,
+            R.string.ncs_v2_level_marker_medium, R.string.ncs_v2_level_marker_hard)
+        val cards = rows.mapValues { (_, row) -> requireNotNull(DataBindingUtil.bind<NcsV2LevelItemBinding>(row)) }
+        rows.entries.forEachIndexed { index, (level, row) ->
+            cards.getValue(level).apply {
+                title = getString(labels[index])
+                description = getString(details[index])
+                marker = getString(markers[index])
+                showDescription = true
+                enabled = true
+                locked = false
+                selected = selectedLevel == level
+                executePendingBindings()
+            }
             row.setOnClickListener {
                 sounds?.play(R.raw.key_press)
                 selectedLevel = level
-                rows.forEach { (candidate, item) -> item.isSelected = candidate == level }
+                cards.forEach { (candidate, card) ->
+                    card.selected = candidate == level
+                    card.executePendingBindings()
+                }
                 root.findViewById<View>(R.id.fractions_rules_action).isEnabled = true
             }
         }

@@ -21,7 +21,8 @@ object FractionNormalQuestionGenerator {
     fun generate(type: ExerciseType, random: Random): FractionQuestion<out FractionAnswer> = when (type) {
         ExerciseType.COMPARE -> {
             val exercise = FractionExercise.Compare(sources.random(random), sources.random(random))
-            comparisonQuestion(exercise, random)
+            comparisonQuestion(if (exercise.left != exercise.right) exercise
+                else comparisonExercise(random) { true }, random)
         }
         ExerciseType.REDUCE -> withFractionOptions(reductionExercise(random), random)
         ExerciseType.ADD -> withFractionOptions(arithmeticExercise(addition = true, random = random), random)
@@ -50,7 +51,7 @@ object FractionNormalQuestionGenerator {
         for (offset in 0 until pairCount) {
             val index = (start + offset) % pairCount
             val exercise = FractionExercise.Compare(sources[index / sources.size], sources[index % sources.size])
-            if (accepts(exercise)) return exercise
+            if (exercise.left != exercise.right && accepts(exercise)) return exercise
         }
         error("No NORMAL comparison satisfies session constraints")
     }

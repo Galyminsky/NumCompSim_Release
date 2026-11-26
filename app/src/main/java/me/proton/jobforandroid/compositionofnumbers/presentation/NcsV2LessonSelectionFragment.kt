@@ -12,6 +12,9 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LessonSelectionBinding
@@ -25,9 +28,18 @@ class NcsV2LessonSelectionFragment : Fragment() {
     private var colorAnimator: ValueAnimator? = null
     private var scaleAnimator: ValueAnimator? = null
     private var selectionStarted = false
+    private var selectionReady = false
     private val navigateAfterFeedback = Runnable {
-        if (_binding != null &&
+        selectionReady = true
+        completeSelection()
+    }
+
+    private fun completeSelection() {
+        if (selectionReady && _binding != null &&
+            viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            !parentFragmentManager.isStateSaved &&
             findNavController().currentDestination?.id == R.id.ncsV2LessonSelectionFragment) {
+            selectionReady = false
             findNavController().navigate(when (selectedOperation) {
                 Question.Operation.ADDITION -> R.id.action_ncsV2LessonSelectionFragment_to_welcomeFragment
                 Question.Operation.SUBTRACTION -> R.id.action_ncsV2LessonSelectionFragment_to_subtractionIntroFragment
@@ -51,6 +63,10 @@ class NcsV2LessonSelectionFragment : Fragment() {
         selectedOperation = savedInstanceState?.getString(SELECTED_OPERATION_KEY)
             ?.let(Question.Operation::valueOf) ?: selectedOperation
         selectionStarted = false
+        selectionReady = false
+        viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) = completeSelection()
+        })
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2BackButton.installButtonPressAnimation { !selectionStarted }
         binding.ncsV2StartAdditionButton.installButtonPressAnimation { !selectionStarted }
@@ -62,13 +78,13 @@ class NcsV2LessonSelectionFragment : Fragment() {
         binding.ncsV2DivisionItem.root.setOnClickListener { selectLesson(Question.Operation.DIVISION) }
         binding.ncsV2StartAdditionButton.setOnClickListener { startSelectedLesson() }
         binding.ncsV2AdditionItem.ncsV2LessonSymbolContainer.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_operation_add))
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_arithmetic_add))
         binding.ncsV2SubtractionItem.ncsV2LessonSymbolContainer.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_success))
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_arithmetic_subtract))
         binding.ncsV2MultiplicationItem.ncsV2LessonSymbolContainer.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.holo_orange_light))
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_multiplication_icon))
         binding.ncsV2DivisionItem.ncsV2LessonSymbolContainer.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.light_red))
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.ncs_v2_division_icon))
         binding.ncsV2BackButton.setOnClickListener {
             if (selectionStarted) return@setOnClickListener
             val navController = findNavController()
@@ -110,20 +126,21 @@ class NcsV2LessonSelectionFragment : Fragment() {
         }
         val selectedColor = ContextCompat.getColor(requireContext(), when (operation) {
             Question.Operation.ADDITION -> R.color.ncs_v2_selected
-            Question.Operation.SUBTRACTION -> R.color.ncs_v2_success_soft
-            Question.Operation.MULTIPLICATION -> R.color.ncs_v2_warm
+            Question.Operation.SUBTRACTION -> R.color.ncs_v2_subtraction_soft
+            Question.Operation.MULTIPLICATION -> R.color.ncs_v2_multiplication_card_soft
             Question.Operation.DIVISION -> R.color.ncs_v2_division_soft
         })
         val accentColor = ContextCompat.getColor(requireContext(), when (operation) {
             Question.Operation.ADDITION -> R.color.ncs_v2_primary
-            Question.Operation.SUBTRACTION -> R.color.ncs_v2_success
-            Question.Operation.MULTIPLICATION -> R.color.holo_orange_light
-            Question.Operation.DIVISION -> R.color.light_red
+            Question.Operation.SUBTRACTION -> R.color.ncs_v2_arithmetic_subtract
+            Question.Operation.MULTIPLICATION -> R.color.ncs_v2_multiplication_card_stroke
+            Question.Operation.DIVISION -> R.color.ncs_v2_division_card_stroke
         })
         val fill = requireNotNull(
             ContextCompat.getDrawable(requireContext(), R.drawable.ncs_v2_selected_outline)
         ).mutate() as GradientDrawable
         fill.setColor(selectedColor)
+        fill.setStroke(resources.getDimensionPixelSize(R.dimen.ncs_v2_stroke_regular), accentColor)
         card.background = fill
         colorAnimator = ValueAnimator.ofArgb(selectedColor, accentColor, selectedColor).apply {
             duration = FEEDBACK_DURATION_MS

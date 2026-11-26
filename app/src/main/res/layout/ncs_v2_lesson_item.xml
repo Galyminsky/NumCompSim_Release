@@ -4,6 +4,7 @@
 ?>
 <layout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
 >
     <data>
@@ -43,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/ncs_v2_touch_target_min"
-        android:background="@{expanded ? @drawable/ncs_v2_lesson_card : @drawable/ncs_v2_panel}"
+        app:arithmeticLessonExpanded="@{expanded}"
         android:selected="@{paletteSelected}"
         android:activated="@{paletteActivated}"
         android:enabled="@{available}"
@@ -52,7 +53,7 @@
         android:elevation="6dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-    >
+     android:foreground="?android:attr/selectableItemBackground">
         <Space
             android:layout_width="0dp"
             android:layout_height="@dimen/ncs_v2_lesson_coming_soon_height"
@@ -82,7 +83,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:fontFamily="@font/ncs_v2_nunito_black"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="@{symbol}"
@@ -129,7 +130,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/ncs_v2_space_4"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                     android:gravity="center_vertical"
                     android:includeFontPadding="false"
                     android:minHeight="19dp"

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -24,6 +25,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSess
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import java.util.Locale
+import kotlin.math.ceil
 
 class ComparisonGameFragment : Fragment() {
     private var _binding: NcsV2ComparisonGameBinding? = null
@@ -32,8 +34,6 @@ class ComparisonGameFragment : Fragment() {
     private var questions: List<ComparisonQuestion>? = null
     private val answerHistory = ArrayList<ComparisonSign>()
     private var selectedSign: ComparisonSign? = null
-    private var feedbackQuestion: ComparisonQuestion? = null
-    private var displayedQuestion: ComparisonQuestion? = null
     private var feedbackEndUptimeMs = 0L
     private var expressionTextSizePx = 0f
     private var deadlineElapsedMs = 0L
@@ -106,20 +106,18 @@ class ComparisonGameFragment : Fragment() {
             return
         }
         expressionTextSizePx = binding.ncsV2ComparisonExpressionLeft.textSize
+        val expressionBinding = binding
+        expressionBinding.ncsV2ComparisonExpressionCard.addOnLayoutChangeListener {
+                _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) fitExpressionWidth(expressionBinding)
+        }
         when (gameSession.state) {
             ComparisonGameSession.State.QUESTION -> renderQuestion(requireNotNull(gameSession.currentQuestion))
             ComparisonGameSession.State.FEEDBACK -> {
                 renderFeedback(requireNotNull(gameSession.currentQuestion), requireNotNull(selectedSign))
                 scheduleFeedbackEnd()
             }
-            ComparisonGameSession.State.FINISHED -> {
-                if (selectedSign != null) {
-                    renderFeedback(requireNotNull(feedbackQuestion), requireNotNull(selectedSign))
-                } else {
-                    renderQuestion(requireNotNull(displayedQuestion))
-                }
-                answerButtons().forEach { it.isEnabled = false }
-            }
+            ComparisonGameSession.State.FINISHED -> Unit // Handled by the early return above.
         }
         if (resultNavigationStarted) return
         renderTimer(binding)
@@ -158,14 +156,12 @@ class ComparisonGameFragment : Fragment() {
             }.start()
         answerHistory.add(sign)
         selectedSign = sign
-        feedbackQuestion = question
         feedbackEndUptimeMs = SystemClock.uptimeMillis() + FEEDBACK_MS
         renderFeedback(question, sign)
         scheduleFeedbackEnd()
     }
 
     private fun renderQuestion(question: ComparisonQuestion) {
-        displayedQuestion = question
         binding.ncsV2ComparisonGameIllustration.setImageResource(R.drawable.raccoon_timer)
         renderExpression(question, getString(R.string.ncs_v2_math_question_mark))
         answerButtons().forEach { button ->
@@ -176,6 +172,7 @@ class ComparisonGameFragment : Fragment() {
         }
         binding.ncsV2ComparisonCorrectIndicator.visibility = View.GONE
         binding.ncsV2ComparisonFeedbackText.setText(R.string.ncs_v2_comparison_game_hint)
+        binding.ncsV2ComparisonFeedbackText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_primary))
         renderStats()
     }
@@ -189,20 +186,28 @@ class ComparisonGameFragment : Fragment() {
             button.isEnabled = false
             button.isActivated = false
             if (buttonSign == sign && sign == correctSign) {
-                button.setBackgroundResource(R.drawable.ncs_v2_comparison_answer_card)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setBackgroundResource(R.drawable.ncs_v2_answer_correct)
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_ink))
             } else if (buttonSign == sign) {
                 button.setBackgroundResource(R.drawable.ncs_v2_answer_wrong)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_error))
             } else if (buttonSign == correctSign) {
-                button.setBackgroundResource(R.drawable.ncs_v2_comparison_answer_card)
-                button.setTextColor(requireContext().getColor(R.color.ncs_v2_surface))
+                button.setBackgroundResource(R.drawable.ncs_v2_answer_correct)
+                button.setTextColor(requireContext().getColor(R.color.ncs_v2_ink))
             }
         }
         val correct = requireNotNull(requireNotNull(session).lastAnswerCorrect)
-        binding.ncsV2ComparisonCorrectIndicator.visibility = if (correct) View.VISIBLE else View.GONE
-        binding.ncsV2ComparisonFeedbackText.text = explanation(question)
-        binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_muted))
+        binding.ncsV2ComparisonCorrectIndicator.apply {
+            visibility = View.VISIBLE
+            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_exclamation)
+            setBackgroundResource(if (correct) R.drawable.ncs_v2_indicator_success else R.drawable.ncs_v2_indicator_attention)
+            setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
+        }
+        binding.ncsV2ComparisonFeedbackText.apply {
+            setText(if (correct) R.string.fractions_answer_correct else R.string.fractions_answer_wrong)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
+        }
         renderStats()
     }
 
@@ -213,40 +218,47 @@ class ComparisonGameFragment : Fragment() {
         val leftView = gameBinding.ncsV2ComparisonExpressionLeft
         val signView = gameBinding.ncsV2ComparisonExpressionSign
         val rightView = gameBinding.ncsV2ComparisonExpressionRight
-        listOf(leftView, signView, rightView).forEach {
-            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, expressionTextSizePx)
-        }
         leftView.text = left
         signView.text = sign
         rightView.text = right
         gameBinding.ncsV2ComparisonExpressionCard.contentDescription = "$left $sign $right"
-        gameBinding.ncsV2ComparisonExpressionRow.post {
-            if (_binding !== gameBinding) return@post
-            val signMargins = signView.layoutParams as ViewGroup.MarginLayoutParams
-            val card = gameBinding.ncsV2ComparisonExpressionCard
-            val sideWidth = (card.width - card.paddingLeft - card.paddingRight -
-                signView.width -
-                signMargins.marginStart - signMargins.marginEnd) / 2f
-            val widestSide = maxOf(
-                leftView.paint.measureText(leftView.text.toString()),
-                rightView.paint.measureText(rightView.text.toString())
-            )
-            if (sideWidth > 0 && widestSide > sideWidth) {
-                val scale = sideWidth / widestSide
-                listOf(leftView, signView, rightView).forEach { view ->
-                    view.setTextSize(TypedValue.COMPLEX_UNIT_PX, expressionTextSizePx * scale)
-                }
-            }
-        }
+        fitExpressionWidth(gameBinding)
     }
 
-    private fun explanation(question: ComparisonQuestion): String {
-        val calculations = listOf(question.left, question.right)
-            .filterIsInstance<ComparisonSide.Expression>()
-            .joinToString("; ") { "${formatSide(it)} = ${it.value}" }
-        val comparison = "${question.leftValue} ${signSymbol(question.correctSign)} ${question.rightValue}"
-        return if (calculations.isEmpty()) comparison else
-            getString(R.string.ncs_v2_comparison_game_explanation_format, calculations, comparison)
+    private fun fitExpressionWidth(gameBinding: NcsV2ComparisonGameBinding) {
+        if (_binding !== gameBinding) return
+        val card = gameBinding.ncsV2ComparisonExpressionCard
+        val row = gameBinding.ncsV2ComparisonExpressionRow
+        if (card.width == 0) return // The layout listener fits the first expression.
+        val parts = listOf(gameBinding.ncsV2ComparisonExpressionLeft,
+            gameBinding.ncsV2ComparisonExpressionSign, gameBinding.ncsV2ComparisonExpressionRight)
+        val rowMargins = row.layoutParams as ViewGroup.MarginLayoutParams
+        val textWidth = card.width - card.paddingLeft - card.paddingRight -
+            rowMargins.marginStart - rowMargins.marginEnd - row.paddingLeft - row.paddingRight -
+            parts.sumOf {
+                val margins = it.layoutParams as ViewGroup.MarginLayoutParams
+                margins.marginStart + margins.marginEnd + it.compoundPaddingLeft + it.compoundPaddingRight
+            }
+        if (textWidth <= 0) return
+        val paints = parts.map { TextPaint(it.paint) }
+        fun measuredWidth(size: Float): Int = parts.indices.sumOf { index ->
+            paints[index].textSize = size
+            ceil(paints[index].measureText(parts[index].text.toString()).toDouble()).toInt()
+        }
+        var size = expressionTextSizePx
+        if (measuredWidth(size) > textWidth) {
+            // One size for the complete group; keep the existing base and no font-size floor.
+            var fitting = 0f
+            var overflowing = size
+            repeat(16) {
+                val candidate = (fitting + overflowing) / 2f
+                if (measuredWidth(candidate) <= textWidth) fitting = candidate else overflowing = candidate
+            }
+            size = fitting
+        }
+        parts.forEach {
+            if (it.textSize != size) it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        }
     }
 
     private fun renderStats() {
@@ -261,7 +273,9 @@ class ComparisonGameFragment : Fragment() {
             gameSession.correctCount,
             gameSession.correctCount
         )
-        binding.ncsV2ComparisonGameStatsValue.text = "$answered · $correct"
+        binding.ncsV2ComparisonGameStatsValue.text = getString(
+            R.string.ncs_v2_comparison_statistics_format, answered, correct
+        )
         renderProgress(gameSession)
     }
 
@@ -311,7 +325,6 @@ class ComparisonGameFragment : Fragment() {
         feedbackEndUptimeMs = 0L
         if (gameSession.state == ComparisonGameSession.State.QUESTION) {
             selectedSign = null
-            feedbackQuestion = null
             _binding?.let { renderQuestion(requireNotNull(gameSession.currentQuestion)) }
         }
         _binding?.let { renderTimer(it) }
@@ -400,7 +413,6 @@ class ComparisonGameFragment : Fragment() {
         val savedAnswers = requireNotNull(state.getIntArray(ANSWERS_KEY))
         savedAnswers.forEachIndexed { index, ordinal ->
             val sign = ComparisonSign.entries[ordinal]
-            feedbackQuestion = restoredSession.currentQuestion
             restoredSession.answer(sign)
             answerHistory.add(sign)
             val last = index == savedAnswers.lastIndex
@@ -415,7 +427,6 @@ class ComparisonGameFragment : Fragment() {
             restoredSession.state != ComparisonGameSession.State.FINISHED) restoredSession.expireTime()
         if (restoredSession.state == ComparisonGameSession.State.QUESTION) {
             selectedSign = null
-            feedbackQuestion = null
         }
     }
 

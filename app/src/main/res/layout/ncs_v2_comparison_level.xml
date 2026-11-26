@@ -15,20 +15,17 @@
             type="ComparisonLevel"
         />
     </data>
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/ncs_v2_paper"
         android:fitsSystemWindows="true"
-        android:fillViewport="true"
-        android:overScrollMode="never"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:scrollbars="none"
     >
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -57,7 +54,7 @@
                     android:minHeight="48dp"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                >
+                 android:foreground="?android:attr/selectableItemBackground">
                     <TextView
                         style="@style/TextAppearance.NcsV2.BackArrow"
                         android:layout_width="wrap_content"
@@ -70,7 +67,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_back"
                         android:textColor="@color/ncs_v2_primary"
@@ -81,7 +78,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:gravity="end"
                     android:includeFontPadding="false"
                     android:text="@string/ncs_v2_brand"
@@ -103,7 +100,7 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="2"
                     android:orientation="vertical"
                     android:clipChildren="false"
                     android:clipToPadding="false"
@@ -120,7 +117,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_semibold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_where_start"
                         android:textColor="@color/ncs_v2_primary"
@@ -128,7 +125,8 @@
                     />
                 </LinearLayout>
                 <ImageView
-                    android:layout_width="123dp"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="88dp"
                     android:layout_marginStart="6dp"
                     android:contentDescription="@null"
@@ -200,33 +198,41 @@
                 android:layout_width="1dp"
                 android:layout_height="0dp"
             />
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:clipChildren="false"
                 android:clipToPadding="false"
             >
                 <ImageView
-                    android:layout_width="160dp"
-                    android:layout_height="140dp"
+                    android:layout_width="192dp"
+                    android:id="@+id/ncs_v2_comparison_level_illustration"
+                    android:layout_height="0dp"
+                    app:layout_constraintHeight_max="164dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     android:src="@drawable/raccoon_levels"
                     android:scaleType="fitCenter"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
                     android:layout_gravity="center_horizontal"
                 />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
-                    android:includeFontPadding="false"
-                    android:text="@{(@string/ncs_v2_level_can_reselect).replace(`\n`, ` `)}"
-                    android:textColor="@color/ncs_v2_ink"
-                    android:textSize="17sp"
-                    android:gravity="center"
-                />
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/ncs_v2_comparison_level_support"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+                android:includeFontPadding="false"
+                android:text="@{(@string/ncs_v2_level_can_reselect).replace(`\n`, ` `)}"
+                android:textColor="@color/ncs_v2_ink"
+                android:textSize="17sp"
+                android:gravity="center"
+            />
             <LinearLayout
                 android:id="@+id/ncs_v2_comparison_level_start_button"
                 android:enabled="@{selectedLevel != null}"
@@ -242,7 +248,7 @@
                 android:minHeight="48dp"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-            >
+             android:foreground="?android:attr/selectableItemBackground">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"
@@ -262,6 +268,6 @@
                 />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </FrameLayout>
 </layout>
 
