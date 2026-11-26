@@ -165,7 +165,7 @@
                     android:text="@string/ncs_v2_math_question_mark"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_24"
-                 android:foreground="?android:attr/selectableItemBackground"/>
+                 android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp"/>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/ncs_v2_choose_lesson_button"
@@ -181,7 +181,7 @@
                 android:orientation="horizontal"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-             android:foreground="?android:attr/selectableItemBackground">
+             android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"

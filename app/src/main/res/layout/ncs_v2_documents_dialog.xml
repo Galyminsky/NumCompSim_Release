@@ -88,5 +88,5 @@
         android:text="@string/ncs_v2_document_close"
         android:textColor="@color/ncs_v2_surface"
         android:textSize="@dimen/ncs_v2_text_20"
-     android:foreground="?android:attr/selectableItemBackground"/>
+     android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp"/>
 </LinearLayout>
