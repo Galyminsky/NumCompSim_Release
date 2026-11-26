@@ -4,6 +4,7 @@
 ?>
 <layout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
 >
     <data>
@@ -43,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/ncs_v2_touch_target_min"
-        android:background="@{expanded ? @drawable/ncs_v2_lesson_card : @drawable/ncs_v2_panel}"
+        app:arithmeticLessonExpanded="@{expanded}"
         android:selected="@{paletteSelected}"
         android:activated="@{paletteActivated}"
         android:enabled="@{available}"

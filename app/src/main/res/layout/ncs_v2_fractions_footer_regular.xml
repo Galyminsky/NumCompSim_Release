@@ -9,8 +9,8 @@
         <variable name="progress" type="int"/>
         <variable name="feedbackVisible" type="boolean"/>
     </data>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" tools:theme="@style/FractionsGamePreview">
-        <LinearLayout android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/ncs_v2_timer_height" android:gravity="center_vertical">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" tools:theme="@style/FractionsGamePreview">
+        <LinearLayout android:id="@+id/fractions_statistics_row" android:baselineAligned="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/ncs_v2_timer_height" android:gravity="center_vertical" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                 <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/fractions_statistics" android:textSize="20sp" tools:text="?attr/fractions_preview_statistics" android:text="@{statistics}"/>
                 <TextView style="@style/TextAppearance.NcsV2.Fractions.Bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="15sp" android:textColor="@color/ncs_v2_primary" tools:text="?attr/fractions_preview_minimum" android:text="@{minimum}"/>
@@ -20,10 +20,10 @@
                 <TextView style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/fractions_time" android:textSize="30sp" tools:text="?attr/fractions_preview_time" android:text="@{time}"/>
             </LinearLayout>
         </LinearLayout>
-        <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:id="@+id/fractions_progress" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="@dimen/ncs_v2_space_4" android:progressDrawable="@drawable/ncs_v2_progress_bar" android:indeterminate="false" android:max="100" android:progress="@{progress}" tools:progress="0" android:importantForAccessibility="no"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:layout_marginTop="@dimen/ncs_v2_space_4">
-            <ImageView android:id="@+id/fractions_support_illustration" android:layout_width="120dp" android:layout_height="110dp" android:src="@drawable/raccoon_timer" android:scaleType="fitCenter" android:contentDescription="@null" android:importantForAccessibility="no"/>
-            <TextView android:id="@+id/fractions_support_text" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:textSize="16sp" android:textColor="@color/ncs_v2_primary" android:text="@{support}" tools:text="?attr/fractions_preview_support"/>
-        </LinearLayout>
-    </LinearLayout>
+        <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:id="@+id/fractions_progress" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="@dimen/ncs_v2_space_4" android:progressDrawable="@drawable/ncs_v2_progress_bar" android:indeterminate="false" android:max="100" android:progress="@{progress}" tools:progress="0" android:importantForAccessibility="no" app:layout_constraintTop_toBottomOf="@id/fractions_statistics_row" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+        <FrameLayout android:id="@+id/fractions_illustration_area" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ncs_v2_space_4" app:layout_constrainedHeight="true" app:layout_constraintHeight_max="90dp" app:layout_constraintVertical_bias="1" app:layout_constraintTop_toBottomOf="@id/fractions_progress" app:layout_constraintBottom_toTopOf="@id/fractions_support_text" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+            <ImageView android:id="@+id/fractions_support_illustration" android:layout_width="68dp" android:layout_height="match_parent" android:layout_gravity="bottom|center_horizontal" android:src="@drawable/raccoon_timer" android:scaleType="fitCenter" android:contentDescription="@null" android:importantForAccessibility="no"/>
+        </FrameLayout>
+        <TextView android:id="@+id/fractions_support_text" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp" android:textColor="@color/ncs_v2_primary" android:text="@{support}" tools:text="?attr/fractions_preview_support" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

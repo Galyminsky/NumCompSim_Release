@@ -17,14 +17,18 @@
     <string name="equations_rules_intro">x орнына қандай сан келетінін тап.</string>
     <string name="equations_rules_goal">%1$d с · кемінде %2$d жауап\nДұрыс жауап кемінде %3$d%%</string>
     <string name="equations_rules_common">Жауап — 0-ден басталатын бүтін сан.\nУақыт біткенше ойна.</string>
-    <string name="equations_rules_example_test">x + 2 = 5</string>
-    <string name="equations_rules_example_easy">3×x = 12</string>
-    <string name="equations_rules_example_normal">3×x+5=26</string>
-    <string name="equations_rules_example_hard">3×(x+4)−6=24</string>
-    <string name="equations_rules_test">x-ті қалай табамыз? 5-тен 2-ні азайт!</string>
-    <string name="equations_rules_easy">x-ті қалай табамыз? 12-ні 3-ке бөл!</string>
-    <string name="equations_rules_normal">5-ті азайт. Содан кейін 3-ке бөл!</string>
-    <string name="equations_rules_hard">6-ны қос, 3-ке бөл, содан кейін 4-ті азайт!</string>
+    <string name="equations_rules_label_test">ҚОСУ ЖӘНЕ АЗАЙТУ</string>
+    <string name="equations_rules_label_easy">КӨБЕЙТУ ЖӘНЕ БӨЛУ</string>
+    <string name="equations_rules_label_normal">ЕКІ АМАЛ</string>
+    <string name="equations_rules_label_hard">ЖАҚШАЛАР ЖӘНЕ ЕКІ ҚАДАМ</string>
+    <string name="equations_rules_example_test">x + 7 = 15</string>
+    <string name="equations_rules_example_easy">4 × x = 28</string>
+    <string name="equations_rules_example_normal">3 × x + 5 = 20</string>
+    <string name="equations_rules_example_hard">3 × (x + 4) = 27</string>
+    <string name="equations_rules_test">x мәнін тап.\nЖауапты пернетақтадан енгіз.</string>
+    <string name="equations_rules_easy">x мәнін тап.\nТек санды енгіз.</string>
+    <string name="equations_rules_normal">Қадамдап шеш.\nҚара қағазды қолдануға болады.</string>
+    <string name="equations_rules_hard">x мәнін тап. Қажет болса,\nқағазға жазып шеш.</string>
     <string name="equations_rules_work_test">x = 5 − 2</string>
     <string name="equations_rules_work_easy">x = 12÷3</string>
     <string name="equations_rules_work_normal">x = (26−5)÷3</string>

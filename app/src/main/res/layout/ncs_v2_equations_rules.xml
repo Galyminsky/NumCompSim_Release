@@ -22,22 +22,15 @@
         android:padding="20dp" android:background="@drawable/ncs_v2_accent_outline">
         <TextView android:id="@+id/equations_rules_level" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="@dimen/ncs_v2_text_14"
-            android:textColor="@color/ncs_v2_primary" android:textAllCaps="true"/>
-        <TextView android:id="@+id/equations_rules_example" style="@style/TextAppearance.NcsV2.Question"
+            android:textColor="@color/ncs_v2_primary" android:textAllCaps="true" android:gravity="start"/>
+        <TextView android:id="@+id/equations_rules_example" style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/ncs_v2_space_16" android:gravity="center"
-            android:textSize="@dimen/ncs_v2_text_34" android:includeFontPadding="false"/>
+            android:layout_marginTop="@dimen/ncs_v2_space_12" android:gravity="center"
+            android:minHeight="64dp"
+            android:textSize="@dimen/ncs_v2_text_32" android:includeFontPadding="false"/>
         <TextView android:id="@+id/equations_rules_body" style="@style/TextAppearance.NcsV2.Fractions.Body17"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ncs_v2_space_12" android:gravity="center"/>
-        <TextView android:id="@+id/equations_rules_work" style="@style/TextAppearance.NcsV2.Metric"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/ncs_v2_space_12" android:gravity="center"
-            android:textSize="@dimen/ncs_v2_text_30" android:includeFontPadding="false"/>
-        <TextView android:id="@+id/equations_rules_solution" style="@style/TextAppearance.NcsV2.Question"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/ncs_v2_space_8" android:gravity="center"
-            android:textSize="@dimen/ncs_v2_text_34" android:includeFontPadding="false"/>
     </LinearLayout>
     <TextView android:id="@+id/equations_rules_goal" style="@style/TextAppearance.NcsV2.Fractions.Bold"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/ncs_v2_space_12"

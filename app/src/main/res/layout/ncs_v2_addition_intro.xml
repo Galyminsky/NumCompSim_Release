@@ -153,7 +153,7 @@
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_math_equals"
-                        android:textColor="@color/ncs_v2_yellow"
+                        android:textColor="@color/ncs_v2_primary"
                         android:textSize="@dimen/ncs_v2_text_28"
                     />
                     <TextView
@@ -175,7 +175,7 @@
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_math_plus"
-                        android:textColor="@color/ncs_v2_yellow"
+                        android:textColor="@color/ncs_v2_arithmetic_add"
                         android:textSize="@dimen/ncs_v2_text_28"
                     />
                     <TextView
@@ -187,7 +187,7 @@
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="@string/equations_digit_4"
-                        android:textColor="@color/ncs_v2_yellow"
+                        android:textColor="@color/ncs_v2_arithmetic_add"
                         android:textSize="@dimen/ncs_v2_text_44"
                     />
                 </LinearLayout>
@@ -237,7 +237,7 @@
                             android:fontFamily="@font/ncs_v2_nunito_black"
                             android:includeFontPadding="false"
                             android:text="@string/ncs_v2_math_question_mark"
-                            android:textColor="@color/ncs_v2_yellow"
+                            android:textColor="@color/ncs_v2_arithmetic_add"
                             android:textSize="@dimen/ncs_v2_text_17"
                             android:minHeight="22dp"
                         />

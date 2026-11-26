@@ -7,8 +7,15 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.View
+import android.view.Gravity
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -32,6 +39,30 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // The decor already excludes bars on older Android versions. Apply only the
+        // part intersecting this screen, including edge-to-edge and display cutouts.
+        fun fitWindow() {
+            val root = view as ConstraintLayout
+            val bars = ViewCompat.getRootWindowInsets(root)?.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            ) ?: Insets.NONE
+            val location = IntArray(2).also(root::getLocationInWindow)
+            val decor = requireActivity().window.decorView
+            configureEquationsGameLayout(root, root.width, root.height, Insets.of(
+                (bars.left - location[0]).coerceAtLeast(0),
+                (bars.top - location[1]).coerceAtLeast(0),
+                (location[0] + root.width - decor.width + bars.right).coerceAtLeast(0),
+                (location[1] + root.height - decor.height + bars.bottom).coerceAtLeast(0)
+            ))
+        }
+        view.doOnLayout { fitWindow() }
+        view.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) fitWindow()
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+            view.doOnLayout { fitWindow() }
+            insets
+        }
         sounds = UiSoundPool(requireContext(), R.raw.answer_correct, R.raw.answer_wrong, R.raw.key_press)
         keyIds.forEachIndexed { digit, id ->
             view.findViewById<View>(id).setOnClickListener {
@@ -103,7 +134,7 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
                         index, index + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
-            setAutoSizeTextTypeUniformWithConfiguration(18, when (model.level) {
+            setAutoSizeTextTypeUniformWithConfiguration(14, when (model.level) {
                 EquationLevel.TEST, EquationLevel.EASY -> 40
                 EquationLevel.NORMAL -> 34
                 EquationLevel.HARD -> 30
@@ -144,12 +175,12 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             text = when {
                 model.errorMessage != null -> getString(requireNotNull(model.errorMessage))
                 answered -> getString(if (correct) R.string.equations_feedback_correct else R.string.equations_feedback_wrong)
-                else -> getString(R.string.equations_feedback_waiting)
+                else -> getString(R.string.equations_support)
             }
             setTextColor(requireContext().getColor(when {
                 model.errorMessage != null -> R.color.ncs_v2_error
                 answered && !correct -> R.color.ncs_v2_warm_ink
-                else -> R.color.ncs_v2_muted
+                else -> R.color.ncs_v2_primary
             }))
         }
         root.findViewById<TextView>(R.id.equations_feedback_indicator).apply {
@@ -187,5 +218,71 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             putString("newlyUnlocked", model.newlyUnlocked)
             putBoolean("progressSaved", progress.isSuccess)
         })
+    }
+}
+
+/** Screen-specific compact constraints, based on the actual window rather than display size.
+ * No target drops below 48dp; an insufficient window remains a geometry-test failure.
+ */
+internal fun configureEquationsGameLayout(
+    root: ConstraintLayout, width: Int, height: Int, insets: Insets
+) {
+    val density = root.resources.displayMetrics.density
+    fun dp(value: Int) = (value * density + 0.5f).toInt()
+    val compact = (height - insets.top - insets.bottom) / density < 800
+    val narrow = (width - insets.left - insets.right) / density < 360
+    val horizontal = dp(if (compact || narrow) 16 else 24)
+    val vertical = dp(if (compact) 12 else 24)
+    root.setPadding(horizontal + insets.left, vertical + insets.top,
+        horizontal + insets.right, vertical + insets.bottom)
+    // Bound the context to the space left by Back; allow wrapping instead of overflow.
+    val navigation = root.findViewById<LinearLayout>(R.id.equations_navigation)
+    (navigation.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight = 0f
+    root.findViewById<TextView>(R.id.equations_context).apply {
+        layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+            this.width = 0
+            weight = 1f
+            marginStart = dp(12)
+        }
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+    }
+    fun topMargin(id: Int, regular: Int, small: Int = 8) {
+        val child = root.findViewById<View>(id)
+        val params = child.layoutParams as ConstraintLayout.LayoutParams
+        val margin = dp(if (compact) small else regular)
+        if (params.topMargin != margin) {
+            params.topMargin = margin
+            child.layoutParams = params
+        }
+    }
+    topMargin(R.id.equations_heading, 16)
+    topMargin(R.id.equations_expression, 12)
+    topMargin(R.id.equations_answer_label, 28)
+    topMargin(R.id.equations_answer, 12)
+    topMargin(R.id.equations_keyboard, 12)
+    topMargin(R.id.equations_submit, 12)
+    topMargin(R.id.equations_feedback_row, 12)
+    fun text(id: Int, regular: Float, small: Float) {
+        root.findViewById<TextView>(id).textSize = if (compact) small else regular
+    }
+    text(R.id.equations_heading, 30f, 22f)
+    text(R.id.equations_statistics, 20f, 16f)
+    text(R.id.equations_goal, 14f, 12f)
+    text(R.id.equations_time, 30f, 24f)
+    root.findViewById<TextView>(R.id.equations_heading).minHeight = dp(if (compact) 32 else 44)
+    root.findViewById<TextView>(R.id.equations_answer).minHeight = dp(if (compact) 48 else 60)
+    val expression = root.findViewById<View>(R.id.equations_expression)
+    val params = expression.layoutParams as ConstraintLayout.LayoutParams
+    val maximum = dp(if (compact) 72 else 108)
+    if (params.matchConstraintMaxHeight != maximum) {
+        params.matchConstraintMaxHeight = maximum
+        expression.layoutParams = params
+    }
+    val sparkles = root.findViewById<View>(R.id.equations_sparkles)
+    val illustrationParams = sparkles.layoutParams as ConstraintLayout.LayoutParams
+    val illustrationMaximum = dp(if (compact) 48 else 66)
+    if (illustrationParams.matchConstraintMaxWidth != illustrationMaximum) {
+        illustrationParams.matchConstraintMaxWidth = illustrationMaximum
+        sparkles.layoutParams = illustrationParams
     }
 }
