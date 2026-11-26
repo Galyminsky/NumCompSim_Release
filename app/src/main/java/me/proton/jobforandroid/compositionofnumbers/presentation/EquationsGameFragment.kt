@@ -155,7 +155,7 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             }
         }
         root.findViewById<TextView>(R.id.equations_submit).apply {
-            setText(R.string.equations_submit)
+            setText(if (answered) R.string.equations_submit_after_answer else R.string.equations_submit)
             isEnabled = model.canEdit
             alpha = if (isEnabled) 1f else 0.4f
         }
@@ -172,8 +172,11 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             visibility = if (model.state == EquationGameSession.State.FINISHED && !answered && model.errorMessage == null)
                 View.INVISIBLE else View.VISIBLE
             val correct = model.lastAnswerCorrect == true
+            val solution = model.feedbackSolution
             text = when {
                 model.errorMessage != null -> getString(requireNotNull(model.errorMessage))
+                answered && solution != null -> getString(if (correct)
+                    R.string.equations_feedback_correct_value else R.string.equations_feedback_wrong_value, solution)
                 answered -> getString(if (correct) R.string.equations_feedback_correct else R.string.equations_feedback_wrong)
                 else -> getString(R.string.equations_support)
             }
@@ -186,7 +189,7 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
         root.findViewById<TextView>(R.id.equations_feedback_indicator).apply {
             visibility = if (answered && model.errorMessage == null) View.VISIBLE else View.GONE
             val correct = model.lastAnswerCorrect == true
-            text = if (correct) getString(R.string.ncs_v2_checkmark) else "!"
+            text = getString(if (correct) R.string.ncs_v2_checkmark else R.string.equations_feedback_wrong_symbol)
             setBackgroundResource(if (correct) R.drawable.ncs_v2_indicator_success else R.drawable.ncs_v2_indicator_attention)
             setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
         }

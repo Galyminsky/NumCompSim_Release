@@ -17,6 +17,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2WelcomeBinding
 
 class NcsV2WelcomeFragment : Fragment() {
@@ -24,6 +25,7 @@ class NcsV2WelcomeFragment : Fragment() {
     private val binding get() = _binding!!
     private var sounds: UiSoundPool? = null
     private var documentDialog: Dialog? = null
+    private val settings by lazy { AppSettingsStore(requireContext()) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,6 +48,22 @@ class NcsV2WelcomeFragment : Fragment() {
             }
         }
         binding.ncsV2DocumentsButton.setOnClickListener { showDocuments() }
+        binding.ncsV2LanguageButton.setOnClickListener {
+            sounds?.play(R.raw.key_press)
+            LanguageSelectionDialogFragment.showIfAbsent(parentFragmentManager)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val welcomeView = binding.root
+        // Wait until FragmentManager has finished dispatching its lifecycle callbacks.
+        welcomeView.post {
+            if (_binding?.root === welcomeView && isResumed &&
+                !settings.hasExplicitLanguageChoice()) {
+                LanguageSelectionDialogFragment.showIfAbsent(parentFragmentManager)
+            }
+        }
     }
 
     private fun showDocuments() {

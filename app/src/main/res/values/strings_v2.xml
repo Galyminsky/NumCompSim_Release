@@ -437,4 +437,19 @@
         name="ncs_v2_comparison_rules_example_right"
         translatable="false"
     >8</string>
+    <string name="ncs_v2_division_rule_first_line">@string/ncs_v2_find_missing_number</string>
+    <string name="ncs_v2_division_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_division_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
+    <string name="ncs_v2_division_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
+    <string name="ncs_v2_division_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
+    <string name="ncs_v2_division_rules_intro">@string/ncs_v2_find_missing_number</string>
+    <string name="ncs_v2_division_rules_title">@string/ncs_v2_division</string>
+    <string name="ncs_v2_multiplication_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_multiplication_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
+    <string name="ncs_v2_multiplication_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
+    <string name="ncs_v2_multiplication_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
+    <string name="ncs_v2_subtraction_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_subtraction_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
+    <string name="ncs_v2_subtraction_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
+    <string name="ncs_v2_subtraction_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
 </resources>

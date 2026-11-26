@@ -131,6 +131,12 @@
             android:paddingTop="@dimen/ncs_v2_space_8"
             android:paddingBottom="@dimen/ncs_v2_space_12"
         >
+            <FrameLayout
+                android:id="@+id/ncs_v2_language_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -147,6 +153,10 @@
                     android:text="@string/ncs_v2_small_discovery"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="15sp"
+                    android:layout_marginStart="@dimen/ncs_v2_touch_target_min"
+                    android:paddingStart="@dimen/ncs_v2_space_8"
+                    android:paddingEnd="@dimen/ncs_v2_space_8"
+                    android:maxLines="2"
                     android:gravity="center"
                     android:layout_weight="1"
                 />
@@ -167,6 +177,29 @@
                     android:textSize="@dimen/ncs_v2_text_24"
                  android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp"/>
             </LinearLayout>
+                <FrameLayout
+                    android:id="@+id/ncs_v2_language_button"
+                    style="@style/NcsV2.View.TouchTarget"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:background="@drawable/ncs_v2_secondary_button"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:elevation="6dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/ncs_v2_choose_language_description">
+                    <ImageView
+                        android:id="@+id/ncs_v2_language_icon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ncs_v2_language_globe"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+            </FrameLayout>
             <LinearLayout
                 android:id="@+id/ncs_v2_choose_lesson_button"
                 style="@style/NcsV2.View.Action"

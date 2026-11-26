@@ -6,9 +6,9 @@
     <!-- The shared 72 dp logo extends 7 dp outside its 58 dp brand slot, inside the screen padding and title gap. -->
     <include layout="@layout/ncs_v2_fractions_brand" android:layout_width="match_parent" android:layout_height="58dp"/>
     <TextView style="@style/TextAppearance.NcsV2.Fractions.Title" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/ncs_v2_space_8" android:text="@string/equations_rules_title"/>
+        android:id="@+id/equations_rules_heading" android:layout_marginTop="@dimen/ncs_v2_space_8" android:text="@string/equations_rules_title_test"/>
     <TextView style="@style/TextAppearance.NcsV2.Fractions.Body17" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/ncs_v2_space_8" android:text="@string/equations_rules_intro" android:textColor="@color/ncs_v2_primary"/>
+        android:id="@+id/equations_rules_intro_text" android:layout_marginTop="@dimen/ncs_v2_space_8" android:text="@string/equations_rules_intro" android:textColor="@color/ncs_v2_primary"/>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:layout_marginTop="@dimen/ncs_v2_space_8" android:layout_marginBottom="@dimen/ncs_v2_space_8">
         <ImageView android:layout_width="252dp" android:layout_height="match_parent" android:layout_gravity="start"

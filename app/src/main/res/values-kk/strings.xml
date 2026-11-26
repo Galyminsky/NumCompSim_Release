@@ -8,7 +8,7 @@
     >СчётЕнот</string>
     <string
         name="progress_answers"
-    >Дұрыс жауаптар: %1$d (кем дегенде %2$d)</string>
+    >Дұрыс жауаптар: %1$d (кемінде %2$d)</string>
     <string
         name="privacy_policy_full_text"
     >NUMCOMPSIM ҚҰПИЯЛЫЛЫҚ САЯСАТЫ\nКүшіне енген күні: 2026 жылғы 5 қараша\n\n1. Қолданба туралы\nNumCompSim — Юрий Галяминский (Yuriy Galyaminsky) әзірлеген Android үшін тегін білім беру қолданбасы. Ол 6 жастан 12 жасқа дейінгі балаларға арналған және математикалық дағдыларды шыңдауға көмектеседі. Осы саясат қолданбаны пайдалану кезіндегі деректерді өңдеу тәртібін сипаттайды.\n\n2. Пайдаланушы ұсынатын деректер\nМатематикалық тапсырмалар үшін тіркелу немесе аты-жөнін, электрондық пошта мекенжайын, телефон нөмірін және басқа байланыс мәліметтерін енгізу талап етілмейді. Негізгі ойын тапсырмалары интернет қосылымынсыз қолжетімді.\n\n3. Firebase Аналитикасы\nҚолданбада NumCompSim қалай пайдаланылатынын түсіну және қолданбаны жақсарту үшін Google Analytics for Firebase қолданылады. Сервис пайдалану оқиғаларын, сеанстар туралы ақпаратты, қолданба мен операциялық жүйе нұсқаларын, құрылғы сипаттамаларын, қолданба данасының идентификаторын және желілік деректер негізінде болжамды орналасқан жерді автоматты түрде өңдей алады. Өңдеуді Google сервистері өз ережелеріне сәйкес жүзеге асырады.\nҚолданба конфигурациясында Android жарнамалық идентификаторына (AD_ID) рұқсат алынып тасталған, Firebase Analytics арқылы оны жинау өшірілген және жарнаманы дербестендіру сигналдары өшірілген. Қолданба балаларға дербестендірілген жарнаманы көрсетпейді.\nҚұжаттама: https://firebase.google.com/support/privacy\n\n4. Google Play Games Services\nҚолданбада Google Play Games Services интеграциясы бар. Сервис конфигурациясына және Google есептік жазбасының баптауларына байланысты Google техникалық ақпаратты және Play Games профилінің деректерін өңдей алады. Математикалық тапсырмаларды орындау үшін Play Games-ке кіру міндетті емес.\nGoogle саясаты: https://policies.google.com/privacy\n\n5. Балалардың деректерін қорғау\nҚолданба тапсырмаларды шешу үшін баладан атын, фотосуреттерін, байланыс мәліметтерін, мекенжайын немесе басқа жеке деректерін ұсынуды талап етпейді. Әзірлеуші пайдаланушы деректерін сатпайды және аналитиканы балаларға дербестендірілген жарнама үшін пайдаланбайды. Жоғарыда аталған үшінші тарап сервистері техникалық деректерді өңдеуі мүмкін. Ата-аналар мен заңды өкілдер құпиялылыққа қатысты сұрақтарын төмендегі байланыс мекенжайына жібере алады.\n\n6. Рұқсаттар\nҚолданба біріктірілген Google сервистері үшін интернетке қол жеткізу рұқсатын пайдаланады. Негізгі ойын процесі үшін камераға, микрофонға, байланыстарға, дәл орналасқан жерге немесе пайдаланушының жеке файлдарына рұқсат сұралмайды.\n\n7. Деректерді беру, сақтау және жою\nТехникалық ақпарат пен пайдалану оқиғалары Firebase Analytics және Google Play Games Services жұмысы кезінде Google-ге берілуі мүмкін. Осы сервистер өңдейтін деректерді сақтау және жою олардың ережелері мен баптауларына байланысты. Қолданбаны жою бұрын үшінші тарап сервистері өңдеген деректерді дереу жоюға кепілдік бермейді. Деректерді өңдеу бойынша сұрақтармен немесе әзірлеушіге қолжетімді деректерді жою туралы сұраулармен электрондық пошта арқылы хабарласуға болады.\n\n8. Қауіпсіздік\nӘзірлеуші деректерді өңдеуді қажетті мақсаттармен шектеуге тырысады. Электрондық деректерді беру немесе сақтау әдістерінің ешқайсысы абсолютті қауіпсіздікке кепілдік бере алмайды.\n\n9. Саясаттағы өзгерістер\nСаясат қолданба, үшінші тарап сервистері немесе қолданылатын талаптар өзгерген кезде жаңартылуы мүмкін. Саясаттың қолданыстағы нұсқасын әзірлеуші жариялайды.\n\n10. Байланыс ақпараты\nӘзірлеуші: Yuriy Galyaminsky\nЭлектрондық пошта: galyaminsky@gmail.com\n</string>
@@ -47,7 +47,7 @@
     >Сабақты таңдау</string>
     <string
         name="ncs_v2_choose_lesson_title"
-    >Нені\nжаттықтырамыз?</string>
+    >Нені\nүйренеміз?</string>
     <string
         name="ncs_v2_addition_intro"
     >Бүгін қосудан бастаймыз.</string>
@@ -71,7 +71,7 @@
     >Бөлу</string>
     <string
         name="ncs_v2_coming_soon"
-    >Жуырда</string>
+    >Жақында</string>
     <string
         name="ncs_v2_start_addition"
     >Қосуды бастау</string>
@@ -107,10 +107,10 @@
     >Көбейтумен\nдос бол!</string>
     <string
         name="ncs_v2_multiplication_intro_explanation"
-    >Сандарды көбейтіп, өткізіп алған санды тап.\n? орнына дұрыс санды таңда.</string>
+    >Сандардың көбейтіндісін тап.</string>
     <string
         name="ncs_v2_multiplication_intro_first_line"
-    >Сандардың көбейтіндісін тап.</string>
+    >Көбейту — бірдей топтарды қосу.</string>
     <string
         name="ncs_v2_multiplication_intro_first_number"
     >3</string>
@@ -134,10 +134,10 @@
     >Азайтумен\nдос бол!</string>
     <string
         name="ncs_v2_subtraction_intro_explanation"
-    >Сандарды азайтып, өткізіп алған санды тап.\n? орнына дұрыс санды таңда.</string>
+    >Сандарды азайтып, өткізіп алған санды тап.</string>
     <string
         name="ncs_v2_subtraction_intro_first_line"
-    >Сандардың айырмасын тап.</string>
+    >Азайту сандардың айырмасын табуға көмектеседі.</string>
     <string
         name="ncs_v2_subtraction_intro_first_number"
     >7</string>
@@ -251,13 +251,13 @@
     >Кем дегенде %1$d қажет</string>
     <string
         name="ncs_v2_minimum_reached"
-    >✓ Минимумға жеттің</string>
+    >✓ Ең аз талап орындалды</string>
     <string
         name="ncs_v2_time_left"
     >Қалды</string>
     <string
         name="ncs_v2_time_low"
-    >! Уақыт аз</string>
+    >! Уақыт аз қалды</string>
     <string
         name="ncs_v2_great_start"
     >Тамаша бастама!</string>
@@ -290,16 +290,16 @@
     >Дұрыс жауаптар саны әлі жеткіліксіз.\nҚажет: %1$d, қазір: %2$d.</string>
     <string
         name="ncs_v2_result_failure_accuracy_description"
-    >Дәлдік әлі жеткіліксіз.\nҚажет: %1$d%%, қазір: %2$d%%.</string>
+    >Дәлдік әзірге жеткіліксіз.\nҚажет: %1$d%%, қазір: %2$d%%.</string>
     <plurals
         name="ncs_v2_result_failure_both_description"
     >
         <item
             quantity="one"
-        >Екі мақсат та әлі орындалмады.\n%1$d дұрыс жауап және %2$d%% дәлдік қажет.</item>
+        >Екі мақсат та әзірге орындалмады.\n%1$d дұрыс жауап және %2$d%% дәлдік қажет.</item>
         <item
             quantity="other"
-        >Екі мақсат та әлі орындалмады.\n%1$d дұрыс жауап және %2$d%% дәлдік қажет.</item>
+        >Екі мақсат та әзірге орындалмады.\n%1$d дұрыс жауап және %2$d%% дәлдік қажет.</item>
     </plurals>
     <string
         name="ncs_v2_result_failure_count"
@@ -330,7 +330,7 @@
     >%1$d%% қажет · мақсатқа жеттің</string>
     <string
         name="ncs_v2_accuracy_required_missing"
-    >%1$d%% қажет · тағы %2$d%% жетіспейді</string>
+    >Қажет: %1$d%% · тағы %2$d%% жетіспейді</string>
     <string
         name="ncs_v2_try_again"
     >Қайтадан байқап көр</string>
@@ -348,7 +348,7 @@
     >Басылды</string>
     <string
         name="ncs_v2_hub_subtitle"
-    >Сабақты таңдап, жаттығуды баста!</string>
+    >Математикамен бірге\nжаттығайық!</string>
     <string
         name="ncs_v2_hub_arithmetic"
     >Арифметика</string>
@@ -420,7 +420,7 @@
     >Қай таңба\nсәйкес келеді?</string>
     <string
         name="ncs_v2_comparison_game_expression_accessibility"
-    >36-ны 4-ке бөлу, таңбаны таңда, 8</string>
+    >36-ны 4-ке бөлу, салыстыру таңбасын таңдау, 8</string>
     <string
         name="ncs_v2_comparison_game_choose_sign"
     >Дұрыс таңбаны таңда</string>
@@ -464,7 +464,7 @@
     >Екі мақсатқа да жеттің.\nСандарды тамаша салыстырасың!</string>
     <string
         name="ncs_v2_comparison_result_failure_dynamic"
-    >Жетістікке кемінде %1$d жауап\nжәне %2$d%% дәлдік қажет.</string>
+    >Сәтті өту үшін кемінде %1$d жауап\nжәне %2$d%% дәлдік қажет.</string>
     <string
         name="ncs_v2_comparison_result_minimum_met_dynamic"
     >Кемінде %1$d жауап · орындалды</string>
@@ -486,4 +486,26 @@
     <string
         name="ncs_v2_comparison_result_choose_level"
     >Қиындықты таңдау</string>
+    <string name="ncs_v2_choose_language_description">Қолданба тілін таңдау</string>
+    <string name="ncs_v2_division_rule_first_line">Бөлу санды тең бөліктерге бөледі.</string>
+    <string name="ncs_v2_division_rule_heading">Кіріспе: бөлу</string>
+    <string name="ncs_v2_division_rule_instruction_marker"></string>
+    <string name="ncs_v2_division_rule_instruction_prefix">Жетіспейтін санды таңда.</string>
+    <string name="ncs_v2_division_rule_instruction_suffix"></string>
+    <string name="ncs_v2_division_rules_intro">Бөліндіні немесе бөлгішті тап</string>
+    <string name="ncs_v2_division_rules_title">Бөлуді\nүйренеміз!</string>
+    <string name="ncs_v2_multiplication_rule_heading">Кіріспе: көбейту</string>
+    <string name="ncs_v2_multiplication_rule_instruction_marker"></string>
+    <string name="ncs_v2_multiplication_rule_instruction_prefix">Жетіспейтін санды тап.</string>
+    <string name="ncs_v2_multiplication_rule_instruction_suffix"></string>
+    <string name="ncs_v2_subtraction_rule_heading">Кіріспе: азайту</string>
+    <string name="ncs_v2_subtraction_rule_instruction_marker"></string>
+    <string name="ncs_v2_subtraction_rule_instruction_prefix">Жетіспейтін санды тап.</string>
+    <string name="ncs_v2_subtraction_rule_instruction_suffix"></string>
+    <string name="ncs_v2_schetenot_subtitle">Математика — оңай әрі қызықты!</string>
+    <string name="ncs_v2_comparison_feedback_correct_expression">@string/ncs_v2_comparison_game_explanation_format</string>
+    <string name="ncs_v2_comparison_feedback_correct_number">Дұрыс!</string>
+    <string name="ncs_v2_comparison_feedback_wrong">Қате: %1$s</string>
+    <string name="ncs_v2_comparison_feedback_wrong_symbol">×</string>
+    <string name="ncs_v2_comparison_result_failure_accuracy_dynamic">%3$d жауап бердің — жарайсың!\nБірақ дәлдік әзірге %2$d%%-дан төмен.</string>
 </resources>

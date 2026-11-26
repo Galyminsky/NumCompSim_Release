@@ -54,8 +54,8 @@ class FractionsResultFragment : Fragment() {
             args.success -> R.string.fractions_success_summary
             !args.minimumReached && !args.accuracyReached -> R.string.fractions_failure_both
             !args.minimumReached -> R.string.fractions_failure_count
-            else -> R.string.fractions_failure_accuracy
-        }))
+            else -> R.string.fractions_failure_accuracy_summary
+        }, args.answeredCount, settings.accuracyPercent))
         screen.root.findViewById<View>(R.id.fractions_repeat).setOnClickListener {
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.fractionsResultFragment) {

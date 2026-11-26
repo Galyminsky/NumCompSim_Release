@@ -1,7 +1,10 @@
 <resources>
+    <string name="ncs_v2_language_russian" translatable="false">🇷🇺 Русский</string>
+    <string name="ncs_v2_language_kazakh" translatable="false">🇰🇿 Қазақша</string>
+    <string name="ncs_v2_language_english" translatable="false">🇬🇧 English</string>
     <string name="ncs_v2_schetenot_first" translatable="false">Счёт</string>
     <string name="ncs_v2_schetenot_second" translatable="false">Енот</string>
-    <string name="ncs_v2_schetenot_subtitle" translatable="false">Математика — легко и интересно!</string>
+    <string name="ncs_v2_schetenot_subtitle">Математика — легко и интересно!</string>
     <string name="app_name">СчётЕнот</string>
 
     <string translatable="false"  name="game_services_project_id">609404540906</string>
@@ -86,4 +89,10 @@
     <string name="fractions_greater" translatable="false">&gt;</string>
     <string name="ncs_v2_comparison_statistics_format" translatable="false">%1$s · %2$s</string>
     <string name="ncs_v2_math_plus_spaced" translatable="false">" + "</string>
+    <string name="ncs_v2_choose_language_description">Выбрать язык приложения</string>
+    <string name="ncs_v2_comparison_feedback_correct_expression">@string/fractions_answer_correct</string>
+    <string name="ncs_v2_comparison_feedback_correct_number">@string/fractions_answer_correct</string>
+    <string name="ncs_v2_comparison_feedback_wrong">@string/fractions_answer_wrong</string>
+    <string name="ncs_v2_comparison_feedback_wrong_symbol">@string/ncs_v2_exclamation</string>
+    <string name="ncs_v2_comparison_result_failure_accuracy_dynamic">@string/ncs_v2_comparison_result_failure_dynamic</string>
 </resources>

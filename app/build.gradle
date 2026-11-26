@@ -36,6 +36,12 @@ android {
     buildFeatures {
         dataBinding true
     }
+    bundle {
+        language {
+            // Keep supported languages available for offline language changes.
+            enableSplit = false
+        }
+    }
 }
 
 kotlin {

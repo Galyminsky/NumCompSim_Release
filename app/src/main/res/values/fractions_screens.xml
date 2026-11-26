@@ -361,4 +361,21 @@
     <style name="FractionsGamePreview.Reduction">
         <item name="fractions_preview_support">Проверь оба числа!</item>
     </style>
+    <string name="fractions_failure_accuracy_summary">@string/fractions_failure_accuracy</string>
+    <string name="fractions_feedback_equal">@string/fractions_answer_correct</string>
+    <string name="fractions_feedback_wrong_comparison">@string/fractions_answer_wrong</string>
+    <string name="fractions_hint_addition_equal_denominators">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_comparison">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_denominator">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_mixed_seven_thirds">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_numerator">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_picture">@string/fractions_answer_hint</string>
+    <string name="fractions_hint_reduction_by_two">@string/fractions_answer_hint</string>
+    <string name="fractions_support_addition_equal_denominators">@string/fractions_support</string>
+    <string name="fractions_support_correct">@string/fractions_support</string>
+    <string name="fractions_support_denominator">@string/fractions_support</string>
+    <string name="fractions_support_mixed">@string/fractions_support</string>
+    <string name="fractions_support_numerator">@string/fractions_support</string>
+    <string name="fractions_support_picture">@string/fractions_support</string>
+    <string name="fractions_support_reduction">@string/fractions_support</string>
 </resources>
