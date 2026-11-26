@@ -2,7 +2,6 @@ package me.proton.jobforandroid.compositionofnumbers.presentation
 
 import android.app.Dialog
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -14,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
@@ -50,8 +50,11 @@ class NcsV2WelcomeFragment : Fragment() {
 
     private fun showDocuments() {
         if (documentDialog?.isShowing == true) return
+        sounds?.play(R.raw.key_press)
         val context = requireContext()
-        val dialogView = layoutInflater.inflate(R.layout.ncs_v2_documents_dialog, null)
+        val dialog = Dialog(context)
+        val dialogContent = requireNotNull(dialog.window).decorView.findViewById<ViewGroup>(android.R.id.content)
+        val dialogView = layoutInflater.inflate(R.layout.ncs_v2_documents_dialog, requireNotNull(dialogContent), false)
         val privacyTab = dialogView.findViewById<TextView>(R.id.ncs_v2_privacy_tab)
         val termsTab = dialogView.findViewById<TextView>(R.id.ncs_v2_terms_tab)
         val bodyView = dialogView.findViewById<TextView>(R.id.ncs_v2_document_body)
@@ -103,16 +106,16 @@ class NcsV2WelcomeFragment : Fragment() {
             termsTab.setTextColor(ContextCompat.getColor(context, if (privacySelected) R.color.ncs_v2_muted else R.color.ncs_v2_primary))
             scrollView.scrollTo(0, 0)
         }
-        privacyTab.setOnClickListener { selectDocument(R.string.privacy_policy_full_text) }
-        termsTab.setOnClickListener { selectDocument(R.string.terms_and_conditions_full_text) }
+        privacyTab.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.privacy_policy_full_text) }
+        termsTab.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.terms_and_conditions_full_text) }
         selectDocument(R.string.privacy_policy_full_text)
-        val dialog = Dialog(context).apply {
+        dialog.apply {
             setContentView(dialogView)
-            window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+            window?.setBackgroundDrawable(android.graphics.Color.TRANSPARENT.toDrawable())
             setOnDismissListener { documentDialog = null }
         }
         dialogView.findViewById<TextView>(R.id.ncs_v2_document_close_button)
-            .setOnClickListener { dialog.dismiss() }
+            .setOnClickListener { sounds?.play(R.raw.key_press); dialog.dismiss() }
         documentDialog = dialog
         dialog.show()
         dialog.window?.setLayout(

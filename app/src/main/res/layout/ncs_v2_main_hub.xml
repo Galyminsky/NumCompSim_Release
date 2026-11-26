@@ -1,33 +1,15 @@
-<?xml
-    version="1.0"
-    encoding="utf-8"
-?>
-<layout
-    xmlns:android="http://schemas.android.com/apk/res/android"
->
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <data/>
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/ncs_v2_paper"
-        android:fillViewport="true"
-        android:fitsSystemWindows="true"
-        android:overScrollMode="never"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:scrollbars="none"
-    >
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/ncs_v2_space_24"
-            android:paddingTop="@dimen/ncs_v2_space_12"
-            android:paddingEnd="@dimen/ncs_v2_space_24"
-            android:paddingBottom="@dimen/ncs_v2_space_12"
-        >
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@color/ncs_v2_paper" android:fitsSystemWindows="true"
+        android:paddingStart="@dimen/ncs_v2_space_24" android:paddingEnd="@dimen/ncs_v2_space_24"
+        android:paddingTop="@dimen/ncs_v2_space_12" android:paddingBottom="@dimen/ncs_v2_space_24"
+        android:clipChildren="false" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/ncs_v2_hub_header" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:orientation="vertical" android:clipChildren="false" app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
             <include
                 layout="@layout/ncs_v2_brand_header"
                 android:layout_width="match_parent"
@@ -71,12 +53,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/ncs_v2_space_8"
-                android:fontFamily="@font/ncs_v2_nunito_semibold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_hub_subtitle"
                 android:textColor="@color/ncs_v2_muted"
                 android:textSize="@dimen/ncs_v2_text_17"
             />
+        </LinearLayout>
+        <ScrollView android:id="@+id/ncs_v2_hub_categories" android:layout_width="0dp" android:layout_height="wrap_content"
+            app:layout_constrainedHeight="true" app:layout_constraintVertical_chainStyle="spread_inside"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toBottomOf="@id/ncs_v2_hub_header" app:layout_constraintBottom_toTopOf="@id/ncs_v2_hub_footer" android:layout_marginStart="-16dp" android:layout_marginEnd="-16dp" android:fillViewport="true" android:overScrollMode="never" android:scrollbars="none" android:clipToPadding="true" android:clipToOutline="true" android:outlineProvider="bounds">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="12dp" android:paddingBottom="24dp" android:clipChildren="false" android:clipToPadding="false">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -91,6 +80,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/ncs_v2_hub_arithmetic_card"
+                    android:foreground="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:contentDescription="@string/ncs_v2_hub_arithmetic_description"
                     android:elevation="6dp"
@@ -112,7 +102,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_arithmetic"
                         android:textColor="@color/ncs_v2_ink"
@@ -122,7 +112,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_bold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_arithmetic_detail"
                         android:textColor="@color/ncs_v2_primary"
@@ -139,6 +129,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/ncs_v2_hub_comparison_card"
+                    android:foreground="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:contentDescription="@string/ncs_v2_hub_comparison_description"
                     android:elevation="6dp"
@@ -160,7 +151,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_comparison"
                         android:textColor="@color/ncs_v2_ink"
@@ -170,7 +161,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_bold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_comparison_detail"
                         android:textColor="@color/ncs_v2_primary"
@@ -197,6 +188,7 @@
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:background="@drawable/ncs_v2_hub_fractions_card"
+                    android:foreground="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="@string/ncs_v2_hub_fractions_description"
@@ -210,7 +202,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_fractions"
                         android:textColor="@color/ncs_v2_ink"
@@ -219,7 +211,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/ncs_v2_space_8"
-                        android:fontFamily="@font/ncs_v2_nunito_bold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_hub_fractions_detail"
                         android:textColor="@color/ncs_v2_primary"
@@ -227,46 +219,72 @@
                 </LinearLayout>
                 <Space android:layout_width="12dp" android:layout_height="0dp" />
                 <LinearLayout
+                    android:id="@+id/ncs_v2_hub_equations_card"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:background="@drawable/ncs_v2_hub_equations_card"
+                    android:padding="@dimen/ncs_v2_space_16"
+                    android:minHeight="182dp"
+                    android:elevation="6dp"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/equations_title">
+                    <ImageView android:layout_width="match_parent" android:layout_height="80dp"
+                        android:src="@drawable/decor_equation_solution" android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
                     <TextView
-                        style="@style/TextAppearance.NcsV2.Fractions.ExtraBold"
                         android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="@string/ncs_v2_hub_coming_soon"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
+                        android:includeFontPadding="false"
+                        android:text="@string/equations_title"
                         android:textColor="@color/ncs_v2_ink"
-                        android:textSize="17sp" />
-                    <include
-                        layout="@layout/ncs_v2_hub_future_card"
-                        android:layout_width="match_parent"
-                        android:layout_height="128dp"
-                        android:layout_marginTop="1dp"
-                        android:layout_weight="0" />
+                        android:textSize="@dimen/ncs_v2_text_20" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ncs_v2_space_8"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+                        android:includeFontPadding="false" android:text="@string/equations_hub_detail"
+                        android:textColor="@color/ncs_v2_primary" android:textSize="@dimen/ncs_v2_text_15" />
                 </LinearLayout>
             </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+        <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/ncs_v2_hub_footer" android:layout_width="0dp" android:layout_height="0dp"
+            app:layout_constraintHeight_min="wrap" app:layout_constraintVertical_weight="1"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ncs_v2_hub_categories"
+            app:layout_constraintBottom_toBottomOf="parent">
             <ImageView
                 android:layout_width="125dp"
-                android:layout_height="@dimen/ncs_v2_touch_target_min"
+                android:layout_height="0dp"
+                app:layout_constraintHeight_max="112dp"
+                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@android:id/text1"
+                app:layout_constraintVertical_bias="1"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/ncs_v2_space_8"
+                android:layout_marginTop="@dimen/ncs_v2_space_12"
+                android:layout_marginBottom="@dimen/ncs_v2_space_12"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter"
                 android:src="@drawable/raccoon_welcome"
-                android:layout_weight="1"
             />
             <TextView
+                android:id="@android:id/text1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/ncs_v2_space_8"
-                android:fontFamily="@font/ncs_v2_nunito_bold"
+                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginTop="@dimen/ncs_v2_space_12"
+                android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_hub_hint"
                 android:textColor="@color/ncs_v2_primary"
                 android:textSize="@dimen/ncs_v2_text_15"
             />
-        </LinearLayout>
-    </ScrollView>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

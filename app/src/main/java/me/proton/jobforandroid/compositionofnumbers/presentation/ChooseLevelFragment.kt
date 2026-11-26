@@ -11,6 +11,9 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import me.proton.jobforandroid.compositionofnumbers.R
@@ -37,7 +40,6 @@ class ChooseLevelFragment : Fragment() {
     private val finishSelection = Runnable {
         selectionInProgress = false
         if (startPending) {
-            startPending = false
             selectedLevel?.let { launchGameFragment(it) }
         }
     }
@@ -53,6 +55,11 @@ class ChooseLevelFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         navigationStarted = false
+        viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                if (startPending && !selectionInProgress) selectedLevel?.let { launchGameFragment(it) }
+            }
+        })
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2BackButton.installButtonPressAnimation { !selectionInProgress && !navigationStarted }
         binding.ncsV2StartGameButton.installButtonPressAnimation()
@@ -148,10 +155,13 @@ class ChooseLevelFragment : Fragment() {
     private fun launchGameFragment(level: Level) {
         val navController = findNavController()
         if (navigationStarted || navController.currentDestination?.id != R.id.chooseLevelFragment2) return
-        if (selectionInProgress) {
+        if (selectionInProgress ||
+            !viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+            parentFragmentManager.isStateSaved) {
             startPending = true
             return
         }
+        startPending = false
         navigationStarted = true
         sounds?.play(R.raw.key_press)
         requireNotNull(navController.currentBackStackEntry)

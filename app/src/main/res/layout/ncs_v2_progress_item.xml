@@ -31,7 +31,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingEnd="104dp"
+            android:paddingStart="0dp" android:paddingEnd="104dp"
             android:paddingBottom="28dp"
             android:clipChildren="false"
             android:clipToPadding="false"

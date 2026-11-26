@@ -8,13 +8,36 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionMathVa
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionQuestion
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionNormalQuestionGenerator
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionNormalQuestionGenerator.ExerciseType
+import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
 class FractionNormalQuestionGeneratorTest {
+    @Test(timeout = 30000) fun comparisonsNeverShowIdenticalRecordsAndSessionsKeepAllSigns() {
+        val identical = sourceIndex(Fraction(3, 8))
+        val fallback = FractionNormalQuestionGenerator.generate(ExerciseType.COMPARE,
+            firstChoices(identical, identical)).exercise as FractionExercise.Compare
+        assertNotEquals(fallback.left, fallback.right)
+        for (seed in 0 until 500) {
+            val standalone = FractionNormalQuestionGenerator.generate(ExerciseType.COMPARE, Random(seed))
+                .exercise as FractionExercise.Compare
+            assertNotEquals(standalone.left, standalone.right)
+            val comparisons = FractionSessionGenerator
+                .generate(FractionSessionGenerator.Level.NORMAL,
+                    Random(seed)).map { it.exercise }.filterIsInstance<FractionExercise.Compare>()
+            assertEquals(3, comparisons.size)
+            assertEquals(FractionAnswer.ComparisonValue.values().toSet(),
+                comparisons.map { it.correctAnswer.value }.toSet())
+            comparisons.forEach { assertNotEquals(it.left, it.right) }
+            assertTrue(comparisons.single { it.correctAnswer.value == FractionAnswer.ComparisonValue.EQUAL }
+                .let { it.left.isEquivalentTo(it.right) })
+        }
+    }
+
     @Test(timeout = 10000) fun oneHundredSeedsForEachTypeProduceValidQuestions() {
         for (type in ExerciseType.values()) {
             for (seed in 0 until 100) assertValid(type, FractionNormalQuestionGenerator.generate(type, Random(seed)))

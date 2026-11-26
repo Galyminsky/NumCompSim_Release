@@ -45,6 +45,8 @@
         android:background="@drawable/ncs_v2_accent_outline"
         android:clipChildren="false"
         android:clipToPadding="false"
+        app:arithmeticQuestion="@{question}"
+        app:arithmeticSolved="@{solved}"
     >
         <LinearLayout
             android:layout_width="match_parent"
@@ -125,6 +127,7 @@
                 style="@style/TextAppearance.NcsV2.Equation"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:id="@+id/ncs_v2_equation_first_operand"
                 app:numberAsText="@{question.firstOperand}"
             />
             <TextView
@@ -132,6 +135,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/ncs_v2_equation_gap"
+                android:id="@+id/ncs_v2_equation_operator"
                 android:text="@{question.operation == Operation.MULTIPLICATION ? @string/ncs_v2_math_multiply : question.operation == Operation.DIVISION ? @string/ncs_v2_math_divide : @string/ncs_v2_math_minus}"
                 android:textColor="@color/ncs_v2_yellow"
                 android:textSize="@dimen/ncs_v2_text_30"
@@ -141,7 +145,7 @@
                 android:layout_width="@dimen/ncs_v2_equation_slot_width"
                 android:layout_height="@dimen/ncs_v2_equation_slot_height"
                 android:layout_marginStart="@dimen/ncs_v2_equation_gap"
-                android:background="@{question.unknownPosition == UnknownPosition.SECOND_OPERAND ? @drawable/ncs_v2_equation_slot : null}"
+                android:id="@+id/ncs_v2_equation_second_operand"
                 android:gravity="center"
                 android:text="@{!solved &amp;&amp; question.unknownPosition == UnknownPosition.SECOND_OPERAND ? @string/ncs_v2_math_question_mark : question.secondOperand + ``}"
                 android:maxLines="1"
@@ -157,6 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/ncs_v2_equation_gap"
                 android:text="@string/ncs_v2_math_equals"
+                android:id="@+id/ncs_v2_equation_result_equals"
                 android:textColor="@color/ncs_v2_yellow"
                 android:textSize="@dimen/ncs_v2_text_30"
             />
@@ -165,7 +170,7 @@
                 android:layout_width="@dimen/ncs_v2_equation_slot_width"
                 android:layout_height="@dimen/ncs_v2_equation_slot_height"
                 android:layout_marginStart="@dimen/ncs_v2_equation_gap"
-                android:background="@{question.unknownPosition == UnknownPosition.RESULT ? @drawable/ncs_v2_equation_slot : null}"
+                android:id="@+id/ncs_v2_equation_result"
                 android:gravity="center"
                 android:text="@{!solved &amp;&amp; question.unknownPosition == UnknownPosition.RESULT ? @string/ncs_v2_math_question_mark : question.result + ``}"
                 android:maxLines="1"

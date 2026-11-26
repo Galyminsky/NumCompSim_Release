@@ -84,4 +84,6 @@
     <string name="fractions_less" translatable="false">&lt;</string>
     <string name="fractions_equal" translatable="false">=</string>
     <string name="fractions_greater" translatable="false">&gt;</string>
+    <string name="ncs_v2_comparison_statistics_format" translatable="false">%1$s · %2$s</string>
+    <string name="ncs_v2_math_plus_spaced" translatable="false">" + "</string>
 </resources>

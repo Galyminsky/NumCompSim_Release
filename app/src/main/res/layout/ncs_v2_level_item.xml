@@ -34,12 +34,15 @@
             name="enabled"
             type="boolean"
         />
+        <variable name="locked" type="boolean" />
     </data>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/ncs_v2_level_height"
-        android:background="@drawable/ncs_v2_level_card"
+        android:background="@{locked ? @drawable/ncs_v2_equations_level_card : @drawable/ncs_v2_level_card}"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:soundEffectsEnabled="false"
         android:enabled="@{enabled}"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -58,9 +61,9 @@
             android:layout_width="@dimen/ncs_v2_space_32"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/ncs_v2_space_16"
-            android:fontFamily="@font/ncs_v2_nunito_black"
+            android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
             android:text="@{marker}"
-            android:textColor="@{enabled ? @color/ncs_v2_primary : @color/ncs_v2_muted}"
+            android:textColor="@{enabled || locked ? @color/ncs_v2_primary : @color/ncs_v2_muted}"
             android:textSize="@dimen/ncs_v2_text_18"
             tools:text="@string/ncs_v2_level_marker_hard"
         />
@@ -68,6 +71,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="@dimen/ncs_v2_space_16"
             android:orientation="vertical"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -77,14 +81,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{title}"
-                android:textColor="@{enabled ? @color/ncs_v2_ink : @color/ncs_v2_muted}"
+                android:textColor="@{enabled || locked ? @color/ncs_v2_ink : @color/ncs_v2_muted}"
                 tools:text="@string/ncs_v2_hard_level"
             />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ncs_v2_nunito_bold"
-                android:text="@{enabled ? description : @string/ncs_v2_unavailable}"
+                android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+                android:text="@{enabled || locked ? description : @string/ncs_v2_unavailable}"
                 android:textColor="@color/ncs_v2_primary"
                 android:textSize="@dimen/ncs_v2_text_15"
                 android:visibility="@{showDescription ? View.VISIBLE : View.GONE}"
@@ -102,13 +106,16 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fontFamily="@font/ncs_v2_inter_regular"
+                android:fontFamily="@font/ncs_v2_nunito_sans_regular"
                 android:gravity="center"
                 android:text="@{enabled ? @string/ncs_v2_checkmark : @string/ncs_v2_math_minus}"
                 android:textColor="@{enabled ? @color/ncs_v2_surface : @color/ncs_v2_muted}"
                 android:textSize="@dimen/ncs_v2_text_19"
-                android:visibility="@{selected || !enabled ? View.VISIBLE : View.INVISIBLE}"
+                android:visibility="@{!locked &amp;&amp; (selected || !enabled) ? View.VISIBLE : View.INVISIBLE}"
             />
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center"
+                android:src="@drawable/ncs_v2_equations_lock" android:contentDescription="@null"
+                android:importantForAccessibility="no" android:visibility="@{locked ? View.VISIBLE : View.GONE}"/>
         </FrameLayout>
     </LinearLayout>
 </layout>

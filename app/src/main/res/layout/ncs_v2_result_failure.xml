@@ -49,21 +49,10 @@
         android:clipChildren="false"
         android:clipToPadding="false"
     >
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:background="@color/ncs_v2_paper"
-            android:fitsSystemWindows="false"
-            android:fillViewport="true"
-            android:overScrollMode="never"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:scrollbars="none"
-            android:layout_weight="1"
-        >
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/ncs_v2_space_24"
                 android:paddingTop="@dimen/ncs_v2_space_8"
@@ -84,7 +73,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/ncs_v2_nunito_black"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_game_result"
                         android:textColor="@color/ncs_v2_ink"
@@ -94,7 +83,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="@dimen/ncs_v2_badge_height"
                         android:background="@drawable/ncs_v2_indicator_neutral"
-                        android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                        android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:paddingStart="@dimen/ncs_v2_space_12"
@@ -104,19 +93,20 @@
                         android:textSize="@dimen/ncs_v2_text_13"
                     />
                 </LinearLayout>
-                <Space
-                    android:layout_width="1dp"
-                    android:layout_height="wrap_content"
-                />
-                <FrameLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="146dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="160"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                 >
                     <ImageView
-                        android:layout_width="154dp"
+                        android:layout_width="168dp"
                         android:layout_height="match_parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter"
@@ -125,7 +115,11 @@
                     />
                     <ImageView
                         android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_height="0dp"
+                        app:layout_constraintHeight_max="44dp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/decor_sparkles"
@@ -134,18 +128,18 @@
                     />
                     <ImageView
                         android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_height="0dp"
+                        app:layout_constraintHeight_max="44dp"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/decor_sparkles"
                         android:scaleType="fitCenter"
                         android:layout_gravity="start|center_vertical"
                     />
-                </FrameLayout>
-                <Space
-                    android:layout_width="1dp"
-                    android:layout_height="wrap_content"
-                />
+                </androidx.constraintlayout.widget.ConstraintLayout>
                 <TextView
                     style="@style/TextAppearance.NcsV2.ResultTitle"
                     android:layout_width="match_parent"
@@ -162,7 +156,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/ncs_v2_nunito_bold"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                     android:gravity="top|center_horizontal"
                     android:includeFontPadding="false"
                     android:text="@{failureDescription}"
@@ -220,21 +214,17 @@
                         app:valueText="@{accuracyText}"
                     />
                 </LinearLayout>
-                <Space
-                    android:layout_width="1dp"
-                    android:layout_height="wrap_content"
-                />
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_height="0dp"
+                    android:layout_weight="148"
                     android:paddingTop="@dimen/ncs_v2_space_8"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                 >
                     <ImageView
-                        android:layout_width="180dp"
-                        android:layout_height="148dp"
+                        android:layout_width="220dp"
+                        android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter"
@@ -243,12 +233,7 @@
                         android:translationY="-0.432dp"
                     />
                 </FrameLayout>
-                <Space
-                    android:layout_width="1dp"
-                    android:layout_height="wrap_content"
-                />
             </LinearLayout>
-        </ScrollView>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -273,7 +258,7 @@
                 android:orientation="horizontal"
                 android:clipChildren="false"
                 android:clipToPadding="false"
-            >
+             android:foreground="?android:attr/selectableItemBackground">
                 <TextView
                     style="@style/TextAppearance.NcsV2.Action"
                     android:layout_width="wrap_content"
@@ -293,13 +278,13 @@
                 android:clickable="true"
                 android:defaultFocusHighlightEnabled="false"
                 android:focusable="true"
-                android:fontFamily="@font/ncs_v2_nunito_extrabold"
+                android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:text="@string/ncs_v2_choose_level"
                 android:textColor="@color/ncs_v2_primary"
                 android:textSize="@dimen/ncs_v2_text_20"
-            />
+             android:foreground="?android:attr/selectableItemBackground"/>
         </LinearLayout>
     </LinearLayout>
 </layout>
