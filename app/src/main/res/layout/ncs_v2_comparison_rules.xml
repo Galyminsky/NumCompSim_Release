@@ -11,20 +11,18 @@
             type="android.view.View"
         />
     </data>
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/ncs_v2_paper"
         android:fitsSystemWindows="true"
-        android:fillViewport="true"
-        android:overScrollMode="never"
+        android:orientation="vertical"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:scrollbars="none"
     >
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -72,9 +70,9 @@
                 android:layout_width="1dp"
                 android:layout_height="@dimen/ncs_v2_space_8"
             />
-            <FrameLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="210dp"
+                android:layout_height="0dp"
                 android:clipChildren="false"
                 android:clipToPadding="false"
                 android:layout_weight="1"
@@ -82,6 +80,10 @@
                 <ImageView
                     android:layout_width="252dp" android:layout_gravity="center_horizontal"
                     android:layout_height="match_parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     android:src="@drawable/raccoon_thinking"
                     android:scaleType="fitCenter"
                     android:contentDescription="@null"
@@ -89,14 +91,18 @@
                 />
                 <ImageView
                     android:layout_width="110dp"
-                    android:layout_height="104dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintHeight_max="104dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     android:src="@drawable/decor_comparison"
                     android:scaleType="fitCenter"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
                     android:layout_gravity="end|center_vertical"
                 />
-            </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
             <Space
                 android:layout_width="1dp"
                 android:layout_height="@dimen/ncs_v2_space_8"
@@ -220,5 +226,5 @@
                 />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 </layout>

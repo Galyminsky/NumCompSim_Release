@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.ContextThemeWrapper
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Bundle
 import android.widget.ImageView
 import android.text.Spanned
@@ -17,6 +18,10 @@ import android.graphics.Bitmap
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import androidx.lifecycle.ViewModelProvider
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -36,6 +41,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import me.proton.jobforandroid.compositionofnumbers.presentation.MainActivity
 import me.proton.jobforandroid.compositionofnumbers.presentation.EquationsGameViewModel
+import me.proton.jobforandroid.compositionofnumbers.presentation.configureEquationsGameLayout
 import me.proton.jobforandroid.compositionofnumbers.data.EquationProgressStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationValidator
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
@@ -302,6 +308,161 @@ class EquationsCriticalFlowInstrumentedTest {
             File(activity.externalCacheDir, "equations-layout-$name-$width-$scale.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
         }
+    }
+
+    @Test fun gameGeometryFitsEveryRequestedWindowAndFontScale() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            startGame()
+            scenario.onActivity { activity ->
+                val host = activity.supportFragmentManager.findFragmentById(R.id.main_container) as NavHostFragment
+                val live = requireNotNull(host.childFragmentManager.primaryNavigationFragment?.view)
+                val systemInsets = requireNotNull(ViewCompat.getRootWindowInsets(live)).getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                val density = activity.resources.displayMetrics.density
+                fun px(dp: Int) = (dp * density + 0.5f).toInt()
+                // The requested dimensions describe the whole window, not its content.
+                // Test the device's real bars as well as a deterministic three-button profile.
+                val profiles = listOf(Insets.NONE, systemInsets, Insets.of(0, px(24), 0, px(48)),
+                    Insets.of(px(8), px(32), px(8), px(24))).distinct()
+                val failures = mutableListOf<String>()
+                val report = File(activity.externalCacheDir, "equations-game-geometry.txt")
+                report.writeText("")
+                val origin = IntArray(2).also(live::getLocationInWindow)
+                val decor = activity.window.decorView
+                val liveSafe = Rect(
+                    (systemInsets.left - origin[0]).coerceAtLeast(0),
+                    (systemInsets.top - origin[1]).coerceAtLeast(0),
+                    (decor.width - systemInsets.right - origin[0]).coerceAtMost(live.width),
+                    (decor.height - systemInsets.bottom - origin[1]).coerceAtMost(live.height))
+                gameGeometryIssues(live as ViewGroup, liveSafe).forEach { failures += "live window: $it" }
+                val windows = listOf(320 to 640, 360 to 640, 360 to 800, 393 to 851,
+                    402 to 874, 412 to 915, 430 to 932)
+                val expressions = listOf("x + 7 = 15" to 40, "4 × x = 28" to 40,
+                    "3 × x + 5 = 20" to 34, "3 × (x + 4) = 27" to 30,
+                    "86 ÷ (x + 31) + 49 = 50" to 30, "(93 − 21) ÷ x + 41 = 44" to 30,
+                    "52 ÷ x + 68 = 69" to 34, "32 × x − 19 = 429" to 34)
+                for ((width, height) in windows) for (scale in listOf(0.9f, 1f, 1.15f)) {
+                    for (bars in profiles) {
+                        val configuration = Configuration(activity.resources.configuration).apply {
+                            fontScale = scale
+                            screenWidthDp = width - ((bars.left + bars.right) / density).toInt()
+                            screenHeightDp = height - ((bars.top + bars.bottom) / density).toInt()
+                            setLocale(java.util.Locale.forLanguageTag("ru"))
+                        }
+                        val context = ContextThemeWrapper(activity.createConfigurationContext(configuration), activity.theme)
+                        for ((formula, maximum) in expressions) for (state in 0..4) {
+                            val root = LayoutInflater.from(context).inflate(
+                                R.layout.ncs_v2_equations_game, null) as ConstraintLayout
+                            fun label(id: Int, text: CharSequence) {
+                                root.findViewById<TextView>(id).text = text
+                            }
+                            label(R.id.equations_context, context.getString(R.string.equations_game_context,
+                                context.getString(R.string.ncs_v2_test_level)))
+                            root.findViewById<TextView>(R.id.equations_context).textSize = 13f
+                            label(R.id.equations_expression, formula)
+                            root.findViewById<TextView>(R.id.equations_expression)
+                                .setAutoSizeTextTypeUniformWithConfiguration(14, maximum, 1,
+                                    android.util.TypedValue.COMPLEX_UNIT_SP)
+                            label(R.id.equations_answer, if (state == 0) "?" else "2147483647")
+                            label(R.id.equations_statistics, context.getString(R.string.equations_statistics, 99, 99))
+                            label(R.id.equations_goal, context.getString(R.string.equations_goal, 5, 80))
+                            label(R.id.equations_time, "05:00")
+                            label(R.id.equations_feedback, context.getString(when (state) {
+                                2 -> R.string.equations_feedback_correct
+                                3 -> R.string.equations_feedback_wrong
+                                4 -> R.string.equations_restore_error
+                                else -> R.string.equations_support
+                            }))
+                            root.findViewById<TextView>(R.id.equations_feedback_indicator).apply {
+                                visibility = if (state in 2..3) View.VISIBLE else View.GONE
+                                text = if (state == 2) "✓" else "!"
+                            }
+                            val w = px(width); val h = px(height)
+                            configureEquationsGameLayout(root, w, h, bars)
+                            root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                            root.layout(0, 0, w, h)
+                            val safe = Rect(bars.left, bars.top, w - bars.right, h - bars.bottom)
+                            val issues = gameGeometryIssues(root, safe)
+                            val name = "${width}x$height font=$scale available=" +
+                                "${safe.width() / density}x${safe.height() / density} formula=$formula state=$state"
+                            report.appendText("$name: ${if (issues.isEmpty()) "FIT" else issues.joinToString()}\n")
+                            if (issues.isNotEmpty()) failures += "$name: ${issues.joinToString()}"
+                        }
+                    }
+                }
+                // No exemptions for compact windows, font scale, or known physical limits.
+                assertTrue("Game geometry failures (full matrix: ${report.absolutePath}):\n" +
+                    failures.joinToString("\n"), failures.isEmpty())
+            }
+        }
+    }
+
+    private fun gameGeometryIssues(root: ViewGroup, safe: Rect): List<String> {
+        assertNoScroll(root)
+        val issues = mutableListOf<String>()
+        val leaves = mutableListOf<Pair<View, Rect>>()
+        fun name(view: View) = if (view.id == View.NO_ID) view.javaClass.simpleName
+            else view.resources.getResourceEntryName(view.id)
+        fun inspect(view: View, x: Int, y: Int, ancestor: Rect) {
+            if (view.visibility != View.VISIBLE) return
+            val bounds = Rect(x + view.left, y + view.top, x + view.right, y + view.bottom)
+            if (view is androidx.constraintlayout.widget.ConstraintHelper || view is android.widget.Space) return
+            if (view !== root) {
+                if (!safe.contains(bounds) || !ancestor.contains(bounds) || bounds.isEmpty)
+                    issues += "${name(view)} outside available window/parent: $bounds"
+                if (view.isClickable && (view.width < 48 * view.resources.displayMetrics.density - 1 ||
+                            view.height < 48 * view.resources.displayMetrics.density - 1))
+                    issues += "${name(view)} touch target <48dp"
+            }
+            if (view is TextView && view.text.isNotEmpty()) {
+                val layout = view.layout
+                if (layout == null || layout.height > view.height - view.compoundPaddingTop - view.compoundPaddingBottom)
+                    issues += "${name(view)} clipped vertically"
+                if (layout != null) {
+                    val textWidth = view.width - view.compoundPaddingLeft - view.compoundPaddingRight
+                    for (line in 0 until layout.lineCount) {
+                        if (layout.getEllipsisCount(line) != 0 || layout.getLineWidth(line) > textWidth + 1)
+                            issues += "${name(view)} clipped horizontally"
+                    }
+                    if (layout.lineCount == 0 || layout.getLineEnd(layout.lineCount - 1) < view.text.length)
+                        issues += "${name(view)} hidden text"
+                }
+            }
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) inspect(view.getChildAt(index), bounds.left, bounds.top, bounds)
+            } else {
+                leaves += view to bounds
+            }
+        }
+        inspect(root, -root.left, -root.top, safe)
+        for (i in leaves.indices) for (j in i + 1 until leaves.size) {
+            val (first, a) = leaves[i]; val (second, b) = leaves[j]
+            if (Rect.intersects(a, b)) issues += "${name(first)} overlaps ${name(second)}"
+        }
+        val expression = root.findViewById<View>(R.id.equations_expression)
+        val answer = root.findViewById<View>(R.id.equations_answer)
+        val keyboard = root.findViewById<View>(R.id.equations_keyboard)
+        val submit = root.findViewById<View>(R.id.equations_submit)
+        if (answer.top < expression.bottom || keyboard.top < answer.bottom || submit.top < keyboard.bottom)
+            issues += "expression / full-width answer / keyboard / CTA order"
+        if (answer.left != expression.left || answer.right != expression.right ||
+            submit.left != expression.left || submit.right != expression.right)
+            issues += "answer/CTA must span the expression width"
+        val sparkles = root.findViewById<ImageView>(R.id.equations_sparkles)
+        if (sparkles.drawable == null || sparkles.width <= 0 || kotlin.math.abs(sparkles.width - sparkles.height) > 1 ||
+            sparkles.scaleType != ImageView.ScaleType.FIT_CENTER)
+            issues += "illustration must remain visible and proportional"
+        for (id in intArrayOf(R.id.equations_back, R.id.equations_context, R.id.equations_heading,
+            R.id.equations_expression, R.id.equations_answer_label, R.id.equations_answer,
+            R.id.equations_keyboard, R.id.equations_submit, R.id.equations_statistics,
+            R.id.equations_goal, R.id.equations_time, R.id.equations_time_progress, R.id.equations_feedback)) {
+            val view = root.findViewById<View>(id)
+            if (view.visibility != View.VISIBLE || view.width <= 0 || view.height <= 0)
+                issues += "${name(view)} must remain visible"
+        }
+        if (root.scaleX != 1f || root.scaleY != 1f) issues += "whole-screen scaling"
+        return issues.distinct()
     }
     private fun top(view: View): Int = IntArray(2).also { view.getLocationOnScreen(it) }[1]
 

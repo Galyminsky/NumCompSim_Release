@@ -17,14 +17,18 @@
     <string name="equations_rules_intro">Найди число вместо x.</string>
     <string name="equations_rules_goal">%1$d с · минимум %2$d ответов\nВерно не меньше %3$d%%</string>
     <string name="equations_rules_common">Ответ — целое число от 0.\nИграй до конца времени.</string>
-    <string name="equations_rules_example_test">x + 2 = 5</string>
-    <string name="equations_rules_example_easy">3×x = 12</string>
-    <string name="equations_rules_example_normal">3×x+5=26</string>
-    <string name="equations_rules_example_hard">3×(x+4)−6=24</string>
-    <string name="equations_rules_test">Как найти x? Отними 2 от 5!</string>
-    <string name="equations_rules_easy">Как найти x? Раздели 12 на 3!</string>
-    <string name="equations_rules_normal">Отними 5. Затем раздели на 3!</string>
-    <string name="equations_rules_hard">Прибавь 6, раздели на 3 и отними 4!</string>
+    <string name="equations_rules_label_test">СЛОЖЕНИЕ И ВЫЧИТАНИЕ</string>
+    <string name="equations_rules_label_easy">УМНОЖЕНИЕ И ДЕЛЕНИЕ</string>
+    <string name="equations_rules_label_normal">ДВА ДЕЙСТВИЯ</string>
+    <string name="equations_rules_label_hard">СКОБКИ И ДВА ШАГА</string>
+    <string name="equations_rules_example_test">x + 7 = 15</string>
+    <string name="equations_rules_example_easy">4 × x = 28</string>
+    <string name="equations_rules_example_normal">3 × x + 5 = 20</string>
+    <string name="equations_rules_example_hard">3 × (x + 4) = 27</string>
+    <string name="equations_rules_test">Найди число x.\nВведи ответ на клавиатуре.</string>
+    <string name="equations_rules_easy">Найди значение x.\nВведи только число.</string>
+    <string name="equations_rules_normal">Решай по шагам.\nМожно использовать черновик.</string>
+    <string name="equations_rules_hard">Найди x. Если нужно,\nрешай на бумаге.</string>
     <string name="equations_rules_work_test">x = 5 − 2</string>
     <string name="equations_rules_work_easy">x = 12÷3</string>
     <string name="equations_rules_work_normal">x = (26−5)÷3</string>

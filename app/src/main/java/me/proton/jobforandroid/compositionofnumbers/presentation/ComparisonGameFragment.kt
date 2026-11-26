@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -24,6 +25,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSess
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import java.util.Locale
+import kotlin.math.ceil
 
 class ComparisonGameFragment : Fragment() {
     private var _binding: NcsV2ComparisonGameBinding? = null
@@ -104,6 +106,11 @@ class ComparisonGameFragment : Fragment() {
             return
         }
         expressionTextSizePx = binding.ncsV2ComparisonExpressionLeft.textSize
+        val expressionBinding = binding
+        expressionBinding.ncsV2ComparisonExpressionCard.addOnLayoutChangeListener {
+                _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) fitExpressionWidth(expressionBinding)
+        }
         when (gameSession.state) {
             ComparisonGameSession.State.QUESTION -> renderQuestion(requireNotNull(gameSession.currentQuestion))
             ComparisonGameSession.State.FEEDBACK -> {
@@ -211,30 +218,46 @@ class ComparisonGameFragment : Fragment() {
         val leftView = gameBinding.ncsV2ComparisonExpressionLeft
         val signView = gameBinding.ncsV2ComparisonExpressionSign
         val rightView = gameBinding.ncsV2ComparisonExpressionRight
-        listOf(leftView, signView, rightView).forEach {
-            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, expressionTextSizePx)
-        }
         leftView.text = left
         signView.text = sign
         rightView.text = right
         gameBinding.ncsV2ComparisonExpressionCard.contentDescription = "$left $sign $right"
-        gameBinding.ncsV2ComparisonExpressionRow.post {
-            if (_binding !== gameBinding) return@post
-            val signMargins = signView.layoutParams as ViewGroup.MarginLayoutParams
-            val card = gameBinding.ncsV2ComparisonExpressionCard
-            val sideWidth = (card.width - card.paddingLeft - card.paddingRight -
-                signView.width -
-                signMargins.marginStart - signMargins.marginEnd) / 2f
-            val widestSide = maxOf(
-                leftView.paint.measureText(leftView.text.toString()),
-                rightView.paint.measureText(rightView.text.toString())
-            )
-            if (sideWidth > 0 && widestSide > sideWidth) {
-                val scale = sideWidth / widestSide
-                listOf(leftView, signView, rightView).forEach { view ->
-                    view.setTextSize(TypedValue.COMPLEX_UNIT_PX, expressionTextSizePx * scale)
-                }
+        fitExpressionWidth(gameBinding)
+    }
+
+    private fun fitExpressionWidth(gameBinding: NcsV2ComparisonGameBinding) {
+        if (_binding !== gameBinding) return
+        val card = gameBinding.ncsV2ComparisonExpressionCard
+        val row = gameBinding.ncsV2ComparisonExpressionRow
+        if (card.width == 0) return // The layout listener fits the first expression.
+        val parts = listOf(gameBinding.ncsV2ComparisonExpressionLeft,
+            gameBinding.ncsV2ComparisonExpressionSign, gameBinding.ncsV2ComparisonExpressionRight)
+        val rowMargins = row.layoutParams as ViewGroup.MarginLayoutParams
+        val textWidth = card.width - card.paddingLeft - card.paddingRight -
+            rowMargins.marginStart - rowMargins.marginEnd - row.paddingLeft - row.paddingRight -
+            parts.sumOf {
+                val margins = it.layoutParams as ViewGroup.MarginLayoutParams
+                margins.marginStart + margins.marginEnd + it.compoundPaddingLeft + it.compoundPaddingRight
             }
+        if (textWidth <= 0) return
+        val paints = parts.map { TextPaint(it.paint) }
+        fun measuredWidth(size: Float): Int = parts.indices.sumOf { index ->
+            paints[index].textSize = size
+            ceil(paints[index].measureText(parts[index].text.toString()).toDouble()).toInt()
+        }
+        var size = expressionTextSizePx
+        if (measuredWidth(size) > textWidth) {
+            // One size for the complete group; keep the existing base and no font-size floor.
+            var fitting = 0f
+            var overflowing = size
+            repeat(16) {
+                val candidate = (fitting + overflowing) / 2f
+                if (measuredWidth(candidate) <= textWidth) fitting = candidate else overflowing = candidate
+            }
+            size = fitting
+        }
+        parts.forEach {
+            if (it.textSize != size) it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
         }
     }
 

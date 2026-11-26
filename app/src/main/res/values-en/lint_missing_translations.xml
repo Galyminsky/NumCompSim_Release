@@ -17,14 +17,18 @@
     <string name="equations_rules_intro">Find the number that x stands for.</string>
     <string name="equations_rules_goal">%1$d s · at least %2$d answers\nAt least %3$d%% correct</string>
     <string name="equations_rules_common">The answer is a whole number from 0 up.\nPlay until time runs out.</string>
-    <string name="equations_rules_example_test">x + 2 = 5</string>
-    <string name="equations_rules_example_easy">3×x = 12</string>
-    <string name="equations_rules_example_normal">3×x+5=26</string>
-    <string name="equations_rules_example_hard">3×(x+4)−6=24</string>
-    <string name="equations_rules_test">How do you find x? Subtract 2 from 5!</string>
-    <string name="equations_rules_easy">How do you find x? Divide 12 by 3!</string>
-    <string name="equations_rules_normal">Subtract 5. Then divide by 3!</string>
-    <string name="equations_rules_hard">Add 6, divide by 3, then subtract 4!</string>
+    <string name="equations_rules_label_test">ADDITION AND SUBTRACTION</string>
+    <string name="equations_rules_label_easy">MULTIPLICATION AND DIVISION</string>
+    <string name="equations_rules_label_normal">TWO OPERATIONS</string>
+    <string name="equations_rules_label_hard">PARENTHESES AND TWO STEPS</string>
+    <string name="equations_rules_example_test">x + 7 = 15</string>
+    <string name="equations_rules_example_easy">4 × x = 28</string>
+    <string name="equations_rules_example_normal">3 × x + 5 = 20</string>
+    <string name="equations_rules_example_hard">3 × (x + 4) = 27</string>
+    <string name="equations_rules_test">Find the value of x.\nType your answer below.</string>
+    <string name="equations_rules_easy">Find x.\nEnter only the number.</string>
+    <string name="equations_rules_normal">Solve it step by step.\nYou can use scrap paper.</string>
+    <string name="equations_rules_hard">Find x. You can work\nit out on paper.</string>
     <string name="equations_rules_work_test">x = 5 − 2</string>
     <string name="equations_rules_work_easy">x = 12÷3</string>
     <string name="equations_rules_work_normal">x = (26−5)÷3</string>
