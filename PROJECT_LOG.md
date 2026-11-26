@@ -4108,3 +4108,69 @@ SHA256 всех 313 существовавших файлов app/src до/по�
 
 
 
+
+
+## 27.11.2026 — Adding_Localization: недостающие тени карточек и основных кнопок
+
+Источник — только существующая реализация приложения: четыре карточки `ncs_v2_main_hub.xml` с нативной `android:elevation="6dp"` и существующими фонами. Figma не использовалась.
+
+- Добавлена elevation 6dp внешним карточкам примеров на экранах правил арифметики, сравнения, дробей и уравнений, карточкам игровых выражений арифметики, сравнения и дробей (включая картинку с частями).
+- Добавлена elevation 6dp основным кнопкам с существующими фонами Primary/Secondary: начало, правила, повтор, выбор уровня/занятия, документы и закрытие диалога. Нижняя цветная грань существующего Primary сохранена; отдельная рисованная тень не добавлялась.
+- На необходимых родительских контейнерах отключены clipChildren/clipToPadding, в том числе вокруг include карточек всех семи игровых разметок дробей. Геометрия, размеры, отступы, цвета, обводки, скругления, шрифты и параметры адаптивности не изменены.
+- Существующие тени карточек главного хаба, выбора занятия/сложности, вариантов ответа и результатов сохранены. У выражения и CTA игрового экрана уравнений уже есть elevation 9dp, у клавиш — 6dp через существующий стиль: эти значения не менялись и второй слой теней не добавлялся.
+- Новых файлов, зависимостей, стилей и механизмов отрисовки нет. Kotlin, игровая логика, навигация и локализация не изменялись.
+
+Статическая проверка: разобраны изменённые XML и сопоставлены с HEAD; 46 новых атрибутов elevation и 33 изменения атрибутов обрезания в 35 разметках. Остальные атрибуты, структура и текст совпадают с HEAD. Выполнен просмотр diff и git diff --check. Сборка, тесты, Lint, commit и push не выполнялись; визуальный результат на устройстве не проверялся.
+
+Блокер: прозрачные текстовые кнопки «Назад» (арифметика, сравнение, дроби, уравнения) и вкладки документов не имеют непрозрачного фонового контура для нативной тени по образцу хаба. Видимая тень потребовала бы изменения их фона/контура либо отдельного механизма рисования, что выходит за заданные ограничения. Эти элементы оставлены без изменений; кнопки навигации с существующим фоном Secondary получили тень.
+
+Изменённые файлы:
+- app/src/main/res/layout/ncs_v2_addition_intro.xml
+- app/src/main/res/layout/ncs_v2_comparison_game.xml
+- app/src/main/res/layout/ncs_v2_comparison_level.xml
+- app/src/main/res/layout/ncs_v2_comparison_result.xml
+- app/src/main/res/layout/ncs_v2_comparison_rules.xml
+- app/src/main/res/layout/ncs_v2_division_intro.xml
+- app/src/main/res/layout/ncs_v2_documents_dialog.xml
+- app/src/main/res/layout/ncs_v2_equation_item.xml
+- app/src/main/res/layout/ncs_v2_equations_level.xml
+- app/src/main/res/layout/ncs_v2_equations_result.xml
+- app/src/main/res/layout/ncs_v2_equations_rules.xml
+- app/src/main/res/layout/ncs_v2_fraction_parts.xml
+- app/src/main/res/layout/ncs_v2_fractions_comparison_expression.xml
+- app/src/main/res/layout/ncs_v2_fractions_expression.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_arithmetic.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_comparison.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_feedback.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_mixed.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_numerator.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_picture.xml
+- app/src/main/res/layout/ncs_v2_fractions_game_reduction.xml
+- app/src/main/res/layout/ncs_v2_fractions_level.xml
+- app/src/main/res/layout/ncs_v2_fractions_result_failure.xml
+- app/src/main/res/layout/ncs_v2_fractions_result_success.xml
+- app/src/main/res/layout/ncs_v2_fractions_rules_easy.xml
+- app/src/main/res/layout/ncs_v2_fractions_rules_hard.xml
+- app/src/main/res/layout/ncs_v2_fractions_rules_normal.xml
+- app/src/main/res/layout/ncs_v2_fractions_rules_test.xml
+- app/src/main/res/layout/ncs_v2_lesson_selection.xml
+- app/src/main/res/layout/ncs_v2_level_selection.xml
+- app/src/main/res/layout/ncs_v2_multiplication_intro.xml
+- app/src/main/res/layout/ncs_v2_result_failure.xml
+- app/src/main/res/layout/ncs_v2_result_success.xml
+- app/src/main/res/layout/ncs_v2_subtraction_intro.xml
+- app/src/main/res/layout/ncs_v2_welcome.xml
+- PROJECT_LOG.md
+
+
+## 27.11.2026 — Adding_Localization: исправление невидимой тени игрового выражения «Сравнение»
+
+Проверены `ncs_v2_comparison_game.xml`, `drawable/ncs_v2_comparison_expression.xml`, фоны карточек главного хаба и `ComparisonGameFragment.kt`.
+
+Причина: у общей карточки двух сравниваемых выражений уже задана нативная elevation 6dp, но заливка GradientDrawable была полностью прозрачной. Прозрачность фонового outline подавляла нативную тень. В существующем drawable заливка заменена на `@color/ncs_v2_paper` — тот же цвет, который ранее просвечивал из фонового контейнера игрового экрана. Видимый цвет поверхности, обводка и скругления сохранены. Используется прежний механизм хаба: непрозрачный shape и единственная нативная elevation; новые слои теней и механизмы рисования не добавлены.
+
+TEST, EASY, NORMAL и HARD используют один NcsV2ComparisonGameBinding и один drawable карточки. Фон и elevation карточки не переопределяются при смене вопроса/обратной связи, поэтому исправление общее для всех уровней и состояний.
+
+Статически проверена цепочка родителей карточки: у всех трёх контейнеров clipChildren=false и clipToPadding=false, clipToOutline не включён. Сохранены существующие промежутки до заголовка и инструкции; положение карточки и кнопок ответов, их тени и адаптивные ограничения не менялись. Дополнительных теневых слоёв и elevation у внутренних выражений нет. Визуальное отсутствие наложений на устройстве не подтверждалось: запуск приложения, сборка и тесты не выполнялись.
+
+В этой правке изменены только `app/src/main/res/drawable/ncs_v2_comparison_expression.xml` и `PROJECT_LOG.md`. Разметка, размеры, расположение, отступы, другие элементы/экраны, логика, навигация и локализация не изменялись. Ранее внесённые изменения рабочей копии сохранены. Новые файлы не создавались, Figma не использовалась. Выполнены статический разбор XML и просмотр diff; сборка, тесты, commit и push не выполнялись.

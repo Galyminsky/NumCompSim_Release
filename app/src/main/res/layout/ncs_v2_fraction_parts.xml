@@ -15,5 +15,5 @@
         android:background="@drawable/ncs_v2_fraction_parts_panel"
         android:importantForAccessibility="yes"
         app:totalParts="@{totalParts}"
-        app:shadedParts="@{shadedParts}" />
+        app:shadedParts="@{shadedParts}" android:elevation="6dp" />
 </layout>

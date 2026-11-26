@@ -146,7 +146,7 @@
                 android:paddingBottom="@dimen/ncs_v2_space_24"
                 android:layout_marginTop="@dimen/ncs_v2_space_8"
                 android:clipChildren="false"
-                android:clipToPadding="false"
+                android:clipToPadding="false" android:elevation="6dp"
             >
                 <LinearLayout
                     android:id="@+id/ncs_v2_comparison_expression_row"
