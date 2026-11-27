@@ -16,7 +16,6 @@
     <string name="equations_rules_title">How to play</string>
     <string name="equations_rules_intro">Find the missing number x.</string>
     <string name="equations_rules_goal">%1$d seconds · %2$d answers needed · %3$d%% correct</string>
-    <string name="equations_rules_common">The answer is a whole number from 0 up.\nPlay until time runs out.</string>
     <string name="equations_rules_label_test">ADDITION AND SUBTRACTION</string>
     <string name="equations_rules_label_easy">MULTIPLICATION AND DIVISION</string>
     <string name="equations_rules_label_normal">TWO OPERATIONS</string>
@@ -29,15 +28,6 @@
     <string name="equations_rules_easy">Find x.\nEnter only the number.</string>
     <string name="equations_rules_normal">Solve it step by step.\nYou can use scrap paper.</string>
     <string name="equations_rules_hard">Find x. You can work\nit out on paper.</string>
-    <string name="equations_rules_work_test">x = 5 − 2</string>
-    <string name="equations_rules_work_easy">x = 12÷3</string>
-    <string name="equations_rules_work_normal">x = (26−5)÷3</string>
-    <string name="equations_rules_work_hard">x = (24+6)÷3−4</string>
-    <string name="equations_rules_solution_test">x = 3</string>
-    <string name="equations_rules_solution_easy">x = 4</string>
-    <string name="equations_rules_solution_normal">x = 7</string>
-    <string name="equations_rules_solution_hard">x = 6</string>
-    <string name="equations_feedback_waiting">Choose an answer</string>
     <string name="equations_feedback_correct">Correct!</string>
     <string name="equations_feedback_wrong">Not quite.</string>
     <string name="equations_back_to_levels">Choose a level</string>
@@ -54,8 +44,6 @@
     <string name="equations_statistics">%1$d answered · %2$d correct</string>
     <string name="equations_goal">Goal: %1$d answers · %2$d%% correct</string>
     <string name="equations_support">You can do it!</string>
-    <string name="equations_correct">✓ Correct! x = %1$d</string>
-    <string name="equations_wrong">× Not quite. Correct answer: x = %1$d</string>
     <string name="equations_generation_error">Could not generate a question. Return to difficulty selection.</string>
     <string name="equations_restore_error">Could not restore the game. Return to difficulty selection.</string>
     <string name="equations_result_title">Your results</string>

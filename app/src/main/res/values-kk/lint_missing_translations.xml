@@ -16,7 +16,6 @@
     <string name="equations_rules_title">Қалай ойнаймыз?</string>
     <string name="equations_rules_intro">x орнына қандай сан келетінін тап.</string>
     <string name="equations_rules_goal">%1$d с · кемінде %2$d жауап · дәлдік %3$d%%</string>
-    <string name="equations_rules_common">Жауап — 0 немесе одан үлкен бүтін сан.\nУақыт аяқталғанша ойна.</string>
     <string name="equations_rules_label_test">ҚОСУ ЖӘНЕ АЗАЙТУ</string>
     <string name="equations_rules_label_easy">КӨБЕЙТУ ЖӘНЕ БӨЛУ</string>
     <string name="equations_rules_label_normal">ЕКІ АМАЛ</string>
@@ -29,15 +28,6 @@
     <string name="equations_rules_easy">x мәнін тап.\nТек санды енгіз.</string>
     <string name="equations_rules_normal">Қадамдап шеш.\nҚаралама қағазды қолдануға болады.</string>
     <string name="equations_rules_hard">x мәнін тап. Қажет болса,\nқағазға жазып шеш.</string>
-    <string name="equations_rules_work_test">x = 5 − 2</string>
-    <string name="equations_rules_work_easy">x = 12÷3</string>
-    <string name="equations_rules_work_normal">x = (26−5)÷3</string>
-    <string name="equations_rules_work_hard">x = (24+6)÷3−4</string>
-    <string name="equations_rules_solution_test">x = 3</string>
-    <string name="equations_rules_solution_easy">x = 4</string>
-    <string name="equations_rules_solution_normal">x = 7</string>
-    <string name="equations_rules_solution_hard">x = 6</string>
-    <string name="equations_feedback_waiting">Жауапты таңда</string>
     <string name="equations_feedback_correct">Дұрыс!</string>
     <string name="equations_feedback_wrong">Әзірге дұрыс емес</string>
     <string name="equations_back_to_levels">Қиындық деңгейін таңдауға оралу</string>
@@ -54,8 +44,6 @@
     <string name="equations_statistics">%1$d жауап · %2$d дұрыс</string>
     <string name="equations_goal">Мақсат: %1$d жауап · %2$d%% дұрыс</string>
     <string name="equations_support">Асықпа, уақыт жеткілікті!</string>
-    <string name="equations_correct">✓ Дұрыс! x = %1$d</string>
-    <string name="equations_wrong">× Қате. Дұрыс жауап: x = %1$d</string>
     <string name="equations_generation_error">Тапсырманы құрастыру мүмкін болмады. Қиындық деңгейін таңдауға орал.</string>
     <string name="equations_restore_error">Ойынды қалпына келтіру мүмкін болмады. Қиындық деңгейін таңдауға орал.</string>
     <string name="equations_result_title">Ойын нәтижесі</string>

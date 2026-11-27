@@ -16,7 +16,6 @@
     <string name="equations_rules_title">Как играть</string>
     <string name="equations_rules_intro">Найди число вместо x.</string>
     <string name="equations_rules_goal">%1$d с · минимум %2$d ответов\nВерно не меньше %3$d%%</string>
-    <string name="equations_rules_common">Ответ — целое число от 0.\nИграй до конца времени.</string>
     <string name="equations_rules_label_test">СЛОЖЕНИЕ И ВЫЧИТАНИЕ</string>
     <string name="equations_rules_label_easy">УМНОЖЕНИЕ И ДЕЛЕНИЕ</string>
     <string name="equations_rules_label_normal">ДВА ДЕЙСТВИЯ</string>
@@ -29,15 +28,6 @@
     <string name="equations_rules_easy">Найди значение x.\nВведи только число.</string>
     <string name="equations_rules_normal">Решай по шагам.\nМожно использовать черновик.</string>
     <string name="equations_rules_hard">Найди x. Если нужно,\nрешай на бумаге.</string>
-    <string name="equations_rules_work_test">x = 5 − 2</string>
-    <string name="equations_rules_work_easy">x = 12÷3</string>
-    <string name="equations_rules_work_normal">x = (26−5)÷3</string>
-    <string name="equations_rules_work_hard">x = (24+6)÷3−4</string>
-    <string name="equations_rules_solution_test">x = 3</string>
-    <string name="equations_rules_solution_easy">x = 4</string>
-    <string name="equations_rules_solution_normal">x = 7</string>
-    <string name="equations_rules_solution_hard">x = 6</string>
-    <string name="equations_feedback_waiting">Выбери ответ</string>
     <string name="equations_feedback_correct">Верно!</string>
     <string name="equations_feedback_wrong">Пока неверно</string>
     <string name="equations_back_to_levels">К выбору сложности</string>
@@ -54,8 +44,6 @@
     <string name="equations_statistics">Ответов: %1$d · верных: %2$d</string>
     <string name="equations_goal">Цель: ответов — %1$d · %2$d%% верно</string>
     <string name="equations_support">Решай спокойно, времени достаточно!</string>
-    <string name="equations_correct">✓ Верно! x = %1$d</string>
-    <string name="equations_wrong">Неверно! x = %1$d</string>
     <string name="equations_generation_error">Не удалось создать задание. Вернись к выбору сложности.</string>
     <string name="equations_restore_error">Не удалось восстановить игру. Вернись к выбору сложности.</string>
     <string name="equations_digit_0" translatable="false">0</string>
