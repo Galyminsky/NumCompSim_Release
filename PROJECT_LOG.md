@@ -4776,3 +4776,716 @@ fractions_easy_range используется в FractionsLevelFragment как �
 - app/src/main/res/values-kk/strings.xml
 - app/src/main/res/values-kk/lint_missing_translations.xml
 - PROJECT_LOG.md
+
+
+## 2026-11-27 — EN: перенос утверждённых визуальных текстов всех разделов
+
+Ветка Adding_Localization. Источник: https://www.figma.com/design/BRMSwONxGEshJOAghaAqjz/MY-APP?node-id=5-2 ; Main Page 5:2 → EN 360:3299. Использован навык figma-use исключительно для чтения. Figma не изменялась. Техническая секция UX SPEC 360:5485 и её списки/записки не читались как источник переводов. Секция постеров GP · EN также не использовалась.
+
+### Проверка визуального источника
+
+Прочитаны все 57 экранных FRAME пяти визуальных разделов, всего 1042 TEXT; не применялся фильтр visible. Найдено 8 скрытых текстов: 4 badge «✓ Correct» и 4 скрытых подсказки выбора операции. Ошибочно названные в предварительном сообщении 58 макетов уточнены по фактическому инвентарю: общие 2 + арифметика 15 + сравнение 10 + дроби 16 + уравнения 14 = 57.
+
+common: 2 макетов; 360:5440, 360:5457.
+
+arithmetic: 15 макетов; 360:3303, 360:3324, 360:3353, 360:3402, 360:3448, 360:3493, 360:3522, 360:3551, 360:3580, 360:3635, 360:3690, 360:3745, 360:3800, 360:3821, 360:3842.
+
+comparison: 10 макетов; 360:5023, 360:5046, 360:5096, 360:5137, 360:5180, 360:5226, 360:5271, 360:5312, 360:5353, 360:5394.
+
+fractions: 16 макетов; 360:3864, 360:3914, 360:3943, 360:3973, 360:4001, 360:4029, 360:4077, 360:4122, 360:4165, 360:4215, 360:4271, 360:4317, 360:4364, 360:4412, 360:4456, 360:4501.
+
+equations: 14 макетов; 360:4548, 360:4597, 360:4620, 360:4643, 360:4666, 360:4689, 360:4737, 360:4769, 360:4801, 360:4833, 360:4865, 360:4911, 360:4956, 360:4988.
+
+Проверены исходные компоненты и варианты состояний: 75:1131 (ответы), 72:1134 (кнопки), 77:1208/1194/1186/1164/1137/1144/1200 (feedback, поддержка, результат, уровень, прогресс, таймер, действие), 100:1160 (бренд), 56:418/439/385 (выбор операции, действия, назад), 206:264/266/295/297 (клавиатура/поле/отправка уравнений). EN-переопределения прочитаны внутри экземпляров экранов. В исходных компонентах нет дополнительных утверждённых EN-формулировок для перечисленных ниже неподтверждённых состояний: исходные подписи преимущественно RU/математические. Отдельных EN-макетов диалогов, документов, выбора языка, ошибок и описаний доступности нет.
+
+### Перенос и разделение ресурсов
+
+Сверено 262 строковых ключа с визуальными источниками (включая 17 новых отдельных ключей), а также 2 plurals. Исправлены 153 существующие строки; у plurals ncs_v2_comparison_answered_count обе формы изменены на «%d answered». ncs_v2_comparison_correct_count уже содержал корректные одинаковые one/other «%d correct» и сохранён. Остальные совпавшие EN-значения не переписывались. Все прежние неподтверждённые значения сохранены.
+
+Новые отдельные ключи:
+- ncs_v2_hub_title: EN «What would you like\nto practice?»; базовый/RU/KK alias на ncs_v2_choose_lesson_title; источник 360:5458.
+- ncs_v2_arithmetic_question_easy: EN «Find the number!\n »; базовый/RU/KK alias на ncs_v2_missing_number_question; источник 360:3753.
+- ncs_v2_arithmetic_question_normal: EN «Can you solve it?\n »; базовый/RU/KK alias на ncs_v2_missing_number_question; источник 360:3643.
+- ncs_v2_arithmetic_question_hard: EN «Choose the answer!\n »; базовый/RU/KK alias на ncs_v2_missing_number_question; источник 360:3698.
+- ncs_v2_comparison_question_test: EN «Which sign\nis correct?»; базовый/RU/KK alias на ncs_v2_comparison_game_question; источник 360:5279.
+- ncs_v2_comparison_question_easy: EN «Compare\nthe values!»; базовый/RU/KK alias на ncs_v2_comparison_game_question; источник 360:5320.
+- ncs_v2_comparison_question_hard: EN «Choose the\nright sign!»; базовый/RU/KK alias на ncs_v2_comparison_game_question; источник 360:5361.
+- ncs_v2_comparison_game_hint_numbers: EN «Compare the two numbers»; базовый/RU/KK alias на ncs_v2_comparison_game_hint; источник 360:5294.
+- ncs_v2_comparison_result_retry_success: EN «Play again»; базовый/RU/KK alias на ncs_v2_comparison_result_retry; источник 360:5214.
+- ncs_v2_result_failure_count_perfect_description: EN «No mistakes — great job!\nGet %3$d more right to reach your goal.»; базовый/RU/KK alias на ncs_v2_result_failure_count_description; источник 360:3458.
+- fractions_repeat_success: EN «Play again»; базовый/RU/KK alias на fractions_repeat; источник 360:4305.
+- fractions_hint_reduction_other: EN «Can you make this fraction simpler?»; базовый/RU/KK alias на fractions_answer_hint; источник 360:4393.
+- fractions_result_minimum_with_correct: EN «%3$d correct · %1$d answers needed»; базовый/RU/KK alias на fractions_count_status; источник 360:4290.
+- equations_result_minimum_with_correct: EN «%3$d correct · %1$d answers needed»; базовый/RU/KK alias на equations_result_minimum; источник 360:4884.
+- equations_result_count_display: EN «%2$d»; базовый/RU/KK alias на equations_result_count; источник 360:4883.
+- fractions_result_count_display: EN «%2$d»; базовый/RU/KK alias на fractions_result_count; источник 360:4289.
+- ncs_v2_comparison_result_count_display: EN «%2$d»; базовый/RU/KK прежний математический шаблон %1$d / %2$d; источник 360:5198.
+
+Базовые, RU и KK файлы получили только эти 17 новых определений. Все их существующие значения, атрибуты и форматирование сохранены. Новые alias разрешаются через прежние ресурсы текущей локали, поэтому утверждённые RU/KK формулировки и прежнее отображение счётчиков не изменены. Для comparison_result_count_display прежний шаблон «%1$d / %2$d» вынесен из Kotlin в ресурс; в EN он показывает только %2$d, то есть answeredCount, как в макете.
+
+### Фактическое использование и динамические состояния
+
+- Хаб получил отдельную текстовую ссылку ncs_v2_hub_title, поскольку его EN-заголовок отличается от заголовка выбора арифметической операции. Остальные геометрические/стилевые атрибуты XML сохранены.
+- GameFragment выбирает текст вопроса по уже имеющемуся уровню. В XML игры добавлен только id текстового поля; размеры/привязки/отступы не менялись. Смысловые переносы и завершающая пустая строка английских макетов сохранены с помощью стандартного Android quoting.
+- ComparisonGameFragment выбирает отдельные заголовки TEST/EASY/NORMAL/HARD. Для двух чисел используется «Compare the two numbers», для выражений — «Solve both sides first». Выбор вопроса, его значения и правильный знак не менялись.
+- Обратная связь сравнения использует существующие отдельные ключи *_feedback_correct_expression/wrong/wrong_symbol. Формулы подставляются прежними аргументами из текущего question.
+- В EN-результатах сравнения, дробей и уравнений основной счёт — answeredCount под «Questions answered». Правильные ответы отображаются отдельно: «correctCount correct · minimumAnswers answers needed». В RU/KK остаётся прежнее представление «correct / answered» и прежний статус минимума. Процент точности, минимум и успешность вычисляются прежней Domain-моделью.
+- В *_count_display параметры 1/2 по-прежнему передаются как correctCount/answeredCount; EN использует параметр 2. В fractions/equations_result_minimum_with_correct параметры 1/2 — прежние minimum/status, дополнительный 3 — correctCount. EN использует 3/1; базовые/RU/KK alias используют прежние 1/2. В сравнении *_minimum_met_dynamic получает прежний minimum как 1 и дополнительный correctCount как 2. Это форматирование данных, а не новые условия успеха.
+- GameFinishedFragment использует утверждённое «No mistakes …» только при прежней причине COUNT и уже вычисленной accuracy=100. Дополнительный аргумент 3 — requiredCount − correctCount. При меньшей точности оставлен прежний неподтверждённый текст, чтобы не выводить ложное утверждение об отсутствии ошибок. Критерии результата не изменялись.
+- Для положительного результата используется «Play again», для отрицательного — «Try again», через отдельные ключи/существующий success. В XML результата сравнения изменено только text-выражение дочернего TextView, контейнер кнопки и обработчик сохранены.
+- При сокращении дробей EN-макет даёт общую подсказку «Can you make this fraction simpler?». Она подключена и для коэффициентов, отличных от 2, через отдельный alias на прежний fallback для RU/KK; прежняя KK-подсказка про деление на 2 продолжает применяться к своему условию.
+- Подсказка «How many whole 3s fit in 7?» по-прежнему применяется только к исходной дроби 7/3. Тексты для других дробей не придуманы.
+- Подтверждённые полные инструкции арифметики перенесены в существующие *_first_line. Дополнительные части прежней составной строки «Instead of ? …» не найдены как отдельные утверждённые EN-фрагменты, поэтому сохранены и включены в список неподтверждённых; компоновка не перестраивалась.
+
+### Соответствие реальным математическим условиям
+
+Сохранены действующие значения:
+| Раздел | TEST | EASY | NORMAL | HARD |
+|---|---|---|---|---|
+| Арифметика: время / минимум правильных / точность | 8 с / 3 / 50% | 60 с / 10 / 70% | 60 с / 20 / 80% | 90 с / 30 / 90% |
+| Сравнение: время / минимум всех ответов / точность | 15 с / 5 / 60% | 60 с / 15 / 70% | 90 с / 12 / 75% | 120 с / 10 / 80% |
+| Дроби: время / минимум всех ответов / точность | 30 с / 5 / 60% | 90 с / 10 / 70% | 120 с / 8 / 75% | 180 с / 6 / 80% |
+| Уравнения: время / минимум всех ответов / точность | 90 с / 5 / 80% | 120 с / 4 / 80% | 180 с / 4 / 80% | 300 с / 3 / 80% |
+
+Проверены GameRepositoryImpl/GameSettings, ComparisonSessionSettings, FractionGameSession, EquationGameSession, генератор/валидатор EASY дробей, формирование context диапазонов арифметики. В макете EASY арифметики изображено 15 ÷ ? = 5 и диапазон 1–5: это диапазон множителей деления, не новое ограничение суммы. Динамические диапазоны продолжают зависеть от реальной операции и уровня; фиксированные числа из макета не перенесены в логику.
+
+Выявленные расхождения/границы:
+1. Дроби EASY: EN 360:3888 содержит «Fractions 2–8 · 90 s», но оба пути FractionEasyQuestionGenerator и isValidEasyFraction используют знаменатели 2–10. По явному требованию пользователя в EN сохранено уже имевшееся правильное «Fractions 2–10 · 90 s». Генератор не менялся.
+2. Дроби EASY: EN 360:3948 «Learn about and compare fractions.» и 360:3963 «… Compare simple fractions.» противоречат текущему определению числителя/знаменателя. Эти две формулировки не перенесены; текущие fractions_easy_intro/easy_rule сохранены и отмечены как неподтверждённые для действующего задания. Сравнение по-прежнему находится в NORMAL.
+3. Уравнения: макет прогресса 360:4689 содержит «Easy level unlocked!» и «Get at least 80% correct to pass.». В текущем экране нет двух отдельных динамических полей этого состояния, а EquationProgressStore.isUnlocked() всегда true. Реальное прохождение требует ещё и минимум ответов. Новая блокировка, экраны прогресса или игровые условия не вводились; профильные тексты успешного результата подключены через уже существующий newlyUnlocked.
+4. Скрытый footer выбора умножения 360:3835 ошибочно говорит «Choose subtraction to start practicing.». Это не действующая строка интерфейса приложения и для неё не создавался ключ; ошибочная подсказка не скопирована.
+5. После ответа уравнения макет показывает «Next question»; приложение уже использует эту подпись через подготовленный ключ и по-прежнему автоматически переходит дальше, оставляя существующее состояние enabled/таймер. Ручной переход, длительность feedback и обработчик не менялись.
+
+### Единый перечень неподтверждённых переводов — 85 ресурсов
+
+Для каждого сохранено текущее EN-значение. «Неподтверждённый» означает отсутствие утверждённой формулировки для конкретного места/состояния даже после проверки скрытых текстов и компонентов; это не утверждение, что существующая английская фраза грамматически неверна. У plurals перечислены существующие категории. Резервные, скрытые и неактивные состояния отмечены отдельно. Полные значения двух длинных документов приведены после таблицы.
+
+| Ключ ресурса | Исходный русский текст | Текущее EN-значение | Экран | Состояние | Фактическое использование |
+|---|---|---|---|---|---|
+| ncs_v2_answer_correct | Верно! %1$d + %2$d = %3$d | Correct! %1$d + %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_answer_wrong | Ошибка. %1$d + %2$d = %3$d | Wrong. %1$d + %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_correct_answers_singular | %1$d верный ответ | %1$d correct answer | Арифметика, игра | Активно, ровно 1 правильный ответ | ncs_v2_progress_item.xml выбирает singular; в EN-макетах показано только 0 correct answers. Пути: app\src\main\res\layout\ncs_v2_progress_item.xml. |
+| ncs_v2_division_answer_correct | Верно! %1$d ÷ %2$d = %3$d | Correct! %1$d ÷ %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_division_answer_wrong | Ошибка. %1$d ÷ %2$d = %3$d | Wrong. %1$d ÷ %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_minimum_reached | ✓ Минимум достигнут | ✓ Minimum reached | Арифметика, игра | Активно, минимум достигнут | ncs_v2_progress_item.xml: динамическое состояние счётчика. Пути: app\src\main\res\layout\ncs_v2_progress_item.xml. |
+| ncs_v2_multiplication_answer_correct | Верно! %1$d × %2$d = %3$d | Correct! %1$d × %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_multiplication_answer_wrong | Ошибка. %1$d × %2$d = %3$d | Wrong. %1$d × %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_pressed | Нажато | Pressed | Арифметика, игра | Активно, доступность | ncs_v2_answer_item.xml: описание выбранного ответа. Пути: app\src\main\res\layout\ncs_v2_answer_item.xml. |
+| ncs_v2_subtraction_answer_correct | Верно! %1$d − %2$d = %3$d | Correct! %1$d − %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_subtraction_answer_wrong | Ошибка. %1$d − %2$d = %3$d | Wrong. %1$d − %2$d = %3$d | Арифметика, игра | Активно, обратная связь | ncs_v2_feedback_item.xml выбирает операцию и правильность. В EN есть скрытый badge ✓ Correct, но нет этих полных фраз с выражением. Пути: app\src\main\res\layout\ncs_v2_feedback_item.xml. |
+| ncs_v2_time_low | ! Мало времени | ! Running out of time | Арифметика, игра | Активно, мало времени | ncs_v2_timer_item.xml: срочное состояние таймера. Пути: app\src\main\res\layout\ncs_v2_timer_item.xml. |
+| ncs_v2_wrong_badge | × Ошибка | × Wrong | Арифметика, игра | Активно, неверный ответ | ncs_v2_answer_item.xml: отметка выбранного неверного варианта. Пути: app\src\main\res\layout\ncs_v2_answer_item.xml. |
+| progress_answers | Правильных ответов %1$d (минимум %2$d) | Correct answers %1$d (minimum %2$d) | Арифметика, игра | Резервное вычисляемое значение | GameViewModel обновляет LiveData progressAnswers; текущий ncs_v2_game не выводит эту строку. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\GameViewModel.kt. |
+| ncs_v2_addends_choose_correct | выбери верное число. | choose the correct number. | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_addition_intro.xml. |
+| ncs_v2_addends_instead | Вместо | Instead of | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_addition_intro.xml. |
+| ncs_v2_division_intro_label | Введение: деление | Introduction: division | Арифметика, правила | Навигационные метаданные | android:label в main_navigation.xml; текущая тема NoActionBar не выводит заголовок. Пути: app\src\main\res\navigation\main_navigation.xml. |
+| ncs_v2_division_rule_instruction_prefix | Вместо | Instead of | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_division_intro.xml. |
+| ncs_v2_division_rule_instruction_suffix | выбери верное число. | choose the correct number. | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_division_intro.xml. |
+| ncs_v2_multiplication_intro_label | Введение: умножение | Introduction: multiplication | Арифметика, правила | Навигационные метаданные | android:label в main_navigation.xml; текущая тема NoActionBar не выводит заголовок. Пути: app\src\main\res\navigation\main_navigation.xml. |
+| ncs_v2_multiplication_rule_instruction_prefix | Вместо | Instead of | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_multiplication_intro.xml. |
+| ncs_v2_multiplication_rule_instruction_suffix | выбери верное число. | choose the correct number. | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_multiplication_intro.xml. |
+| ncs_v2_subtraction_intro_label | Введение: вычитание | Introduction: subtraction | Арифметика, правила | Навигационные метаданные | android:label в main_navigation.xml; текущая тема NoActionBar не выводит заголовок. Пути: app\src\main\res\navigation\main_navigation.xml. |
+| ncs_v2_subtraction_rule_instruction_prefix | Вместо | Instead of | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_subtraction_intro.xml. |
+| ncs_v2_subtraction_rule_instruction_suffix | выбери верное число. | choose the correct number. | Арифметика, правила | Активно, составная инструкция | Текстовые части строки «Instead of ? …» в XML правил. В EN-макете дана одна полная фраза, перенесённая в *_first_line; отдельных фрагментов нет. Пути: app\src\main\res\layout\ncs_v2_subtraction_intro.xml. |
+| ncs_v2_accuracy_required_missing | Нужно %1$d%% · не хватает ещё %2$d%% | Need %1$d%% · %2$d%% more to go | Арифметика, результат | Активно, недостаточная точность | GameFinishedFragment: динамическая недостающая доля процентов. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\GameFinishedFragment.kt. |
+| ncs_v2_result_failure_accuracy_description | Точность пока недостаточна.\nНужно %1$d%%, сейчас %2$d%%. | Accuracy is below the goal.\nGoal: %1$d%%; current: %2$d%%. | Арифметика, результат | Активно, недостаточная точность | GameFinishedFragment: ACCURACY. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\GameFinishedFragment.kt. |
+| ncs_v2_result_failure_both_description | one: Пока не достигнуты обе цели.\nНужен %1$d верный ответ и %2$d%% точности.; few: Пока не достигнуты обе цели.\nНужно %1$d верных ответа и %2$d%% точности.; many: Пока не достигнуты обе цели.\nНужно %1$d верных ответов и %2$d%% точности.; other: Пока не достигнуты обе цели.\nНужно %1$d верных ответов и %2$d%% точности. | one: Neither goal has been reached yet.\nNeed %1$d correct answer and %2$d%% accuracy.; other: Neither goal has been reached yet.\nNeed %1$d correct answers and %2$d%% accuracy. | Арифметика, результат | Активно, оба условия не выполнены; plurals one/other | GameFinishedFragment.getQuantityString(requiredCount, requiredCount, requiredAccuracy). Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\GameFinishedFragment.kt. |
+| ncs_v2_result_failure_count_description | Пока не хватает верных ответов.\nНужно %1$d, сейчас %2$d. | More correct answers are needed.\nGoal: %1$d; current: %2$d. | Арифметика, результат | Активно, не хватает правильных ответов при точности <100% | GameFinishedFragment, COUNT. Для 100% подключён отдельный подтверждённый *_count_perfect_description. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\GameFinishedFragment.kt. |
+| ncs_v2_coming_soon | Скоро | Coming soon | Выбор операции | Резерв / скрыто | ncs_v2_lesson_item.xml: недоступная карточка/замок; все четыре операции доступны. Пути: app\src\main\res\layout\ncs_v2_lesson_item.xml. |
+| ncs_v2_unavailable | Недоступно | Unavailable | Выбор сложности, все разделы | Неактивная ветка | ncs_v2_level_item.xml: !enabled && !locked; текущие уровни в эту ветку не попадают. Пути: app\src\main\res\layout\ncs_v2_level_item.xml. |
+| ncs_v2_hub_arithmetic_description | Арифметика. Четыре операции с числами | Arithmetic. Four operations with numbers | Главный хаб | Активно, доступность | contentDescription карточки в ncs_v2_main_hub.xml; отдельного описания в EN-макете нет. Пути: app\src\main\res\layout\ncs_v2_main_hub.xml. |
+| ncs_v2_hub_coming_soon | Скоро появятся | Coming soon | Главный хаб | Не используется | Нет ссылок в XML/Kotlin.  |
+| ncs_v2_hub_comparison_description | Сравнение. Сравни числа и выражения | Comparison. Compare numbers and expressions | Главный хаб | Активно, доступность | contentDescription карточки в ncs_v2_main_hub.xml; отдельного описания в EN-макете нет. Пути: app\src\main\res\layout\ncs_v2_main_hub.xml. |
+| ncs_v2_hub_fractions_description | Дроби. Задания с дробями | Fractions. Exercises with fractions | Главный хаб | Активно, доступность | contentDescription карточки в ncs_v2_main_hub.xml; отдельного описания в EN-макете нет. Пути: app\src\main\res\layout\ncs_v2_main_hub.xml. |
+| ncs_v2_hub_in_development | В разработке | In development | Главный хаб | Резервный макет | Только ncs_v2_hub_future_card.xml; карточка не подключена к текущему хабу. Пути: app\src\main\res\layout\ncs_v2_hub_future_card.xml. |
+| ncs_v2_hub_new_exercise | Новое\nупражнение | New\nexercise | Главный хаб | Резервный макет | Только ncs_v2_hub_future_card.xml; карточка не подключена к текущему хабу. Пути: app\src\main\res\layout\ncs_v2_hub_future_card.xml. |
+| fractions_answer_correct | Верно! | Correct! | Дроби, игра | Активно, верный ответ | FractionsGameFragment: все задания, кроме сравнения равных дробей. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameFragment.kt. |
+| fractions_answer_hint | Выбери ответ | Choose an answer | Дроби, игра | Активный fallback ожидания | Вычитание, сложение с разными знаменателями, смешанные числа кроме 7/3. Сокращение теперь имеет подтверждённую общую EN-подсказку. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameFragment.kt. |
+| fractions_answer_wrong | Пока неверно | Not quite right | Дроби, игра | Активно, неверный ответ | FractionsGameFragment: все задания, кроме сравнения. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameFragment.kt. |
+| fractions_generation_error | Не удалось подготовить тренировку. Вернись к выбору сложности и попробуй ещё раз. | Could not prepare the session. Return to difficulty selection and try again. | Дроби, игра | Активно, ошибка | FractionsGameViewModel → диалог FractionsGameFragment. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameViewModel.kt. |
+| fractions_restore_error | Не удалось восстановить сохранённую тренировку. Выбери сложность, чтобы начать заново. | Could not restore the saved session. Choose a difficulty to start again. | Дроби, игра | Активно, ошибка | FractionsGameViewModel → диалог FractionsGameFragment. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameViewModel.kt. |
+| ncs_v2_fraction_mixed_accessibility | Смешанное число: целая часть %1$d, дробная часть — числитель %2$d, знаменатель %3$d | Mixed number: whole part %1$d, fractional part numerator %2$d, denominator %3$d | Дроби, игра | Активно, доступность | ncs_v2_fraction_mixed.xml и ncs_v2_fraction_answer_item.xml: описание смешанного числа. Пути: app\src\main\res\layout\ncs_v2_fraction_answer_item.xml; app\src\main\res\layout\ncs_v2_fraction_mixed.xml. |
+| fractions_subtract_title | Вычти дроби | Subtract the fractions | Дроби, игра NORMAL/HARD | Активно, вычитание | FractionsGameFragment.instruction(): отдельного EN-макета вычитания нет. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsGameFragment.kt. |
+| fractions_easy_intro | Назови числитель или знаменатель. | Name the numerator or denominator. | Дроби, правила EASY | Конфликт макета с логикой; прежний EN сохранён | EN-макет предлагает compare fractions, но генератор EASY спрашивает числитель/знаменатель. Подходящего утверждённого текста для действующего задания нет. Пути: app\src\main\res\layout\ncs_v2_fractions_rules_easy.xml. |
+| fractions_easy_rule | Сверху — числитель,\nснизу — знаменатель.\nНазови нужное число. | The top number is the numerator,\nthe bottom is the denominator.\nName the requested number. | Дроби, правила EASY | Конфликт макета с логикой; прежний EN сохранён | EN-макет предлагает compare fractions, но генератор EASY спрашивает числитель/знаменатель. Подходящего утверждённого текста для действующего задания нет. Пути: app\src\main\res\layout\ncs_v2_fractions_rules_easy.xml. |
+| ncs_v2_fraction_accessibility | Дробь: числитель %1$d, знаменатель %2$d | Fraction: numerator %1$d, denominator %2$d | Дроби, правила/игра | Активно, доступность | ncs_v2_fraction.xml и ncs_v2_fraction_answer_item.xml: описание обычной дроби. Пути: app\src\main\res\layout\ncs_v2_fraction_answer_item.xml; app\src\main\res\layout\ncs_v2_fraction.xml. |
+| ncs_v2_fraction_parts_accessibility | Закрашено %1$d из %2$d равных частей | %1$d of %2$d equal parts shaded | Дроби, правила/игра | Активно, доступность | FractionPartsView.contentDescription: shaded, total. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionPartsView.kt. |
+| fractions_count_status | Минимум %1$d ответов · %2$s | At least %1$d answers · %2$s | Дроби, результат | Активно, минимум ответов не достигнут | FractionsResultFragment: !minimumReached; подставляется fractions_goal_missed. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsResultFragment.kt. |
+| fractions_failure_accuracy | Постарайся решать точнее.\nПопробуй ещё раз! | Try to be more accurate.\nGive it another try! | Дроби, результат | Резерв EN | Прямых UI-вызовов нет; действующий *_failure_accuracy_summary получил отдельный подтверждённый EN-текст.  |
+| fractions_failure_both | Нужно ответить на больше заданий\nи повысить точность. | You need to answer more questions\nand improve your accuracy. | Дроби, результат | Активно, оба условия не выполнены | FractionsResultFragment: !minimumReached && !accuracyReached. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsResultFragment.kt. |
+| fractions_failure_count | Постарайся ответить\nна больше заданий. | Try to answer\nmore questions. | Дроби, результат | Активно, недостаточно ответов | FractionsResultFragment: !minimumReached при достигнутой точности. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\FractionsResultFragment.kt. |
+| ncs_v2_document_close | Закрыть | Close | Общие, документы | Активно | Подписи вкладок/закрытия ncs_v2_documents_dialog.xml. Пути: app\src\main\res\layout\ncs_v2_documents_dialog.xml. |
+| ncs_v2_privacy_policy_title | Политика конфиденциальности | Privacy Policy | Общие, документы | Активно | Подписи вкладок/закрытия ncs_v2_documents_dialog.xml. Пути: app\src\main\res\layout\ncs_v2_documents_dialog.xml. |
+| ncs_v2_terms_title | Условия использования | Terms of Use | Общие, документы | Активно | Подписи вкладок/закрытия ncs_v2_documents_dialog.xml. Пути: app\src\main\res\layout\ncs_v2_documents_dialog.xml. |
+| privacy_policy_full_text | Полный RU-текст приведён ниже | Полное текущее EN-значение приведено ниже | Общие, документы | Активно | NcsV2WelcomeFragment.selectDocument(); полный текст вкладки. EN-макета документа нет. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\NcsV2WelcomeFragment.kt. |
+| terms_and_conditions_full_text | Полный RU-текст приведён ниже | Полное текущее EN-значение приведено ниже | Общие, документы | Активно | NcsV2WelcomeFragment.selectDocument(); полный текст вкладки. EN-макета документа нет. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\NcsV2WelcomeFragment.kt. |
+| ncs_v2_documents_description | Политика конфиденциальности и условия использования | Privacy Policy and Terms of Use | Приветствие | Активно, доступность | Описание кнопки «?»; ncs_v2_welcome.xml. Пути: app\src\main\res\layout\ncs_v2_welcome.xml. |
+| ncs_v2_choose_language_description | Выбрать язык приложения | Choose app language | Приветствие / выбор языка | Активно, доступность / диалог | Описание глобуса и заголовок ncs_v2_language_dialog.xml. Пути: app\src\main\res\layout\ncs_v2_language_dialog.xml; app\src\main\res\layout\ncs_v2_welcome.xml. |
+| ncs_v2_comparison_feedback_correct_number | Верно! | Correct! | Сравнение, игра | Активно, верное сравнение двух чисел | ComparisonGameFragment: нет Expression. Макет верного ответа показан только для выражения. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\ComparisonGameFragment.kt. |
+| ncs_v2_comparison_game_expression_accessibility | 36 разделить на 4, выбрать знак, 8 | 36 divided by 4, choose a sign, 8 | Сравнение, игра | Исходное описание XML, заменяемое при render | ComparisonGameFragment.renderExpression() заменяет contentDescription математической строкой текущего вопроса. Пути: app\src\main\res\layout\ncs_v2_comparison_game.xml. |
+| ncs_v2_comparison_rules_example_accessibility | 36 разделить на 4 больше 8 | 36 divided by 4 is greater than 8 | Сравнение, правила | Активно, доступность | contentDescription примера; полного английского описания в Figma нет. Пути: app\src\main\res\layout\ncs_v2_comparison_rules.xml. |
+| ncs_v2_comparison_result_failure_dynamic | Для успеха нужны минимум %1$d ответов\nи точность %2$d%%. | To succeed, answer at least %1$d questions\nand reach %2$d%% accuracy. | Сравнение, результат | Активно, минимум ответов не достигнут | ComparisonResultFragment: !minimumAchieved. Подтверждённый EN-макет показывает minimumAchieved=true. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\ComparisonResultFragment.kt. |
+| ncs_v2_comparison_result_minimum_missing_dynamic | Минимум %1$d ответов · пока не выполнено | At least %1$d answers · not yet completed | Сравнение, результат | Активно, минимум ответов не достигнут | ComparisonResultFragment: подпись невыполненного минимума. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\ComparisonResultFragment.kt. |
+| equations_answer_description | Ответ x: %1$s | Answer x: %1$s | Уравнения, игра | Активно, доступность | EquationsGameFragment формирует описание текущего ввода. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsGameFragment.kt. |
+| equations_delete_description | Удалить последнюю цифру | Delete the last digit | Уравнения, игра | Активно, доступность | contentDescription клавиши удаления в ncs_v2_equations_game.xml. Пути: app\src\main\res\layout\ncs_v2_equations_game.xml. |
+| equations_elapsed | Доля истёкшего времени | Elapsed time fraction | Уравнения, игра | Активно, доступность | contentDescription полосы времени в ncs_v2_equations_game.xml. Пути: app\src\main\res\layout\ncs_v2_equations_game.xml. |
+| equations_feedback_correct | Верно! | Correct! | Уравнения, игра | Резервный fallback | EquationsGameFragment при feedbackSolution=null; для обычного ответа подключены подтверждённые *_feedback_*_value. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsGameFragment.kt. |
+| equations_feedback_wrong | Пока неверно | Not quite right | Уравнения, игра | Резервный fallback | EquationsGameFragment при feedbackSolution=null; для обычного ответа подключены подтверждённые *_feedback_*_value. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsGameFragment.kt. |
+| equations_generation_error | Не удалось создать задание. Вернись к выбору сложности. | Could not generate a question. Return to difficulty selection. | Уравнения, игра | Активно, ошибка | EquationsGameViewModel.errorMessage → EquationsGameFragment. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsGameViewModel.kt. |
+| equations_restore_error | Не удалось восстановить игру. Вернись к выбору сложности. | Could not restore the game. Return to difficulty selection. | Уравнения, игра | Активно, ошибка | EquationsGameViewModel.errorMessage → EquationsGameFragment. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsGameViewModel.kt. |
+| equations_back_to_levels | К выбору сложности | Back to difficulty selection | Уравнения, правила | Активно, вторичная кнопка | ncs_v2_equations_rules.xml; такой кнопки в EN-макетах нет. Пути: app\src\main\res\layout\ncs_v2_equations_rules.xml. |
+| equations_rules_title | Как играть | How to play | Уравнения, правила | Навигационные метаданные / резерв | main_navigation.xml android:label; видимый заголовок использует отдельные ключи уровней. Пути: app\src\main\res\navigation\main_navigation.xml. |
+| equations_feedback_waiting | Выбери ответ | Choose an answer | Уравнения, правила/игра | Не используется | Нет ссылок XML/Kotlin; резерв сохранён.  |
+| equations_rules_common | Ответ — целое число от 0.\nИграй до конца времени. | The answer is a whole number from 0 up.\nPlay until time runs out. | Уравнения, правила/игра | Не используется | Нет ссылок XML/Kotlin; резерв сохранён.  |
+| equations_minimum_met_status | цель достигнута | goal reached | Уравнения, результат | Резервный аргумент EN | Получается через getString и передаётся вторым аргументом *_minimum_with_correct; EN-шаблон использует аргументы 1 и 3, статус остаётся нужен RU/KK. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsResultFragment.kt. |
+| equations_progress_save_error | Не удалось сохранить открытие уровня. | Could not save the unlocked level. | Уравнения, результат | Условно скрыто (GONE) | EquationsResultFragment показывает ncs_v2_equations_result_save_error при progressSaved=false. Пути: app\src\main\res\layout\ncs_v2_equations_result.xml. |
+| equations_result_accuracy_missing | Минимум %1$d ответов выполнен, но точность пока ниже %2$d%%. | You answered at least %1$d questions, but accuracy is below %2$d%%. | Уравнения, результат | Резерв EN | Действующий *_result_accuracy_summary получил отдельный подтверждённый EN-текст; старая строка в EN не выводится.  |
+| equations_result_both_missing | Нужно не менее %1$d ответов и точность не ниже %2$d%%. | You need at least %1$d answers and at least %2$d%% accuracy. | Уравнения, результат | Активно, оба условия не выполнены | EquationsResultFragment: !minimumMet && !accuracyMet. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsResultFragment.kt. |
+| equations_result_count_missing | Точность достигнута, но нужно не менее %1$d ответов. | Accuracy achieved, but you need at least %1$d answers. | Уравнения, результат | Активно, недостаточно ответов | EquationsResultFragment: !minimumMet при достигнутой точности. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsResultFragment.kt. |
+| equations_result_minimum | Минимум %1$d ответов · %2$s | At least %1$d answers · %2$s | Уравнения, результат | Активно, минимум ответов не достигнут | EquationsResultFragment: !minimumMet, статус fractions_goal_missed. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsResultFragment.kt. |
+| equations_available | Доступен | Available | Уравнения, сложность | Активно, доступность | EquationsLevelFragment: подставляемый статус выбранной/доступной карточки. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsLevelFragment.kt. |
+| equations_level_description | %1$s. %2$s. %3$s | %1$s. %2$s. %3$s | Уравнения, сложность | Активно, доступность | EquationsLevelFragment объединяет локализованные имя, описание и статус; отдельного утверждённого полного описания нет. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsLevelFragment.kt. |
+| equations_locked | Заблокирован | Locked | Уравнения, сложность | Неактивно, доступность | EquationsLevelFragment: статус блокировки; isUnlocked() сейчас всегда true. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsLevelFragment.kt. |
+| equations_selected | Выбран | Selected | Уравнения, сложность | Активно, доступность | EquationsLevelFragment: подставляемый статус выбранной/доступной карточки. Пути: app\src\main\java\me\proton\jobforandroid\compositionofnumbers\presentation\EquationsLevelFragment.kt. |
+
+### Полные неподтверждённые тексты документов
+
+#### privacy_policy_full_text
+
+Исходный русский текст:
+
+```text
+ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ NUMCOMPSIM
+Дата вступления в силу: 5 ноября 2026 года
+
+1. О приложении
+NumCompSim — бесплатное образовательное приложение для Android, разработанное Юрием Галяминским (Yuriy Galyaminsky). Оно предназначено для детей от 6 до 12 лет и помогает тренировать математические навыки. Настоящая политика описывает обработку данных при использовании приложения.
+
+2. Данные, которые предоставляет пользователь
+Для математических заданий не требуется регистрация или ввод имени, адреса электронной почты, номера телефона и других контактных сведений. Основные игровые задания доступны без подключения к интернету.
+
+3. Аналитика Firebase
+В приложении используется Google Analytics for Firebase для понимания того, как используется NumCompSim, и улучшения приложения. Сервис может автоматически обрабатывать события использования, сведения о сеансах, версии приложения и операционной системы, характеристики устройства, идентификатор экземпляра приложения и приблизительное местоположение на основании сетевых данных. Обработка производится сервисами Google в соответствии с их правилами.
+В конфигурации приложения исключено разрешение на рекламный идентификатор Android (AD_ID), отключён его сбор средствами Firebase Analytics и отключены сигналы персонализации рекламы. Приложение не показывает персонализированную рекламу детям.
+Документация: https://firebase.google.com/support/privacy
+
+4. Google Play Games Services
+В приложении присутствует интеграция Google Play Games Services. В зависимости от конфигурации сервиса и настроек учётной записи Google может обрабатывать технические сведения и данные профиля Play Games. Для выполнения математических заданий вход в Play Games не обязателен.
+Политика Google: https://policies.google.com/privacy
+
+5. Защита данных детей
+Приложение не требует от ребёнка предоставлять имя, фотографии, контакты, адрес или другие личные сведения для решения примеров. Разработчик не продаёт пользовательские данные и не использует аналитику для персонализированной рекламы детям. Указанные выше сторонние сервисы могут обрабатывать технические данные. Родители и законные представители могут направлять вопросы о конфиденциальности по контактному адресу ниже.
+
+6. Разрешения
+Приложение использует разрешение доступа к интернету для интегрированных сервисов Google. Для основного игрового процесса не запрашивается доступ к камере, микрофону, контактам, точному местоположению или личным файлам пользователя.
+
+7. Передача, хранение и удаление данных
+Технические сведения и события использования могут передаваться Google при работе Firebase Analytics и Google Play Games Services. Хранение и удаление данных, обрабатываемых этими сервисами, зависят от их правил и настроек. Удаление приложения не гарантирует немедленного удаления данных, ранее обработанных сторонними сервисами. С вопросами об обработке данных или запросами на удаление данных, доступных разработчику, можно обратиться по электронной почте.
+
+8. Безопасность
+Разработчик стремится ограничивать обработку данных необходимыми целями. Ни один способ передачи или хранения электронных данных не гарантирует абсолютной безопасности.
+
+9. Изменения политики
+Политика может обновляться при изменении приложения, сторонних сервисов или применимых требований. Актуальная редакция публикуется разработчиком.
+
+10. Контакты
+Разработчик: Yuriy Galyaminsky
+Электронная почта: galyaminsky@gmail.com
+
+```
+
+Текущее английское значение:
+
+```text
+NUMCOMPSIM PRIVACY POLICY
+Effective date: November 5, 2026
+
+1. About the App
+NumCompSim is a free educational Android application developed by Yuriy Galyaminsky. It is intended for children aged 6 to 12 and helps them practice mathematical skills. This policy describes how data may be processed when using the application.
+
+2. Information Provided by Users
+Mathematical exercises do not require registration or the submission of a name, email address, phone number, or other contact information. Core gameplay is available without an internet connection.
+
+3. Firebase Analytics
+The application uses Google Analytics for Firebase to understand how NumCompSim is used and to improve the application. The service may automatically process usage events, session information, app and operating system versions, device characteristics, an app instance identifier, and approximate location inferred from network information. Data is processed by Google services under their applicable policies.
+The application is configured to exclude the Android Advertising ID (AD_ID) permission, disable Advertising ID collection through Firebase Analytics, and disable ad personalization signals. The application does not show personalized advertising to children.
+More information: https://firebase.google.com/support/privacy
+
+4. Google Play Games Services
+The application includes an integration with Google Play Games Services. Depending on the service configuration and Google account settings, Google may process technical information and Play Games profile data. Signing in to Play Games is not required to complete mathematical exercises.
+Google Privacy Policy: https://policies.google.com/privacy
+
+5. Children's Privacy
+The application does not require children to provide their names, photographs, contacts, addresses, or other personal details to solve exercises. The developer does not sell user data or use analytics for personalized advertising to children. The third-party services described above may process technical data. Parents and legal guardians may send privacy-related inquiries to the email address below.
+
+6. Permissions
+The application uses internet access permission for integrated Google services. Core gameplay does not request access to the camera, microphone, contacts, precise location, or personal files.
+
+7. Data Sharing, Retention, and Deletion
+Technical information and usage events may be sent to Google through Firebase Analytics and Google Play Games Services. Retention and deletion of data processed by these services depend on their policies and settings. Uninstalling the application does not necessarily immediately delete data previously processed by third-party services. For questions about data processing or requests to delete data accessible to the developer, contact the email address below.
+
+8. Security
+The developer aims to limit data processing to necessary purposes. No method of electronic data transmission or storage can guarantee absolute security.
+
+9. Changes to This Policy
+This policy may be updated when the application, third-party services, or applicable requirements change. The current version will be published by the developer.
+
+10. Contact
+Developer: Yuriy Galyaminsky
+Email: galyaminsky@gmail.com
+
+```
+
+#### terms_and_conditions_full_text
+
+Исходный русский текст:
+
+```text
+УСЛОВИЯ ИСПОЛЬЗОВАНИЯ NUMCOMPSIM
+Дата вступления в силу: 5 ноября 2026 года
+
+1. Общие положения
+NumCompSim — бесплатное образовательное Android-приложение для тренировки математических навыков, разработанное Юрием Галяминским (Yuriy Galyaminsky). Приложение предназначено для детей 6–12 лет. Настоящие условия регулируют его использование. Если приложением пользуется ребёнок, родителям или законным представителям рекомендуется ознакомиться с условиями вместе с ним.
+
+2. Назначение и доступность
+NumCompSim предназначен для практики математических заданий в игровой форме. Приложение не заменяет обучение в школе или консультации педагога и не гарантирует конкретного результата обучения.
+Приложение предоставляется бесплатно. В текущей версии не предусмотрены платные подписки или покупки внутри приложения. Основные математические задания работают без подключения к интернету. Для некоторых подключённых сервисов Google может потребоваться сеть.
+
+3. Правила использования
+Пользователь может устанавливать и использовать приложение в личных некоммерческих целях. Запрещается использовать приложение для противоправных действий либо вмешиваться в его работу или работу подключённых сервисов. Права на программный код, название и другие защищаемые материалы принадлежат их правообладателям. Настоящие условия не предоставляют права распространять изменённые копии приложения или использовать его обозначения без соответствующего разрешения. Эти ограничения не отменяют прав, прямо предусмотренных применимым законодательством или условиями лицензий сторонних компонентов.
+
+4. Сторонние сервисы и данные
+В приложении подключены Google Analytics for Firebase и Google Play Games Services. Они могут обрабатывать технические данные и сведения об использовании приложения согласно своим условиям и политикам. Регистрация или вход в Google Play Games не требуются для выполнения математических заданий.
+Порядок обработки данных подробно изложен в Политике конфиденциальности NumCompSim. Сведения о политике Google: https://policies.google.com/privacy. Информация о Firebase: https://firebase.google.com/support/privacy.
+
+5. Дети и родители
+NumCompSim рассчитан на детей 6–12 лет. Приложение не требует от ребёнка указывать имя, телефон, адрес или электронную почту, чтобы решать примеры. Родители или законные представители могут обращаться к разработчику по вопросам работы приложения и обработки данных.
+
+6. Обновления и изменения
+Разработчик может исправлять ошибки, изменять оформление, добавлять задания и обновлять приложение. Возможность установки обновлений зависит от устройства, версии Android и доступности приложения в магазине. Если условия существенно изменятся, обновлённая редакция будет опубликована с новой датой вступления в силу.
+
+7. Работа приложения и ответственность
+Разработчик стремится обеспечивать корректную работу NumCompSim, однако отдельные функции могут быть временно недоступны из-за технических ошибок, ограничений устройства или работы сторонних сервисов. Приложение предоставляется в доступном состоянии без обещания непрерывной или безошибочной работы. Ничто в этих условиях не ограничивает обязательные права потребителей или ответственность, которую нельзя исключить по применимому законодательству.
+
+8. Прекращение использования
+Пользователь может прекратить использование NumCompSim в любое время, удалив приложение с устройства. Удаление приложения само по себе не гарантирует немедленного удаления ранее обработанных сторонними сервисами данных; подробности указаны в Политике конфиденциальности.
+
+9. Контакты
+Разработчик: Yuriy Galyaminsky
+Приложение: NumCompSim
+Электронная почта: galyaminsky@gmail.com
+
+```
+
+Текущее английское значение:
+
+```text
+NUMCOMPSIM TERMS & CONDITIONS
+Effective date: November 5, 2026
+
+1. Introduction
+NumCompSim is a free educational Android application for practicing mathematical skills, developed by Yuriy Galyaminsky. The application is intended for children aged 6–12. These Terms & Conditions govern its use. Parents and legal guardians are encouraged to review these terms together with children using the app.
+
+2. Purpose and Availability
+NumCompSim provides math practice through game-like exercises. It does not replace school instruction or professional teaching and does not guarantee a particular learning outcome.
+The application is free to use. The current version does not offer paid subscriptions or in-app purchases. Core mathematical exercises work without an internet connection. Some integrated Google services may require network access.
+
+3. Permitted Use
+Users may install and use the application for personal, non-commercial purposes. Users must not use it for unlawful purposes or interfere with the operation of the application or its integrated services. Rights in the software, name, and other protected materials belong to their respective owners. These terms do not grant permission to distribute modified copies of the application or use its branding without authorization. These restrictions do not override rights granted under applicable law or the licenses of third-party components.
+
+4. Third-Party Services and Data
+The application integrates Google Analytics for Firebase and Google Play Games Services. These services may process technical information and application usage data under their own terms and policies. Registration or sign-in to Google Play Games is not required to complete mathematical exercises.
+For details on data processing, refer to the NumCompSim Privacy Policy. Google Privacy Policy: https://policies.google.com/privacy. Firebase privacy information: https://firebase.google.com/support/privacy.
+
+5. Children and Parents
+NumCompSim is designed for children aged 6–12. The application does not require a child to provide their name, phone number, address, or email address to complete math exercises. Parents and legal guardians may contact the developer about the application and data handling.
+
+6. Updates and Changes
+The developer may fix defects, update the visual design, add exercises, and release new versions. Availability of updates depends on the device, Android version, and app store availability. If these terms change materially, a revised version will be published with an updated effective date.
+
+7. Availability and Liability
+The developer aims to keep NumCompSim functioning properly, but some features may be temporarily unavailable due to technical problems, device limitations, or third-party services. The app is provided as available without a promise of uninterrupted or error-free operation. Nothing in these terms limits mandatory consumer rights or liability that cannot be excluded under applicable law.
+
+8. Stopping Use
+Users may stop using NumCompSim at any time by uninstalling it. Uninstalling the app does not necessarily cause information previously processed by third-party services to be deleted immediately; see the Privacy Policy for details.
+
+9. Contact
+Developer: Yuriy Galyaminsky
+Application: NumCompSim
+Email: galyaminsky@gmail.com
+
+```
+
+### Статическая проверка полноты
+
+Из 382 локализуемых ресурсов учтены 264 подтверждённых ключа (262 string + 2 plurals), 85 неподтверждённых и 33 математических/служебных формата без языкового текста. Лицензионный текст шрифта, математические знаки/цифры, неизменяемое имя бренда и собственные названия языков не переводились. Проверены все цепочки alias и фактические ссылки XML/Kotlin.
+
+- Корректно разобраны XML, уникальность имён и отсутствие циклов alias. Все новые ссылки имеют определения; все 17 новых ключей присутствуют в базовом/RU/KK/EN наборах.
+- Все 262 итоговых строковых значения сверены с сохранёнными текстовыми слоями источника с учётом только параметризации реальных данных, разделения знака feedback и явно разрешённого диапазона 2–10. Апострофы экранированы стандартным Android способом, quoting сохраняет завершающий перенос и пробел макетов.
+- Типы ресурсов сохранены. Английские plurals используют one и other; форматы one/other для обеих статистик сравнения сверены с «1 answered · 1 correct» и «8 answered · 6 correct». Неутверждённые plurals причины обоих невыполненных условий оставлены с прежними грамматически корректными one/other.
+- Проверены позиции/типы параметров и аргументы реальных вызовов. Ни один источник чисел не заменён числом из снимка. Динамические имена уровней и статусы разрешаются через ресурсы выбранной локали. fractions_goal_reached/missed в EN дают «goal reached» / «not reached yet».
+- Русского fallback локализуемых строк в EN не обнаружено. Русское бренд-имя «СчётЕнот» и собственные названия языков ожидаемы. Прежние русские android:label пяти экранов остаются техническими метаданными навигации и текущей темой NoActionBar не выводятся; граф навигации не менялся.
+- values-en/lint_missing_translations.xml — обычный ресурсный XML, его имя не подавляет Lint. tools:ignore, translatable=false для маскировки пропусков, новые настройки подавления MissingTranslation не добавлялись.
+- Полное сопоставление пяти изменённых ресурсных файлов со снимками до правки подтвердило сохранение всех нецелевых строк/атрибутов/форматирования и всех существующих RU/KK значений. Хеши остальных защищённых ресурсных файлов совпали.
+- У четырёх XML-компоновок сохранены состав элементов, размеры, привязки, отступы, цвета, шрифты, стили и тени; изменены только ссылки/выражения текста, contentDescription и один id.
+- Kotlin изменён только в выборе и форматировании отображаемых текстов. Domain, генераторы, приём ответа, таймеры, успешность, навигация, локали/хранилища и зависимости не менялись. Новых жёстко прописанных пользовательских строк нет.
+- Выполнен git diff --check. Сборка, тесты, Lint, commit и push не выполнялись. Устройство/эмулятор не запускались; фактическая отрисовка и компиляция не проверялись.
+
+Полное подтверждение английской локализации блокируется указанными 85 ресурсами/состояниями и конфликтующими формулировками правил EASY дробей. Их самостоятельный перевод не выполнялся.
+
+### Источники подтверждённых ключей
+
+| Ключ | Итоговый английский текст/шаблон | Текстовый слой EN |
+|---|---|---|
+| ncs_v2_schetenot_subtitle | Math is fun and easy! | I360:5442;100:1157 |
+| ncs_v2_welcome_math_title | Let's explore\nmath together! | 360:5444 |
+| ncs_v2_welcome_math_description | Play with numbers and learn with СчётЕнот. | 360:5445 |
+| ncs_v2_you_can_do_it | You've got this! | 360:5449 |
+| ncs_v2_small_discovery | Ready to discover something new? | 360:5451 |
+| ncs_v2_choose_lesson | Choose an activity | I360:5452;12:21907 |
+| ncs_v2_hub_title | What would you like\nto practice? | 360:5458 |
+| ncs_v2_choose_lesson_title | Choose a math\nskill | 360:3309 |
+| ncs_v2_hub_subtitle | Pick an activity and have fun! | 360:5459 |
+| ncs_v2_hub_hint | Pick a card to get started | 360:5460 |
+| ncs_v2_hub_arithmetic | Arithmetic | 360:5463 |
+| ncs_v2_hub_arithmetic_detail | Add, subtract,\nmultiply, divide | 360:5464 |
+| ncs_v2_hub_comparison | Comparing | 360:5467 |
+| ncs_v2_hub_comparison_detail | Compare numbers\nand expressions | 360:5468 |
+| ncs_v2_hub_fractions | Fractions | 360:5471 |
+| ncs_v2_hub_fractions_detail | Practice with\nfractions | 360:5472 |
+| equations_title | Equations | 360:5482 |
+| equations_hub_detail | Find the missing\nnumber x | 360:5483 |
+| ncs_v2_back | Back | I360:3306;12:21935 |
+| ncs_v2_addition_intro | Let's start with addition! | 360:3310 |
+| ncs_v2_addition | Addition | I360:3312;12:21958 |
+| ncs_v2_can_play | Ready to play | I360:3312;12:21960 |
+| ncs_v2_find_number_part | Find the missing number | I360:3312;12:21961 |
+| ncs_v2_subtraction | Subtraction | I360:3313;12:21967 |
+| ncs_v2_multiplication | Multiplication | I360:3314;12:21967 |
+| ncs_v2_division | Division | I360:3315;12:21967 |
+| ncs_v2_start_addition | Start addition | I360:3318;12:21907 |
+| ncs_v2_start_subtraction | Start subtraction | I360:3815;12:21907 |
+| ncs_v2_start_multiplication | Start multiplication | I360:3836;12:21907 |
+| ncs_v2_start_division | Start division | I360:3857;12:21907 |
+| ncs_v2_subtraction_selection_intro | Let's try subtraction! | 360:3807 |
+| ncs_v2_subtraction_selection_description | Find the missing number | I360:3810;12:21961 |
+| ncs_v2_multiplication_selection_intro | Let's try multiplication! | 360:3828 |
+| ncs_v2_multiplication_selection_description | Find the missing number | I360:3832;12:21961 |
+| ncs_v2_division_selection_intro | Let's try division! | 360:3849 |
+| ncs_v2_division_selection_description | Find the missing number | I360:3854;12:21961 |
+| ncs_v2_welcome_numbers_title | Let's learn\naddition! | 360:3328 |
+| ncs_v2_find_missing_number | Find the missing number. | 360:3329 |
+| ncs_v2_together | Let's do this! | 360:3332 |
+| ncs_v2_how_it_works | HOW IT WORKS | 360:3335 |
+| ncs_v2_addends_first_line | Find the missing number to make\nthe equation true. | 360:3343 |
+| ncs_v2_choose_level_first | First, let's choose a level | 360:3345 |
+| ncs_v2_ready | I'm ready! | 360:3347 |
+| ncs_v2_subtraction_intro_title | Let's learn\nsubtraction! | 360:3497 |
+| ncs_v2_subtraction_rule_heading | EXAMPLE · SUBTRACTION | 360:3504 |
+| ncs_v2_subtraction_intro_first_line | Find the missing number to make\nthe equation true. | 360:3512 |
+| ncs_v2_multiplication_intro_title | Let's learn\nmultiplication! | 360:3526 |
+| ncs_v2_multiplication_rule_heading | EXAMPLE · MULTIPLICATION | 360:3533 |
+| ncs_v2_multiplication_intro_first_line | Find the missing number to make\nthe equation true. | 360:3541 |
+| ncs_v2_division_rules_title | Let's learn\ndivision! | 360:3555 |
+| ncs_v2_division_rules_intro | Find the missing number. | 360:3556 |
+| ncs_v2_division_rule_heading | EXAMPLE · DIVISION | 360:3562 |
+| ncs_v2_division_rule_first_line | Find the missing number to make\nthe equation true. | 360:3570 |
+| ncs_v2_choose_level_title | Choose your\nlevel | 360:3362 |
+| ncs_v2_where_start | Choose a level | 360:3363 |
+| ncs_v2_test_level | Test | 360:3370 |
+| ncs_v2_easy_level | Easy | 360:3375 |
+| ncs_v2_medium_level | Medium | 360:3381 |
+| ncs_v2_hard_level | Hard | 360:3387 |
+| ncs_v2_level_can_reselect | You can change your level later. | 360:3392 |
+| ncs_v2_start_game | Start game | 360:3396 |
+| ncs_v2_missing_number_question | Solve it!\n  | 360:3588 |
+| ncs_v2_arithmetic_question_easy | Find the number!\n  | 360:3753 |
+| ncs_v2_arithmetic_question_normal | Can you solve it?\n  | 360:3643 |
+| ncs_v2_arithmetic_question_hard | Choose the answer!\n  | 360:3698 |
+| ncs_v2_tap_correct_number | Tap the correct number | 360:3597 |
+| ncs_v2_correct_badge | ✓ Correct | 360:3608 |
+| ncs_v2_time_left | Time left | 360:3623 |
+| ncs_v2_great_start | Great start! | 360:3630 |
+| ncs_v2_game_result | Your results | 360:3405 |
+| ncs_v2_result_success_title | You did it! | 360:3411 |
+| ncs_v2_result_success_description | You reached both goals.\nGreat work with numbers! | 360:3412 |
+| ncs_v2_correct_answers_label | Correct answers | 360:3419 |
+| ncs_v2_accuracy | Accuracy | 360:3428 |
+| ncs_v2_play_again | Play again | 360:3436 |
+| ncs_v2_choose_level | Choose a level | 360:3439 |
+| ncs_v2_result_failure_title | Not quite yet! | 360:3457 |
+| ncs_v2_try_again | Try again | 360:3482 |
+| ncs_v2_result_success_count_target | 3 needed · goal reached | 360:3421 |
+| ncs_v2_result_success_accuracy_target | 50% needed · goal reached | 360:3430 |
+| ncs_v2_result_failure_count_target | 3 needed · 2 more to go | 360:3467 |
+| ncs_v2_comparison_rules_title | Let's compare\nnumbers! | 360:5027 |
+| ncs_v2_comparison_rules_instruction | Choose &lt;, =, or &gt;. | 360:5028 |
+| ncs_v2_comparison_rules_example_label | HOW TO COMPARE NUMBERS | 360:5033 |
+| ncs_v2_comparison_rules_explanation | 36 ÷ 4 = 9, and 9 is greater than 8.\nChoose the correct sign. | 360:5036 |
+| ncs_v2_comparison_rules_hint | Now let's choose a level | 360:5038 |
+| ncs_v2_comparison_rules_ready | I'm ready! | 360:5040 |
+| ncs_v2_comparison_test_detail | Numbers 0–10 · 15 s | 360:5064 |
+| ncs_v2_comparison_easy_detail | Numbers 0–100 · 60 s | 360:5070 |
+| ncs_v2_comparison_normal_detail | Expression and number · 90 s | 360:5076 |
+| ncs_v2_comparison_hard_detail | Two expressions · 120 s | 360:5083 |
+| ncs_v2_comparison_game_context | Medium · Comparing | 360:5102 |
+| ncs_v2_comparison_game_question | Choose the\ncorrect sign! | 360:5104 |
+| ncs_v2_comparison_question_test | Which sign\nis correct? | 360:5279 |
+| ncs_v2_comparison_question_easy | Compare\nthe values! | 360:5320 |
+| ncs_v2_comparison_question_hard | Choose the\nright sign! | 360:5361 |
+| ncs_v2_comparison_game_choose_sign | Choose the correct sign | 360:5110 |
+| ncs_v2_comparison_game_hint | Solve both sides first | 360:5119 |
+| ncs_v2_comparison_game_hint_numbers | Compare the two numbers | 360:5294 |
+| ncs_v2_comparison_game_stats | 8 answered · 6 correct | 360:5123 |
+| ncs_v2_comparison_game_encouragement | Keep it up! | 360:5132 |
+| ncs_v2_comparison_feedback_wrong_symbol | × | 360:5418 |
+| ncs_v2_comparison_result_success_description | You reached both goals.\nGreat job comparing numbers! | 360:5190 |
+| ncs_v2_comparison_result_count_label | Questions answered | 360:5197 |
+| ncs_v2_comparison_result_retry_success | Play again | 360:5214 |
+| ncs_v2_comparison_result_retry | Try again | 360:5260 |
+| ncs_v2_comparison_result_choose_level | Choose a level | 360:5217 |
+| ncs_v2_correct_answers_plural | %1$d correct answers | 360:3620 |
+| ncs_v2_required_minimum | At least %1$d needed | 360:3621 |
+| ncs_v2_required_reached | %1$d needed · goal reached | 360:3421 |
+| ncs_v2_accuracy_required_reached | %1$d%% needed · goal reached | 360:3430 |
+| ncs_v2_required_missing | %1$d needed · %2$d more to go | 360:3467 |
+| ncs_v2_result_failure_count_perfect_description | No mistakes — great job!\nGet %3$d more right to reach your goal. | 360:3458 |
+| ncs_v2_comparison_game_minimum | At least %1$d answers needed | 360:5124 |
+| ncs_v2_comparison_game_explanation_format | %1$s, so %2$s | 360:5162 |
+| ncs_v2_comparison_feedback_correct_expression | %1$s, so %2$s | 360:5162 |
+| ncs_v2_comparison_feedback_wrong | Incorrect: %1$s | 360:5419 |
+| ncs_v2_comparison_result_minimum_met_dynamic | %2$d correct · %1$d answers needed | 360:5199 |
+| ncs_v2_comparison_result_accuracy_met_dynamic | %1$d%% needed · goal reached | 360:5208 |
+| ncs_v2_comparison_result_accuracy_missing_dynamic | %1$d%% needed · not reached yet | 360:5254 |
+| ncs_v2_comparison_result_failure_accuracy_dynamic | %3$d answers — great effort!\nAccuracy is still below %2$d%%. | 360:5236 |
+| fractions_choose | Choose your\nlevel | 360:3873 |
+| fractions_begin | Let's learn fractions! | 360:3874 |
+| fractions_back | Back | 360:3869 |
+| fractions_test | Test | 360:3881 |
+| fractions_easy | Easy | 360:3887 |
+| fractions_normal | Medium | 360:3893 |
+| fractions_hard | Hard | 360:3900 |
+| fractions_test_range | Pictures · 30 s | 360:3882 |
+| fractions_normal_range | Operations · 120 s | 360:3894 |
+| fractions_hard_range | Advanced fractions · 180 s | 360:3901 |
+| fractions_level_hint | You can change your level later. | 360:3904 |
+| fractions_rules_action | See the rules | 360:3908 |
+| fractions_test_title | Fractions:\nlet's begin! | 360:3918 |
+| fractions_test_intro | Find the fraction shown. | 360:3919 |
+| fractions_test_panel | HOW TO READ A FRACTION | 360:3924 |
+| fractions_test_rule | Count all the equal parts.\nChoose the fraction shown. | 360:3933 |
+| fractions_test_requirements | 8 questions · 30 seconds · 5 answers needed · 60% | 360:3935 |
+| fractions_start | Start game | 360:3937 |
+| fractions_easy_title | Understanding\nfractions | 360:3947 |
+| fractions_easy_panel | NUMERATOR AND DENOMINATOR | 360:3953 |
+| fractions_easy_requirements | 15 questions · 90 seconds · 10 answers needed · 70% | 360:3965 |
+| fractions_normal_title | Working with\nfractions | 360:3977 |
+| fractions_normal_intro | Simplify, add, and subtract. | 360:3978 |
+| fractions_normal_panel | SAME DENOMINATOR | 360:3983 |
+| fractions_normal_rule | Add the numerators.\nKeep the denominator the same. | 360:3991 |
+| fractions_normal_requirements | 12 questions · 120 seconds · 8 answers needed · 75% | 360:3993 |
+| fractions_hard_title | Fraction\nmaster! | 360:4005 |
+| fractions_hard_intro | Different denominators and mixed numbers. | 360:4006 |
+| fractions_hard_panel | FIND A COMMON DENOMINATOR | 360:4011 |
+| fractions_hard_rule | Find a common denominator first.\nThen add or subtract. | 360:4019 |
+| fractions_hard_requirements | 10 questions · 180 seconds · 6 answers needed · 80% | 360:4021 |
+| fractions_picture_title | What fraction\nis shaded? | 360:4037 |
+| fractions_fraction_choice | Choose the correct fraction | 360:4044 |
+| fractions_numerator_title | Find the\nnumerator | 360:4085 |
+| fractions_numerator_choice | Choose the top number | 360:4089 |
+| fractions_compare_title | Compare\nfractions | 360:4130 |
+| fractions_sign_choice | Choose the correct sign | 360:4137 |
+| fractions_add_title | Add the\nfractions | 360:4173 |
+| fractions_result_choice | Choose the answer | 360:4182 |
+| fractions_mixed_title | Make a\nmixed number | 360:4223 |
+| fractions_mixed_choice | Choose the mixed number | 360:4230 |
+| fractions_reduce_title | Simplify the\nfraction | 360:4372 |
+| fractions_reduce_choice | Choose the simplest form | 360:4379 |
+| fractions_denominator_title | Find the\ndenominator | 360:4464 |
+| fractions_denominator_choice | Choose the bottom number | 360:4468 |
+| fractions_hint_picture | Count the equal parts | 360:4058 |
+| fractions_hint_numerator | Look at the fraction carefully | 360:4103 |
+| fractions_hint_denominator | The denominator is below | 360:4482 |
+| fractions_hint_comparison | Check if the fractions are equal | 360:4146 |
+| fractions_hint_addition_equal_denominators | Keep the denominator the same | 360:4196 |
+| fractions_hint_mixed_seven_thirds | How many whole 3s fit in 7? | 360:4252 |
+| fractions_hint_reduction_by_two | Can you make this fraction simpler? | 360:4393 |
+| fractions_support_picture | Look at the picture first! | 360:4072 |
+| fractions_support_numerator | Look at the fraction carefully | 360:4117 |
+| fractions_support_denominator | Look at the bottom number! | 360:4496 |
+| fractions_support_addition_equal_denominators | Add the numerators first! | 360:4210 |
+| fractions_support_mixed | Check your answer! | 360:4266 |
+| fractions_support_reduction | Check both numbers! | 360:4407 |
+| fractions_support_correct | Correct! Keep going! | 360:4451 |
+| fractions_support | You can do it! | 360:4160 |
+| fractions_feedback_equal | The fractions have the same value | 360:4437 |
+| fractions_result_caption | Your results | 360:4274 |
+| fractions_success_title | You did it! | 360:4280 |
+| fractions_success_summary | You reached both goals.\nGreat work with fractions! | 360:4281 |
+| fractions_count_label | Questions answered | 360:4288 |
+| fractions_accuracy_label | Accuracy | 360:4297 |
+| fractions_choose_again | Choose a level | 360:4308 |
+| fractions_failure_title | Not quite yet! | 360:4326 |
+| fractions_repeat | Try again | 360:4351 |
+| fractions_repeat_success | Play again | 360:4305 |
+| fractions_parts_shaded | Shaded | 360:3957 |
+| fractions_parts_total | Total parts | 360:3958 |
+| fractions_parts_word | parts | 360:3960 |
+| fractions_statistics | %2$d answered · %1$d correct | 360:4062 |
+| fractions_minimum | At least %1$d answers needed | 360:4063 |
+| fractions_feedback_wrong_comparison | Incorrect: %1$d/%2$d %3$s %4$d/%5$d | 360:4526 |
+| fractions_accuracy_status | %1$d%% needed · %2$s | 360:4299 |
+| fractions_goal_reached | goal reached | 360:4299 |
+| fractions_goal_missed | not reached yet | 360:4345 |
+| fractions_failure_accuracy_summary | %1$d answers — great effort!\nAccuracy is still below %2$d%%. | 360:4327 |
+| fractions_hint_reduction_other | Can you make this fraction simpler? | 360:4393 |
+| fractions_result_minimum_with_correct | %3$d correct · %1$d answers needed | 360:4290 |
+| equations_back | Back | 360:4553 |
+| equations_begin | Let's solve equations! | 360:4558 |
+| equations_test_detail | Addition and subtraction · 90 s | 360:4566 |
+| equations_easy_detail | Four operations · 120 s | 360:4573 |
+| equations_normal_detail | Two steps · 180 s | 360:4580 |
+| equations_hard_detail | With parentheses · 300 s | 360:4587 |
+| equations_unlock_hint | Beat this level to unlock the next one. | 360:4591 |
+| equations_rules_title_test | Your first\nequations | 360:4601 |
+| equations_rules_title_easy | More\nequations | 360:4624 |
+| equations_rules_title_normal | Two steps\nto the answer | 360:4647 |
+| equations_rules_title_hard | Equations with\nparentheses | 360:4670 |
+| equations_rules_intro | Find the missing number x. | 360:4602 |
+| equations_rules_intro_easy | Think about opposite operations. | 360:4625 |
+| equations_rules_intro_normal | Take it one step at a time. | 360:4648 |
+| equations_rules_intro_hard | Harder questions, more time. | 360:4671 |
+| equations_rules_label_test | ADDITION AND SUBTRACTION | 360:4607 |
+| equations_rules_label_easy | MULTIPLICATION AND DIVISION | 360:4630 |
+| equations_rules_label_normal | TWO OPERATIONS | 360:4653 |
+| equations_rules_label_hard | PARENTHESES AND TWO STEPS | 360:4676 |
+| equations_rules_test | Find the value of x.\nType your answer below. | 360:4610 |
+| equations_rules_easy | Find x.\nEnter only the number. | 360:4633 |
+| equations_rules_normal | Solve it step by step.\nYou can use scrap paper. | 360:4656 |
+| equations_rules_hard | Find x. You can work\nit out on paper. | 360:4679 |
+| equations_solve | Solve the equation | 360:4745 |
+| equations_enter_x | Enter the value of x | 360:4749 |
+| equations_submit | Check | I360:4752;206:298 |
+| equations_clear | Clear | I360:4751;206:293;206:265 |
+| equations_time_left | Time left | 360:4759 |
+| equations_support | You can do it! | 360:4764 |
+| equations_submit_after_answer | Next question | I360:4971;206:298 |
+| equations_result_title | Your results | 360:4868 |
+| equations_result_success | You did it! | 360:4874 |
+| equations_result_failure | Not quite yet! | 360:4920 |
+| equations_result_count_label | Questions answered | 360:4882 |
+| equations_result_accuracy_label | Accuracy | 360:4891 |
+| equations_watch_rules | See the rules  → | 360:4595 |
+| equations_rules_goal | %1$d seconds · %2$d answers needed · %3$d%% correct | 360:4612 |
+| equations_statistics | %1$d answered · %2$d correct | 360:4756 |
+| equations_goal | Goal: %1$d answers · %2$d%% correct | 360:4757 |
+| equations_correct | ✓ Correct! x = %1$d | 360:4983 |
+| equations_wrong | × Not quite. Correct answer: x = %1$d | 360:5015 |
+| equations_feedback_correct_value | Correct! x = %1$d | 360:4983 |
+| equations_feedback_wrong_value | Not quite. Correct answer: x = %1$d | 360:5015 |
+| equations_feedback_wrong_symbol | × | 360:5015 |
+| equations_result_success_summary | %1$d%% correct and %2$d answers. | 360:4875 |
+| equations_result_unlocked | %1$s level unlocked! | 360:4875 |
+| equations_result_accuracy_summary | %3$d answers — great effort!\nAccuracy is still below %2$d%%. | 360:4921 |
+| equations_result_accuracy_status | %1$d%% needed · %2$s | 360:4893 |
+| equations_result_repeat_success | Play again  → | 360:4899 |
+| equations_result_minimum_with_correct | %3$d correct · %1$d answers needed | 360:4884 |
+| equations_result_count_display | %2$d | 360:4883 |
+| fractions_result_count_display | %2$d | 360:4289 |
+| ncs_v2_comparison_result_count_display | %2$d | 360:5198 |
+| fractions_easy_range | Fractions 2–10 · 90 s | 360:3888 |
+| fractions_level_context | %1$s · Fractions | 360:4035 |
+| equations_game_context | %1$s · Equations | 360:4743 |
+| ncs_v2_multiplication_intro_explanation | Find the missing number. | 360:3527 |
+| ncs_v2_subtraction_intro_explanation | Find the missing number. | 360:3498 |
+| app_name | СчётЕнот | I360:5442;100:1159 |
+| ncs_v2_comparison_answered_count (one/other) | %d answered | 360:4441; 360:5123 |
+| ncs_v2_comparison_correct_count (one/other) | %d correct | 360:4441; 360:5123 |
+
+Изменённые файлы:
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/GameFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/GameFinishedFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonResultFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsGameFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsResultFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/EquationsResultFragment.kt
+- app/src/main/res/layout/ncs_v2_main_hub.xml
+- app/src/main/res/layout/ncs_v2_game.xml
+- app/src/main/res/layout/ncs_v2_comparison_result.xml
+- app/src/main/res/layout/ncs_v2_fractions_result_success.xml
+- app/src/main/res/values-en/strings.xml
+- app/src/main/res/values-en/lint_missing_translations.xml
+- app/src/main/res/values/strings.xml
+- app/src/main/res/values-ru/strings.xml
+- app/src/main/res/values-kk/strings.xml
+- PROJECT_LOG.md
+
+
+## 2026-11-27 — EN: 20 уточнений после дополнительной пользовательской сверки
+
+Ветка Adding_Localization. Источник — точный список формулировок из текущего задания пользователя, подготовленный после его дополнительной сверки визуальных EN-слоёв. Figma повторно не открывалась.
+
+### Изменённые значения
+
+- ncs_v2_hub_arithmetic_description: Arithmetic. Add, subtract, multiply, divide.
+- ncs_v2_hub_comparison_description: Comparing. Compare numbers and expressions.
+- ncs_v2_hub_fractions_description: Fractions. Practice with fractions.
+- ncs_v2_answer_wrong: Incorrect: %1$d + %2$d = %3$d
+- ncs_v2_subtraction_answer_wrong: Incorrect: %1$d − %2$d = %3$d
+- ncs_v2_multiplication_answer_wrong: Incorrect: %1$d × %2$d = %3$d
+- ncs_v2_division_answer_wrong: Incorrect: %1$d ÷ %2$d = %3$d
+- ncs_v2_wrong_badge: × Incorrect
+- ncs_v2_minimum_reached: ✓ Goal reached
+- ncs_v2_accuracy_required_missing: %1$d%% needed · %2$d percentage points to go
+- ncs_v2_comparison_result_minimum_missing_dynamic: At least %1$d answers needed · not reached yet
+- fractions_answer_hint: Choose the answer
+- fractions_answer_wrong: Incorrect
+- fractions_easy_intro: Find the numerator or denominator.
+- fractions_easy_rule: The numerator is on top.\nThe denominator is below.\nChoose the correct number.
+- ncs_v2_fraction_mixed_accessibility: Mixed number: whole part %1$d, numerator %2$d, denominator %3$d
+- equations_answer_description: Value of x: %1$s
+- equations_elapsed: Elapsed time
+- equations_back_to_levels: Choose a level
+- equations_feedback_wrong: Not quite.
+
+Все 20 строк найдены в существующих values-en/strings.xml и values-en/lint_missing_translations.xml без дубликатов. Тип string, ключи, индексированные параметры %1$d/%2$d/%3$d/%1$s, математические знаки и Android-переносы \n сохранены. Plurals не менялись. В ncs_v2_accuracy_required_missing после второго параметра намеренно убран буквальный %%: пользователь утвердил «percentage points», а не знак процента; оба числовых аргумента сохранены.
+
+### Проверка разницы точности
+
+GameSettings.minPercentOfRightAnswers — требуемая точность в процентах. calculatePercentOfRightAnswers в GameViewModel возвращает целочисленный отображаемый процент correctCount * 100 / answeredCount (при нуле ответов — 0). GameFinishedFragment подставляет во второй аргумент ncs_v2_accuracy_required_missing именно requiredAccuracy - accuracy, только в ветке недостигнутой точности.
+
+Следовательно, разница выражена в процентных пунктах: например, между требуемыми 70% и отображаемыми 58% разница 12 процентных пунктов. Относительное процентное изменение не вычисляется. Существующее округление отображаемого процента сохранено. Для исправления формулировки менять Kotlin или игровую математику не требуется.
+
+### Проверка полноты EN и MissingTranslation
+
+Статически разобраны все string/plurals/string-array базового и EN-наборов: 428 базовых ресурсов, 382 EN-ресурса. Для локализуемых базовых ресурсов отсутствующих EN-определений не найдено; недостающий набор состоит только из нелокализуемых математических/служебных значений. Проверены цепочки alias, отсутствие циклов и дубликатов, отсутствие русского fallback (за исключением предусмотренного неизменяемого бренд-имени/названий языков).
+
+values-en/lint_missing_translations.xml является обычным ресурсным файлом Android, а не подавлением проверки. В проверенных Gradle/lint XML и EN-ресурсах необоснованных подавлений MissingTranslation, tools:ignore или новых translatable=false не найдено. Никакие настройки Lint не менялись; сам Lint не запускался.
+
+### Проверка предыдущих правок Kotlin и XML
+
+Просмотрен текущий diff к HEAD по всем 7 ранее изменённым Kotlin-файлам и 4 XML-компоновкам английской локализации:
+- GameFragment/ComparisonGameFragment выбирают локализованные заголовки и подсказки по уже существующему уровню.
+- ComparisonResultFragment/FractionsResultFragment/EquationsResultFragment форматируют имеющиеся correctCount/answeredCount/minimumAnswers и выбирают текстовый шаблон. Счётчики, флаги критериев и проценты вычисляет прежний код.
+- GameFinishedFragment выбирает отдельное описание для уже существующей причины COUNT при отображаемой accuracy=100, чтобы фраза «No mistakes» применялась только к своему состоянию. Это выбор текста, а не изменение причины неудачи или успешности.
+- FractionsGameFragment меняет только ресурс подсказки сокращения для коэффициентов, отличных от 2.
+- XML-изменения ограничены текстовыми ссылками, text-выражением по существующему success, contentDescription и id заголовка арифметики. Адаптивные ограничения, размеры, отступы, цвета, тени, шрифты, стили и состав элементов не изменены.
+- Обработчики нажатий, навигация, таймеры, генераторы, проверка ответа, критерии прохождения, хранение прогресса и механизм выбора языка не менялись.
+
+Предыдущие Kotlin/XML-изменения относятся исключительно к представлению локализованных текстов. В текущей правке Kotlin/XML не редактировались.
+
+### Сохранность остальных ресурсов и статус прежнего перечня
+
+Полное сравнение обоих EN-файлов со снимком перед текущей правкой подтвердило: изменены только перечисленные 20 значений, все остальные байты содержимого сохранены. В том числе не менялись Privacy Policy, Terms & Conditions, все plurals, ранее перенесённые утверждённые EN-тексты и оставшиеся 65 значений исторической таблицы 85 ресурсов. Хеши всех базовых/RU/KK ресурсных XML совпали со снимком до правки.
+
+Историческая таблица 85 ресурсов выше остаётся снимком предыдущего аудита. Настоящая запись фиксирует последующие изменения: 20 ресурсов уточнены по явному списку пользователя; остальные 65 сохранены по его прямому указанию. Повторное подтверждение их происхождения в Figma не проводилось и в эту правку не входило. Конфликт EN-текстов fractions_easy_intro/easy_rule с текущим заданием EASY устранён утверждёнными здесь формулировками числителя/знаменателя.
+
+Блокеров для выполнения текущего задания не выявлено. Новых файлов, ключей, зависимостей и механизмов не добавлено; резервные ресурсы не удалены. Предыдущие изменения рабочей копии сохранены.
+
+Выполнен git diff --check. Сборка, тесты, Lint, commit и push не выполнялись.
+
+Изменённые файлы только текущей правки:
+- app/src/main/res/values-en/strings.xml
+- app/src/main/res/values-en/lint_missing_translations.xml
+- PROJECT_LOG.md

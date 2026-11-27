@@ -63,6 +63,12 @@ class ComparisonGameFragment : Fragment() {
         sounds = UiSoundPool(requireContext(), R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
         binding.ncsV2ComparisonGameBackButton.installButtonPressAnimation()
         val level = requireArguments().getSerializable(LEVEL_ARGUMENT) as ComparisonLevel
+        binding.ncsV2ComparisonGameTitle.setText(when (level) {
+            ComparisonLevel.TEST -> R.string.ncs_v2_comparison_question_test
+            ComparisonLevel.EASY -> R.string.ncs_v2_comparison_question_easy
+            ComparisonLevel.NORMAL -> R.string.ncs_v2_comparison_game_question
+            ComparisonLevel.HARD -> R.string.ncs_v2_comparison_question_hard
+        })
         val levelName = when (level) {
             ComparisonLevel.TEST -> R.string.ncs_v2_test_level
             ComparisonLevel.EASY -> R.string.ncs_v2_easy_level
@@ -171,7 +177,10 @@ class ComparisonGameFragment : Fragment() {
             button.isEnabled = true
         }
         binding.ncsV2ComparisonCorrectIndicator.visibility = View.GONE
-        binding.ncsV2ComparisonFeedbackText.setText(R.string.ncs_v2_comparison_game_hint)
+        binding.ncsV2ComparisonFeedbackText.setText(when (requireNotNull(session).level) {
+            ComparisonLevel.TEST, ComparisonLevel.EASY -> R.string.ncs_v2_comparison_game_hint_numbers
+            else -> R.string.ncs_v2_comparison_game_hint
+        })
         binding.ncsV2ComparisonFeedbackText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_primary))
         renderStats()

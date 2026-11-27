@@ -134,6 +134,7 @@
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
                         android:text="@string/ncs_v2_missing_number_question"
+                        android:id="@+id/ncs_v2_arithmetic_game_title"
                         android:lineSpacingMultiplier="1.08"
                         android:layout_weight="1"
                     />

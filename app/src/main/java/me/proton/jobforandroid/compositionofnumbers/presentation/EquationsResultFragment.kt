@@ -54,11 +54,12 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
         view.findViewById<View>(R.id.equations_result_criteria).setBackgroundResource(
             if (success) R.drawable.ncs_v2_fractions_result_success else R.drawable.ncs_v2_result_negative_outline)
         view.findViewById<TextView>(R.id.equations_result_count).text = getString(
-            R.string.equations_result_count, result.correctCount, result.answeredCount)
+            R.string.equations_result_count_display, result.correctCount, result.answeredCount)
         view.findViewById<TextView>(R.id.equations_result_accuracy).text = getString(R.string.fractions_percent, percent)
         view.findViewById<TextView>(R.id.equations_result_count_status).text = getString(
-            R.string.equations_result_minimum, settings.minimumAnswers, getString(if (minimumMet)
-                R.string.equations_minimum_met_status else R.string.fractions_goal_missed))
+            if (minimumMet) R.string.equations_result_minimum_with_correct else R.string.equations_result_minimum,
+            settings.minimumAnswers, getString(if (minimumMet)
+                R.string.equations_minimum_met_status else R.string.fractions_goal_missed), result.correctCount)
         view.findViewById<TextView>(R.id.equations_result_accuracy_status).text = getString(
             R.string.equations_result_accuracy_status, settings.accuracyPercent, getString(if (accuracyMet)
                 R.string.fractions_goal_reached else R.string.fractions_goal_missed))

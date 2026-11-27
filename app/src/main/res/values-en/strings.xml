@@ -32,25 +32,25 @@
     >Back</string>
     <string
         name="ncs_v2_welcome_math_title"
-    >Math —\nlet us be friends!</string>
+    >Let\'s explore\nmath together!</string>
     <string
         name="ncs_v2_welcome_math_description"
-    >Play with numbers and discover new things with СчётЕнот.</string>
+    >Play with numbers and learn with СчётЕнот.</string>
     <string
         name="ncs_v2_you_can_do_it"
-    >You can do it!</string>
+    >You\'ve got this!</string>
     <string
         name="ncs_v2_small_discovery"
-    >Shall we start with a little discovery?</string>
+    >Ready to discover something new?</string>
     <string
         name="ncs_v2_choose_lesson"
-    >Choose a lesson</string>
+    >Choose an activity</string>
     <string
         name="ncs_v2_choose_lesson_title"
-    >What shall we\npractice?</string>
+    >Choose a math\nskill</string>
     <string
         name="ncs_v2_addition_intro"
-    >Today we will start with addition.</string>
+    >Let\'s start with addition!</string>
     <string
         name="ncs_v2_addition"
     >Addition</string>
@@ -59,7 +59,7 @@
     >Ready to play</string>
     <string
         name="ncs_v2_find_number_part"
-    >Find the missing part of the number</string>
+    >Find the missing number</string>
     <string
         name="ncs_v2_subtraction"
     >Subtraction</string>
@@ -86,31 +86,31 @@
     >Start division</string>
     <string
         name="ncs_v2_division_selection_intro"
-    >Today we will try division.</string>
+    >Let\'s try division!</string>
     <string
         name="ncs_v2_division_selection_description"
-    >Find the quotient or divisor</string>
+    >Find the missing number</string>
     <string
         name="ncs_v2_division_intro_label"
     >Introduction: division</string>
     <string
         name="ncs_v2_multiplication_selection_intro"
-    >Today we will try multiplication.</string>
+    >Let\'s try multiplication!</string>
     <string
         name="ncs_v2_multiplication_selection_description"
-    >Find the product or factor</string>
+    >Find the missing number</string>
     <string
         name="ncs_v2_multiplication_intro_label"
     >Introduction: multiplication</string>
     <string
         name="ncs_v2_multiplication_intro_title"
-    >Make friends\nwith multiplication!</string>
+    >Let\'s learn\nmultiplication!</string>
     <string
         name="ncs_v2_multiplication_intro_explanation"
-    >Multiply numbers and find the missing value.\nChoose the correct number instead of ?.</string>
+    >Find the missing number.</string>
     <string
         name="ncs_v2_multiplication_intro_first_line"
-    >Find the product of the numbers.</string>
+    >Find the missing number to make\nthe equation true.</string>
     <string
         name="ncs_v2_multiplication_intro_first_number"
     >3</string>
@@ -122,22 +122,22 @@
     >9</string>
     <string
         name="ncs_v2_subtraction_selection_intro"
-    >Today we will try subtraction.</string>
+    >Let\'s try subtraction!</string>
     <string
         name="ncs_v2_subtraction_selection_description"
-    >Find the difference</string>
+    >Find the missing number</string>
     <string
         name="ncs_v2_subtraction_intro_label"
     >Introduction: subtraction</string>
     <string
         name="ncs_v2_subtraction_intro_title"
-    >Make friends\nwith subtraction!</string>
+    >Let\'s learn\nsubtraction!</string>
     <string
         name="ncs_v2_subtraction_intro_explanation"
-    >Subtract numbers and find the missing value.\nChoose the correct number instead of ?.</string>
+    >Find the missing number.</string>
     <string
         name="ncs_v2_subtraction_intro_first_line"
-    >Find the difference between the numbers.</string>
+    >Find the missing number to make\nthe equation true.</string>
     <string
         name="ncs_v2_subtraction_intro_first_number"
     >7</string>
@@ -149,19 +149,19 @@
     >4</string>
     <string
         name="ncs_v2_welcome_numbers_title"
-    >Make friends\nwith numbers!</string>
+    >Let\'s learn\naddition!</string>
     <string
         name="ncs_v2_find_missing_number"
     >Find the missing number.</string>
     <string
         name="ncs_v2_together"
-    >Let us do it together!</string>
+    >Let\'s do this!</string>
     <string
         name="ncs_v2_how_it_works"
-    >HERE IS HOW IT WORKS</string>
+    >HOW IT WORKS</string>
     <string
         name="ncs_v2_addends_first_line"
-    >Two addends make a sum.</string>
+    >Find the missing number to make\nthe equation true.</string>
     <string
         name="ncs_v2_addends_instead"
     >Instead of</string>
@@ -170,16 +170,16 @@
     >choose the correct number.</string>
     <string
         name="ncs_v2_choose_level_first"
-    >First, choose a level</string>
+    >First, let\'s choose a level</string>
     <string
         name="ncs_v2_ready"
-    >I am ready!</string>
+    >I\'m ready!</string>
     <string
         name="ncs_v2_choose_level_title"
-    >Choose\nyour level</string>
+    >Choose your\nlevel</string>
     <string
         name="ncs_v2_where_start"
-    >Where shall we start?</string>
+    >Choose a level</string>
     <string
         name="ncs_v2_test_level"
     >Test</string>
@@ -200,13 +200,13 @@
     >%1$d–%2$d</string>
     <string
         name="ncs_v2_level_can_reselect"
-    >You can choose\na level again.</string>
+    >You can change your level later.</string>
     <string
         name="ncs_v2_start_game"
     >Start game</string>
     <string
         name="ncs_v2_missing_number_question"
-    >Which number\nis missing?</string>
+    >"Solve it!\n "</string>
     <string
         name="ncs_v2_tap_correct_number"
     >Tap the correct number</string>
@@ -215,31 +215,31 @@
     >✓ Correct</string>
     <string
         name="ncs_v2_wrong_badge"
-    >× Wrong</string>
+    >× Incorrect</string>
     <string
         name="ncs_v2_answer_correct"
     >Correct! %1$d + %2$d = %3$d</string>
     <string
         name="ncs_v2_answer_wrong"
-    >Wrong. %1$d + %2$d = %3$d</string>
+    >Incorrect: %1$d + %2$d = %3$d</string>
     <string
         name="ncs_v2_subtraction_answer_correct"
     >Correct! %1$d − %2$d = %3$d</string>
     <string
         name="ncs_v2_subtraction_answer_wrong"
-    >Wrong. %1$d − %2$d = %3$d</string>
+    >Incorrect: %1$d − %2$d = %3$d</string>
     <string
         name="ncs_v2_multiplication_answer_correct"
     >Correct! %1$d × %2$d = %3$d</string>
     <string
         name="ncs_v2_multiplication_answer_wrong"
-    >Wrong. %1$d × %2$d = %3$d</string>
+    >Incorrect: %1$d × %2$d = %3$d</string>
     <string
         name="ncs_v2_division_answer_correct"
     >Correct! %1$d ÷ %2$d = %3$d</string>
     <string
         name="ncs_v2_division_answer_wrong"
-    >Wrong. %1$d ÷ %2$d = %3$d</string>
+    >Incorrect: %1$d ÷ %2$d = %3$d</string>
     <string
         name="ncs_v2_correct_answers_singular"
     >%1$d correct answer</string>
@@ -251,7 +251,7 @@
     >At least %1$d needed</string>
     <string
         name="ncs_v2_minimum_reached"
-    >✓ Minimum reached</string>
+    >✓ Goal reached</string>
     <string
         name="ncs_v2_time_left"
     >Time left</string>
@@ -263,7 +263,7 @@
     >Great start!</string>
     <string
         name="ncs_v2_game_result"
-    >Game result</string>
+    >Your results</string>
     <string
         name="ncs_v2_result_success_title"
     >You did it!</string>
@@ -272,19 +272,19 @@
     >7</string>
     <string
         name="ncs_v2_result_success_count_target"
-    >Need 3 · goal reached</string>
+    >3 needed · goal reached</string>
     <string
         name="ncs_v2_result_success_accuracy_value"
     >58%</string>
     <string
         name="ncs_v2_result_success_accuracy_target"
-    >Need 50% · goal reached</string>
+    >50% needed · goal reached</string>
     <string
         name="ncs_v2_result_success_description"
-    >Both goals reached.\nYou did a great job with numbers!</string>
+    >You reached both goals.\nGreat work with numbers!</string>
     <string
         name="ncs_v2_result_failure_title"
-    >Not quite yet</string>
+    >Not quite yet!</string>
     <string
         name="ncs_v2_result_failure_count_description"
     >More correct answers are needed.\nGoal: %1$d; current: %2$d.</string>
@@ -306,7 +306,7 @@
     >1</string>
     <string
         name="ncs_v2_result_failure_count_target"
-    >Need 3 · 2 more to go</string>
+    >3 needed · 2 more to go</string>
     <string
         name="ncs_v2_result_failure_accuracy_value"
     >100%</string>
@@ -315,10 +315,10 @@
     >Correct answers</string>
     <string
         name="ncs_v2_required_reached"
-    >Need %1$d · goal reached</string>
+    >%1$d needed · goal reached</string>
     <string
         name="ncs_v2_required_missing"
-    >Need %1$d · %2$d more to go</string>
+    >%1$d needed · %2$d more to go</string>
     <string
         name="ncs_v2_accuracy"
     >Accuracy</string>
@@ -327,10 +327,10 @@
     >%1$d%%</string>
     <string
         name="ncs_v2_accuracy_required_reached"
-    >Need %1$d%% · goal reached</string>
+    >%1$d%% needed · goal reached</string>
     <string
         name="ncs_v2_accuracy_required_missing"
-    >Need %1$d%% · %2$d%% more to go</string>
+    >%1$d%% needed · %2$d percentage points to go</string>
     <string
         name="ncs_v2_try_again"
     >Try again</string>
@@ -339,7 +339,7 @@
     >Play again</string>
     <string
         name="ncs_v2_choose_level"
-    >Choose level</string>
+    >Choose a level</string>
     <string
         name="ncs_v2_unavailable"
     >Unavailable</string>
@@ -348,16 +348,16 @@
     >Pressed</string>
     <string
         name="ncs_v2_hub_subtitle"
-    >Choose an activity and start practicing!</string>
+    >Pick an activity and have fun!</string>
     <string
         name="ncs_v2_hub_arithmetic"
     >Arithmetic</string>
     <string
         name="ncs_v2_hub_arithmetic_detail"
-    >Four operations\nwith numbers</string>
+    >Add, subtract,\nmultiply, divide</string>
     <string
         name="ncs_v2_hub_comparison"
-    >Comparison</string>
+    >Comparing</string>
     <string
         name="ncs_v2_hub_comparison_detail"
     >Compare numbers\nand expressions</string>
@@ -372,31 +372,31 @@
     >In development</string>
     <string
         name="ncs_v2_hub_hint"
-    >Choose a card to start</string>
+    >Pick a card to get started</string>
     <string
         name="ncs_v2_hub_arithmetic_description"
-    >Arithmetic. Four operations with numbers</string>
+    >Arithmetic. Add, subtract, multiply, divide.</string>
     <string
         name="ncs_v2_hub_comparison_description"
-    >Comparison. Compare numbers and expressions</string>
+    >Comparing. Compare numbers and expressions.</string>
     <string
         name="ncs_v2_comparison_rules_title"
-    >Let us\ncompare!</string>
+    >Let\'s compare\nnumbers!</string>
     <string
         name="ncs_v2_comparison_rules_instruction"
-    >Choose a sign: &lt;, = or &gt;.</string>
+    >Choose &lt;, =, or &gt;.</string>
     <string
         name="ncs_v2_comparison_rules_example_label"
     >HOW TO COMPARE NUMBERS</string>
     <string
         name="ncs_v2_comparison_rules_explanation"
-    >36 ÷ 4 = 9, and 9 is greater than 8.\nChoose the sign between the sides.</string>
+    >36 ÷ 4 = 9, and 9 is greater than 8.\nChoose the correct sign.</string>
     <string
         name="ncs_v2_comparison_rules_hint"
-    >Now choose a difficulty</string>
+    >Now let\'s choose a level</string>
     <string
         name="ncs_v2_comparison_rules_ready"
-    >I am ready!</string>
+    >I\'m ready!</string>
     <string
         name="ncs_v2_comparison_rules_example_accessibility"
     >36 divided by 4 is greater than 8</string>
@@ -414,10 +414,10 @@
     >Two expressions · 120 s</string>
     <string
         name="ncs_v2_comparison_game_context"
-    >Medium · Comparison</string>
+    >Medium · Comparing</string>
     <string
         name="ncs_v2_comparison_game_question"
-    >Which sign\nfits?</string>
+    >Choose the\ncorrect sign!</string>
     <string
         name="ncs_v2_comparison_game_expression_accessibility"
     >36 divided by 4, choose a sign, 8</string>
@@ -426,19 +426,19 @@
     >Choose the correct sign</string>
     <string
         name="ncs_v2_comparison_game_hint"
-    >First, calculate both sides</string>
+    >Solve both sides first</string>
     <string
         name="ncs_v2_comparison_game_stats"
-    >8 answers · 6 correct</string>
+    >8 answered · 6 correct</string>
     <plurals
         name="ncs_v2_comparison_answered_count"
     >
         <item
             quantity="one"
-        >%d answer</item>
+        >%d answered</item>
         <item
             quantity="other"
-        >%d answers</item>
+        >%d answered</item>
     </plurals>
     <plurals
         name="ncs_v2_comparison_correct_count"
@@ -458,85 +458,102 @@
     >At least %1$d answers needed</string>
     <string
         name="ncs_v2_comparison_game_encouragement"
-    >Keep up the good work!</string>
+    >Keep it up!</string>
     <string
         name="ncs_v2_comparison_result_success_description"
-    >Both goals reached.\nYou compare numbers really well!</string>
+    >You reached both goals.\nGreat job comparing numbers!</string>
     <string
         name="ncs_v2_comparison_result_failure_dynamic"
     >To succeed, answer at least %1$d questions\nand reach %2$d%% accuracy.</string>
     <string
         name="ncs_v2_comparison_result_minimum_met_dynamic"
-    >At least %1$d answers · completed</string>
+    >%2$d correct · %1$d answers needed</string>
     <string
         name="ncs_v2_comparison_result_minimum_missing_dynamic"
-    >At least %1$d answers · not yet completed</string>
+    >At least %1$d answers needed · not reached yet</string>
     <string
         name="ncs_v2_comparison_result_accuracy_met_dynamic"
-    >Need %1$d%% · goal reached</string>
+    >%1$d%% needed · goal reached</string>
     <string
         name="ncs_v2_comparison_result_accuracy_missing_dynamic"
-    >Need %1$d%% · goal not reached yet</string>
+    >%1$d%% needed · not reached yet</string>
     <string
         name="ncs_v2_comparison_result_count_label"
-    >Correct / answered</string>
+    >Questions answered</string>
     <string
         name="ncs_v2_comparison_result_retry"
     >Try again</string>
     <string
         name="ncs_v2_comparison_result_choose_level"
-    >Choose difficulty</string>
+    >Choose a level</string>
     <string name="ncs_v2_choose_language_description">Choose app language</string>
-    <string name="ncs_v2_division_rule_first_line">@string/ncs_v2_find_missing_number</string>
-    <string name="ncs_v2_division_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_division_rule_first_line">Find the missing number to make\nthe equation true.</string>
+    <string name="ncs_v2_division_rule_heading">EXAMPLE · DIVISION</string>
     <string name="ncs_v2_division_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
     <string name="ncs_v2_division_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
     <string name="ncs_v2_division_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
-    <string name="ncs_v2_division_rules_intro">@string/ncs_v2_find_missing_number</string>
-    <string name="ncs_v2_division_rules_title">@string/ncs_v2_division</string>
-    <string name="ncs_v2_multiplication_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_division_rules_intro">Find the missing number.</string>
+    <string name="ncs_v2_division_rules_title">Let\'s learn\ndivision!</string>
+    <string name="ncs_v2_multiplication_rule_heading">EXAMPLE · MULTIPLICATION</string>
     <string name="ncs_v2_multiplication_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
     <string name="ncs_v2_multiplication_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
     <string name="ncs_v2_multiplication_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
-    <string name="ncs_v2_subtraction_rule_heading">@string/ncs_v2_how_it_works</string>
+    <string name="ncs_v2_subtraction_rule_heading">EXAMPLE · SUBTRACTION</string>
     <string name="ncs_v2_subtraction_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
     <string name="ncs_v2_subtraction_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
     <string name="ncs_v2_subtraction_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
-    <string name="ncs_v2_schetenot_subtitle">Математика — легко и интересно!</string>
-    <string name="ncs_v2_comparison_feedback_correct_expression">@string/fractions_answer_correct</string>
+    <string name="ncs_v2_schetenot_subtitle">Math is fun and easy!</string>
+    <string name="ncs_v2_comparison_feedback_correct_expression">%1$s, so %2$s</string>
     <string name="ncs_v2_comparison_feedback_correct_number">@string/fractions_answer_correct</string>
-    <string name="ncs_v2_comparison_feedback_wrong">@string/fractions_answer_wrong</string>
-    <string name="ncs_v2_comparison_feedback_wrong_symbol">@string/ncs_v2_exclamation</string>
-    <string name="ncs_v2_comparison_result_failure_accuracy_dynamic">@string/ncs_v2_comparison_result_failure_dynamic</string>
-    <string name="equations_back">@string/fractions_back</string>
-    <string name="equations_feedback_correct_value">@string/equations_feedback_correct</string>
-    <string name="equations_feedback_wrong_symbol">@string/ncs_v2_exclamation</string>
-    <string name="equations_feedback_wrong_value">@string/equations_feedback_wrong</string>
+    <string name="ncs_v2_comparison_feedback_wrong">Incorrect: %1$s</string>
+    <string name="ncs_v2_comparison_feedback_wrong_symbol">×</string>
+    <string name="ncs_v2_comparison_result_failure_accuracy_dynamic">%3$d answers — great effort!\nAccuracy is still below %2$d%%.</string>
+    <string name="equations_back">Back</string>
+    <string name="equations_feedback_correct_value">Correct! x = %1$d</string>
+    <string name="equations_feedback_wrong_symbol">×</string>
+    <string name="equations_feedback_wrong_value">Not quite. Correct answer: x = %1$d</string>
     <string name="equations_minimum_met_status">@string/fractions_goal_reached</string>
-    <string name="equations_result_accuracy_summary">@string/equations_result_accuracy_missing</string>
-    <string name="equations_rules_intro_easy">@string/equations_rules_intro</string>
-    <string name="equations_rules_intro_hard">@string/equations_rules_intro</string>
-    <string name="equations_rules_intro_normal">@string/equations_rules_intro</string>
-    <string name="equations_rules_title_easy">@string/equations_rules_title</string>
-    <string name="equations_rules_title_hard">@string/equations_rules_title</string>
-    <string name="equations_rules_title_normal">@string/equations_rules_title</string>
-    <string name="equations_rules_title_test">@string/equations_rules_title</string>
-    <string name="equations_submit_after_answer">@string/equations_submit</string>
-    <string name="fractions_failure_accuracy_summary">@string/fractions_failure_accuracy</string>
-    <string name="fractions_feedback_equal">@string/fractions_answer_correct</string>
-    <string name="fractions_feedback_wrong_comparison">@string/fractions_answer_wrong</string>
-    <string name="fractions_hint_addition_equal_denominators">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_comparison">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_denominator">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_mixed_seven_thirds">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_numerator">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_picture">@string/fractions_answer_hint</string>
-    <string name="fractions_hint_reduction_by_two">@string/fractions_answer_hint</string>
-    <string name="fractions_support_addition_equal_denominators">@string/fractions_support</string>
-    <string name="fractions_support_correct">@string/fractions_support</string>
-    <string name="fractions_support_denominator">@string/fractions_support</string>
-    <string name="fractions_support_mixed">@string/fractions_support</string>
-    <string name="fractions_support_numerator">@string/fractions_support</string>
-    <string name="fractions_support_picture">@string/fractions_support</string>
-    <string name="fractions_support_reduction">@string/fractions_support</string>
+    <string name="equations_result_accuracy_summary">%3$d answers — great effort!\nAccuracy is still below %2$d%%.</string>
+    <string name="equations_rules_intro_easy">Think about opposite operations.</string>
+    <string name="equations_rules_intro_hard">Harder questions, more time.</string>
+    <string name="equations_rules_intro_normal">Take it one step at a time.</string>
+    <string name="equations_rules_title_easy">More\nequations</string>
+    <string name="equations_rules_title_hard">Equations with\nparentheses</string>
+    <string name="equations_rules_title_normal">Two steps\nto the answer</string>
+    <string name="equations_rules_title_test">Your first\nequations</string>
+    <string name="equations_submit_after_answer">Next question</string>
+    <string name="fractions_failure_accuracy_summary">%1$d answers — great effort!\nAccuracy is still below %2$d%%.</string>
+    <string name="fractions_feedback_equal">The fractions have the same value</string>
+    <string name="fractions_feedback_wrong_comparison">Incorrect: %1$d/%2$d %3$s %4$d/%5$d</string>
+    <string name="fractions_hint_addition_equal_denominators">Keep the denominator the same</string>
+    <string name="fractions_hint_comparison">Check if the fractions are equal</string>
+    <string name="fractions_hint_denominator">The denominator is below</string>
+    <string name="fractions_hint_mixed_seven_thirds">How many whole 3s fit in 7?</string>
+    <string name="fractions_hint_numerator">Look at the fraction carefully</string>
+    <string name="fractions_hint_picture">Count the equal parts</string>
+    <string name="fractions_hint_reduction_by_two">Can you make this fraction simpler?</string>
+    <string name="fractions_support_addition_equal_denominators">Add the numerators first!</string>
+    <string name="fractions_support_correct">Correct! Keep going!</string>
+    <string name="fractions_support_denominator">Look at the bottom number!</string>
+    <string name="fractions_support_mixed">Check your answer!</string>
+    <string name="fractions_support_numerator">Look at the fraction carefully</string>
+    <string name="fractions_support_picture">Look at the picture first!</string>
+    <string name="fractions_support_reduction">Check both numbers!</string>
+    <string name="ncs_v2_hub_title">What would you like\nto practice?</string>
+    <string name="ncs_v2_arithmetic_question_easy">"Find the number!\n "</string>
+    <string name="ncs_v2_arithmetic_question_normal">"Can you solve it?\n "</string>
+    <string name="ncs_v2_arithmetic_question_hard">"Choose the answer!\n "</string>
+    <string name="ncs_v2_comparison_question_test">Which sign\nis correct?</string>
+    <string name="ncs_v2_comparison_question_easy">Compare\nthe values!</string>
+    <string name="ncs_v2_comparison_question_hard">Choose the\nright sign!</string>
+    <string name="ncs_v2_comparison_game_hint_numbers">Compare the two numbers</string>
+    <string name="ncs_v2_comparison_result_retry_success">Play again</string>
+    <string name="ncs_v2_result_failure_count_perfect_description">No mistakes — great job!\nGet %3$d more right to reach your goal.</string>
+    <string name="fractions_repeat_success">Play again</string>
+    <string name="fractions_hint_reduction_other">Can you make this fraction simpler?</string>
+    <string name="fractions_result_minimum_with_correct">%3$d correct · %1$d answers needed</string>
+    <string name="equations_result_minimum_with_correct">%3$d correct · %1$d answers needed</string>
+    <string name="equations_result_count_display">%2$d</string>
+    <string name="fractions_result_count_display">%2$d</string>
+    <string name="ncs_v2_comparison_result_count_display">%2$d</string>
 </resources>
