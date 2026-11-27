@@ -164,10 +164,10 @@
     >Қосылғыштарды қосқанда қосынды шығады.</string>
     <string
         name="ncs_v2_addends_instead"
-    >Орнына</string>
+    ></string>
     <string
         name="ncs_v2_addends_choose_correct"
-    >дұрыс санды таңда.</string>
+    >орнына дұрыс санды таңда.</string>
     <string
         name="ncs_v2_choose_level_first"
     >Алдымен деңгейді таңдаймыз</string>
@@ -539,4 +539,6 @@
     <string name="ncs_v2_about_development">Әзірлеуші</string>
     <string name="ncs_v2_about_developer">GALYAMINSKY</string>
     <string name="ncs_v2_about_version">Нұсқа %1$s</string>
+    <string name="ncs_v2_logo_return_to_hub">Басты экранға оралу</string>
+    <string name="ncs_v2_logo_open_welcome">Сәлемдесу экранын ашу</string>
 </resources>

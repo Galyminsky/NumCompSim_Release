@@ -5740,3 +5740,514 @@ XML и ссылки на ресурсы проверены статически;
 - app/src/main/res/values-en/strings.xml
 - app/src/main/res/layout/ncs_v2_documents_dialog.xml
 - PROJECT_LOG.md
+
+## 2026-11-27 — Целевой технический аудит навигации через изображение логотипа
+
+Ветка: Adding_Localization. Выполнено только чтение приложения и дополнение PROJECT_LOG.md. Реализация навигации, макеты, ресурсы и игровая логика не изменены. Figma не использовалась. Сборка, тесты, Lint, commit и push не выполнялись. Выводы статические; поведение на устройстве, поворот, большие шрифты и минимальные размеры окна не проверялись запуском.
+
+### 1. main_navigation.xml: структура и очистка стека
+
+В app/src/main/res/navigation/main_navigation.xml один плоский граф main_navigation, 22 Fragment destination, старт ncsV2WelcomeFragment. Четыре раздела доступны через mainHubFragment. Арифметика использует общий gameFragment для четырёх операций; сравнение, дроби и уравнения имеют отдельные игровые destination.
+
+Переход ncsV2WelcomeFragment → mainHubFragment уже содержит popUpTo=ncsV2WelcomeFragment, popUpToInclusive=true: приветствие удаляется, хаб остаётся основанием обычного стека. Переходы каждой игры к результату удаляют соответствующую игру через inclusive popUpTo. В дробях и уравнениях повторные попытки дополнительно очищают промежуточные экраны до выбора сложности; в сравнении повторная попытка удаляет текущий результат. Глобальных действий возврата на хаб/приветствие сейчас нет.
+
+Минимальный возврат с внутренних экранов — popBackStack(R.id.mainHubFragment, false): существующий хаб сохраняется, все экраны над ним и их Fragment-scoped ViewModel удаляются. Не использовать saveState/restoreState для намеренно прерванной тренировки. Простое navigate(mainHubFragment) без popUpTo создаст второй хаб и позволит Back вернуть отменённую игру.
+
+Хаб → приветствие нельзя реализовать popBackStack(ncsV2WelcomeFragment, false), поскольку приветствия уже нет в стеке. Достаточно одного явного action mainHubFragment → ncsV2WelcomeFragment с popUpTo=mainHubFragment, inclusive=true и launchSingleTop=true. Это сохраняет граф и стартовый экран. Защитный fallback, если хаба действительно нет в восстановленном/внешнем стеке: navigate к хабу с очисткой содержимого main_navigation (popUpTo графа без удаления самого графа) и launchSingleTop. Не менять глобально startDestination и не создавать новый NavHost.
+
+### 2. MainActivity.kt: существующий механизм
+
+app/src/main/res/layout/activity_main.xml содержит единственный FragmentContainerView/NavHostFragment main_container с main_navigation и defaultNavHost=true. MainActivity.kt предоставляет gameRepository и setApplicationLanguage(), занимается начальным языком, системными панелями и SDK; общего маршрутизатора логотипа и обработки кликов шапок нет. Сейчас навигацию вызывают сами Fragment через findNavController() и Safe Args/Bundle.
+
+Рекомендация: две небольшие функции возврата на хаб/приветствие в существующем presentation-коде (при необходимости MainActivity), вызываемые явными обработчиками текущего Fragment. Игровой Fragment сначала решает подтверждение и отменяет свою сессию, затем вызывает общий возврат. Не перехватывать все клики из Activity через findViewById/decorView и не обходить игрового владельца. BindingAdapter.kt сейчас обслуживает отображение, общего навигационного механизма в нём нет; превращать его в глобальную диспетчеризацию не требуется.
+
+Перед переходом проверять актуальный destination отправителя, состояние RESUMED и !FragmentManager.isStateSaved; повторный клик блокировать до завершения перехода. Для отложенного перехода повторно проверять актуальность владельца, а не выполнять сохранённое действие безусловно на следующем onResume.
+
+### 3. Шапки: где действительно есть изображение логотипа
+
+Единственная прямая ссылка на drawable/logo_schetenot во всех layout — ncs_v2_brand_header.xml. В нём ImageView не имеет id, contentDescription=null и importantForAccessibility=no. Это пока декоративное изображение, не кнопка. FrameLayout высотой 58dp содержит изображение 72×72dp с marginTop=-7dp, текстовый двухцветный бренд и отдельный декор справа. clipChildren=false разрешает отрисовку за границами, но само по себе не расширяет область доставки нажатий за пределы родителя.
+
+Компоненты с изображением:
+- ncs_v2_brand_header.xml: welcome, главный хаб, четыре арифметических intro, правила сравнения.
+- ncs_v2_fractions_brand.xml: обёртка над той же шапкой; правила дробей TEST/EASY/NORMAL/HARD и правила уравнений.
+
+В остальных шапках изображение отсутствует:
+- ncs_v2_lesson_selection.xml, ncs_v2_level_selection.xml, ncs_v2_comparison_level.xml, ncs_v2_fractions_level.xml используют текстовый бренд.
+- ncs_v2_game.xml и ncs_v2_comparison_game.xml используют собственные строки Back/контекста.
+- ncs_v2_fractions_navigation.xml используется всеми семью игровыми XML дробей; содержит Back и динамический contextLabel, изображения логотипа нет.
+- ncs_v2_equations_navigation.xml используется выбором сложности и игрой уравнений; содержит Back, Space и equations_context, изображения логотипа нет.
+- ncs_v2_result_success.xml, ncs_v2_result_failure.xml, ncs_v2_comparison_result.xml, ncs_v2_fractions_result_success.xml, ncs_v2_fractions_result_failure.xml, ncs_v2_equations_result.xml не включают шапку с изображением logo_schetenot. Иллюстрации енота результата не являются этим логотипом.
+
+Итого в 33 фактически выбираемых экранных XML этих destination: 12 уже получают изображение через include, 21 не получают. Поэтому навигацию через изображение на всех внутренних экранах невозможно внедрить одними слушателями Kotlin: нужны локальные изменения существующих верхних блоков. Достаточно править два общих navigation-компонента для девяти использующих их экранных XML, а не дублировать картинку во всех вариантах игр.
+
+Минимально: добавить id самому ImageView общей шапки; по умолчанию оставить неактивным, явно активировать только во внутренних Fragment и на хабе. Для внутренних экранов описание доступности означает возврат на хаб, для хаба — возврат на приветствие; на welcome картинка остаётся декоративной. Не делать кликабельными весь текстовый логотип, всю шапку или произвольную иллюстрацию енота. Обеспечить непересекающуюся область нажатия минимум 48dp в пределах принимающего события родителя; не считать clipChildren=false решением для touch-area.
+
+В строках без картинки сохранить Back и динамический контекст, отдать контексту доступную ширину/перенос и разместить изображение в том же адаптивном верхнем блоке, не накладывать его поверх текста. В EquationsGameFragment.kt есть дополнительная настройка ширины контекста и прямое navigation.getChildAt(1) для Space: вставка нового ребёнка перед Space сломает эту привязку. Сохранить порядок либо точечно заменить индекс идентификатором при реализации.
+
+FractionsGameFragment.screen(layout) заменяет корень содержимого во время игры, в частности comparison ↔ feedback. Слушатель логотипа нужно привязывать при каждой инфляции нового screen.root, иначе он потеряется после смены состояния. Аналогично учитывать альтернативные success/failure XML результатов и четыре XML правил дробей.
+
+### 4. MainHubFragment.kt и ncs_v2_main_hub.xml: две кнопки
+
+MainHubFragment сейчас привязывает только четыре карточки; обработчики проверяют currentDestination==mainHubFragment. Попапов и кнопок их открытия на хабе нет.
+
+Макет использует ConstraintLayout: сверху header с brand_header, заголовком и декором; категории в ScrollView с ограничением доступной высоты; снизу footer c адаптивной высотой 0dp/weight, минимумом wrap, сжимаемой иллюстрацией (maxHeight=112dp) и нижней подсказкой. В верхней брендовой шапке справа уже есть sparkles; размещение поверх неё двух кнопок создаёт риск наложения.
+
+Минимальный рекомендуемый вариант — использовать нижнюю строку footer: глобус слева, существующая подсказка по центру между кнопками, «?» справа. Для подсказки width=0dp с привязками между touch-area, симметричные зазоры, перенос и wrap_content по высоте; у кнопок существующие 48dp, фон ncs_v2_secondary_button, стиль NcsV2.View.TouchTarget, иконка глобуса, типографика «?» и elevation как на welcome. Сохранить связь footer с категориями и сжимаемую иллюстрацию над строкой; не добавлять абсолютные координаты или наложение поверх карточек. Рост минимальной высоты footer на компактном экране должен компенсироваться существующей прокруткой категорий/сжатием декора. Отсутствие наложений при больших шрифтах и минимальной высоте требует проверки отрисовкой на этапе реализации; статический аудит не подтверждает это безусловно.
+
+### 5. Переиспользование выбора языка и «О приложении»
+
+LanguageSelectionDialogFragment.showIfAbsent(parentFragmentManager) можно вызывать из MainHubFragment непосредственно. Уже есть стабильный tag, проверка isStateSaved/существующего экземпляра, адаптивная ширина, локализованные ресурсы, сохранение явного выбора и защита от пересоздания при повторном выборе текущего языка. Не дублировать XML/выбор языка/AppSettingsStore/AppCompatDelegate. Обязательный первый выбор остаётся ответственностью существующего welcome/диалога.
+
+«О приложении» реализовано приватной showDocuments() в NcsV2WelcomeFragment.kt. Это ComponentDialog с единственным ncs_v2_documents_dialog.xml: переключение about/document, локальные офлайн-тексты, versionName, фирменные spans бренда, Back из документа к about, закрытие, подгонка ширины/максимальной высоты по host/system insets, очистка layout listener и dismiss в onDestroyView. Прямого переиспользуемого API у него нет.
+
+Минимально извлечь именно существующее построение ComponentDialog в одну общую presentation-функцию с явными владельцем/host и возвращаемым Dialog. Welcome и хаб хранят свой экземпляр, защищают повторное открытие, закрывают его при onDestroyView и используют тот же код отображения документа/возврата. Сохранить единственные XML и ресурсы. Не создавать второй экран About, копию showDocuments(), глобальный DialogManager или новый архитектурный слой. Если потребуется восстановление самого окна после пересоздания, допустимо оформить этот же существующий диалог единым DialogFragment, но это не обязательно для минимального добавления точки открытия на хабе. Языковой и About-попапы не открывать одновременно и не оставлять окна старого host после смены языка.
+
+Готового попапа подтверждения выхода в проекте не обнаружено. Есть ComponentDialog и AlertDialog.Builder (ошибка дробей), существующие стили/кнопки/ресурсы оформления пригодны для его реализации. Тексты подтверждения и доступности логотипа необходимо будет добавить в RU/KK/EN отдельными ресурсами; это не повод менять уже утверждённые переводы.
+
+### 6. Игры: таймеры, отмена, события и сохранённый прогресс
+
+| Раздел | Фактический владелец/таймер | Существующий выход/очистка | Минимально необходимое дополнение |
+|---|---|---|---|
+| Арифметика, четыре операции | GameFragment + Fragment-scoped GameViewModel; CountDownTimer, абсолютный elapsedRealtime deadline; SavedStateHandle arithmeticSession | onCleared отменяет таймер; Fragment удаляет showNextQuestion, отменяет анимации в onDestroyView. Кнопка Back делает popBackStack без подтверждения. finishGame публикует GameResult | Отдельный идемпотентный cancel в VM без GameResult: флаг отмены, отмена таймера, запрет новых ответов/завершения, пометка/удаление только снимка текущей сессии. Fragment до pop удаляет showNextQuestion, отменяет анимации и блокирует launchGameFinishedFragment/отложенные withEndAction |
+| Сравнение | ComparisonGameFragment сам хранит ComparisonGameSession; отдельной ViewModel нет. Handler: updateTimer и finishFeedback; deadline по elapsedRealtime, конец feedback по uptimeMillis; snapshot в Bundle | onDestroyView удаляет оба Runnable и анимации; navigateToResult защищён resultNavigationStarted, lifecycle и destination. Back сразу popBackStack | Локальная идемпотентная отмена: exiting-флаг, удаление двух callbacks/анимаций до pop, запрет answer/advance/navigateToResult и сохранения пригодного к возобновлению отменённого снимка. Не добавлять ComparisonGameViewModel ради унификации; expireTime не использовать как cancel |
+| Дроби | FractionsGameFragment + FractionsGameViewModel/SavedStateHandle; Handler update вызывает refresh; domain advance использует elapsedRealtime deadline и feedback | leaveGame удаляет callback, вызывает model.cancel(), затем popBackStack(fractionsLevelFragment,false). VM cancel сохраняет cancelled=true, обнуляет session; refresh/answer блокируются. Есть собственный системный Back. onPause снимает UI callback, onResume возобновляет по абсолютному времени | Переиспользовать cancel; разделить отмену сессии и destination выхода, чтобы логотип вёл на mainHubFragment. Добавить владельца подтверждения/одноразовый флаг выхода и снятие callbacks до навигации. Обработчик логотипа привязывать при каждой screen(layout) |
+| Уравнения | EquationsGameFragment + EquationsGameViewModel/SavedStateHandle; Handler update/refresh, elapsedRealtime deadline, feedback 500ms; resultReady только после конца feedback | onPause/onDestroyView снимают update; явного cancel нет. Back сразу popBackStack. showResult вызывает recordProgress(EquationProgressStore), затем markResultNavigated и навигацию | Добавить идемпотентный cancel в VM, не вызывающий expireTime/recordProgress, блокирующий редактирование/refresh/resultReady и повторное восстановление текущего отменённого снимка. Fragment снимает update и блокирует showResult до pop; recordProgress остаётся только в штатном результате |
+
+Истечение времени и обратная связь: ComparisonGameSession.expireTime в FEEDBACK лишь отмечает timeExpired; FINISHED наступает в finishFeedback. FractionGameSession.advance в FEEDBACK ждёт feedbackEndMs, даже если deadline уже прошёл. Уравнения переходят в FINISHED при deadline, но resultReady ждёт окончания feedback. Поэтому недостаточно закрывать подтверждение только при FINISHED/resultReady: закрывать по remaining==0/дедлайну, затем пропускать существующую штатную обратную связь и переход к результату. Не обрывать/переопределять доменные правила ради закрытия окна.
+
+Таймер при подтверждении: показывать обычное диалоговое окно поверх текущего игрового Fragment, а не отдельный destination графа и не переход на новый экран. Не вызывать pause/stop/cancel таймера при показе/закрытии. Существующие абсолютные deadlines сохраняются. У дробей и уравнений UI-tick зависит от onResume/onPause; окно должно оставлять игровой Fragment активным (обычный Dialog/не-навигационный DialogFragment); на возврате из реального фона обязательно refresh. Это проектное требование для будущей реализации, не проверенный запуском сценарий.
+
+Сохранённый прогресс: долговременное хранилище игрового открытия уровней обнаружено в EquationProgressStore (equations_progress, equations_highest_unlocked_level). recordCompletion принимает реальную FINISHED-сессию, не уменьшает ранее открытый уровень и сообщает ошибку commit. Сейчас isUnlocked возвращает true, но сохранённый highest всё равно нельзя очищать. В арифметике/сравнении/дробях проверенные владельцы держат текущую тренировку в SavedStateHandle/Bundle, отдельной записи долговременного результата в SharedPreferences в их маршрутах нет. AppSettingsStore отвечает за явный выбор языка и к отмене игры не относится. Не применять preferences.clear, не очищать настройки или чужие SavedStateHandle. Отмена удаляет/помечает только текущую сессию; уже сохранённый equations-прогресс сохраняется. Если deadline уже наступил, исполняется штатный путь результата, включая recordProgress, а не запоздалая отмена.
+
+### 7. Повторные нажатия, гонки и жизненный цикл
+
+1. Логотип во время игры вызывает только один confirmation; повторные клики не создают второе окно. Cancel/Back/касание вне окна возвращают в ту же игру без изменения deadline. Системный Back самого confirmation не должен одновременно попадать в нижележащий обработчик выхода (особенно leaveGame дробей).
+2. Положительный ответ обрабатывается на main thread: сначала обновить состояние/проверить deadline. Если время уже истекло или начато завершение, закрыть окно и оставить штатный результат. Иначе атомарно относительно других main-thread событий отметить exiting, отменить сессию/отложенные действия, затем pop до хаба. Повторная обработка ничего не делает.
+3. Все функции перехода к результатам — launchGameFinishedFragment, navigateToResult, showResult дробей/уравнений — закрывают принадлежащее игре подтверждение перед нормальным переходом и отклоняют вызов после подтверждённой отмены. Одной проверки currentDestination недостаточно в промежутке между подтверждением и pop.
+4. Анимации ответов с withEndAction могут после cancel повторно поставить feedback Runnable. Нужны exiting/cancelled-проверки внутри самих callback, а не только однократный removeCallbacks. У сравнения два вида часов: нельзя смешивать deadline elapsedRealtime и feedback uptimeMillis в новой проверке.
+5. На пересоздании сохранять лишь актуальность ожидания подтверждения, но не захватывать старые View/Fragment callback. Перед восстановлением окна повторно проверить сессию, deadline и destination. Уже отменённую/завершённую сессию не возобновлять. onDestroyView удаляет callbacks, listener и закрывает локальное окно; если выбран DialogFragment — владелец/состояние должны сверяться после автоматического восстановления.
+6. При !RESUMED или isStateSaved не выполнять navigate и не использовать allowingStateLoss для маскировки. Отложить штатный результат до безопасного lifecycle (как уже делают игровые владельцы), затем повторно проверить exiting/destination. Ошибка/закрытие окна не должна снимать флаг отмены и заново запускать игру.
+7. Существующие Back-стрелки в трёх разделах выходят сразу; у дробей системный Back вызывает cancel без подтверждения. Утверждённое поведение прямо задано для логотипа: менять все Back-направления на хаб не требуется. При будущем решении применять подтверждение ко всем способам выхода использовать тот же обработчик с отдельным целевым направлением, не добавлять конкурирующее подтверждение в Activity.
+
+### 8. Перечень предполагаемых изменений по файлам (сейчас НЕ выполнены)
+
+Пути Kotlin ниже относительно app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/, XML — относительно app/src/main/res/.
+
+| Файлы | Изменение при внедрении |
+|---|---|
+| navigation/main_navigation.xml | Явный action хаб → приветствие с очисткой хаба; существующий граф и переходы игр сохранить |
+| MainActivity.kt, если выбрано общее место двух функций | Только возврат на существующий хаб/на приветствие с проверками состояния; не автоматический обход игрового владельца |
+| layout/ncs_v2_brand_header.xml | id изображения; активность/доступность задаются владельцем, welcome неактивен; корректная touch-area без изменения бренда |
+| layout/ncs_v2_fractions_navigation.xml, layout/ncs_v2_equations_navigation.xml | Изображение в существующей верхней строке, доступная ширина для Back/контекста; без копирования всех игровых макетов |
+| layout/ncs_v2_lesson_selection.xml, ncs_v2_level_selection.xml, ncs_v2_game.xml, ncs_v2_comparison_level.xml, ncs_v2_comparison_game.xml, ncs_v2_fractions_level.xml | Локально добавить изображение в верхний блок там, где сейчас только текст/навигация |
+| layout/ncs_v2_result_success.xml, ncs_v2_result_failure.xml, ncs_v2_comparison_result.xml, ncs_v2_fractions_result_success.xml, ncs_v2_fractions_result_failure.xml, ncs_v2_equations_result.xml | Доступная точка нажатия именно logo_schetenot в верхнем блоке каждого результата |
+| layout/ncs_v2_main_hub.xml; MainHubFragment.kt | Две кнопки в адаптивной строке footer; вызовы существующего языка и общего About; логотип → приветствие |
+| NcsV2WelcomeFragment.kt | Извлечение единственного существующего построителя About для двух владельцев; inactive welcome logo; логика документов сохраняется |
+| NcsV2LessonSelectionFragment.kt, WelcomeFragment.kt, SubtractionIntroFragment.kt, MultiplicationIntroFragment.kt, DivisionIntroFragment.kt, ChooseLevelFragment.kt, GameFinishedFragment.kt | Привязать логотип к возврату на хаб для обычных экранов/обоих макетов результата. WelcomeFragment здесь — intro сложения, не общий NcsV2WelcomeFragment |
+| ComparisonRulesFragment.kt, ComparisonLevelFragment.kt, ComparisonResultFragment.kt | Привязать изображение в соответствующем корне к хабу |
+| FractionsLevelFragment.kt, FractionsRulesFragment.kt, FractionsResultFragment.kt | Привязка во всех выбираемых XML правил/результатов |
+| EquationsLevelFragment.kt, EquationsRulesFragment.kt, EquationsResultFragment.kt | Привязка логотипа к хабу |
+| GameFragment.kt, GameViewModel.kt | Подтверждение, явный cancel, защита observer/анимаций/Runnable/результата |
+| ComparisonGameFragment.kt | Подтверждение, локальный abort и защита обоих Handler-событий/перехода; новая ViewModel не нужна |
+| FractionsGameFragment.kt | Переиспользовать model.cancel; разделить отмену и направление; обработчики при каждой инфляции; закрытие confirmation по deadline. FractionsGameViewModel.kt менять для самого cancel не требуется |
+| EquationsGameFragment.kt, EquationsGameViewModel.kt | Подтверждение и отдельный cancel; защита сохранения результата после выхода; учесть индекс Space при изменении navigation |
+| values/strings.xml, values-kk/strings.xml, values-en/strings.xml | Только необходимые новые локализованные подписи подтверждения/доступности; существующие переводы/документы сохраняются |
+| PROJECT_LOG.md | Запись фактической реализации и проверок после отдельного разрешения на внедрение |
+
+LanguageSelectionDialogFragment.kt, ncs_v2_language_dialog.xml, ncs_v2_documents_dialog.xml, EquationProgressStore.kt, AppSettingsStore.kt, математические генераторы и доменные сессии пригодны в существующем виде; аудит не выявил необходимости менять их ради этой навигации. Нового архитектурного слоя, зависимостей, базового класса для всех Fragment или глобального рефакторинга не требуется. При выборе общей функции About её физическое размещение определяется реализацией; второй механизм документов не нужен.
+
+### 9. Рекомендуемый минимальный порядок внедрения и блокеры
+
+1. Точечно дать изображению id/доступность и добавить его в отсутствующие шапки, с явной привязкой из владельцев; welcome оставить неактивным.
+2. Реализовать общий возврат к существующему хабу и единственный action хаб → приветствие; защитить от повторных переходов.
+3. Извлечь существующий About-построитель, подключить его и готовый language popup на хабе; использовать адаптивную нижнюю строку.
+4. Перед подключением игрового логотипа добавить корректную отмену арифметики/уравнений и локальную отмену сравнения, переиспользовать cancel дробей. Один жизненный цикл confirmation, без остановки таймера; deadline имеет приоритет над запоздалым подтверждением; закрытие popup отделено от окончания feedback.
+5. При отдельном внедрении проверить четыре раздела и все уровни, question/feedback/deadline, повторное нажатие, Back/cancel, поворот/смену языка/восстановление, сохранённый прогресс уравнений, малое окно и увеличенный шрифт. В рамках этого аудита проверки запуском не выполнялись по ограничению пользователя.
+
+Архитектурных блокеров нет. Практические обязательные изменения: отсутствие изображения на части экранов; отсутствие явного cancel у арифметики/уравнений; приватная привязка About к welcome; отсутствие готового подтверждения/его локализованных подписей. Размещение кнопок и новых touch-area требует проверки отрисовкой при реализации, а текущий аудит не обещает сохранность адаптивности без неё. Всё перечисленное решается локальными изменениями в существующей архитектуре.
+
+Фактически изменённый файл текущего задания: только PROJECT_LOG.md.
+
+## 2026-11-27 — Нажатие существующего изображения логотипа на неигровых экранах
+
+Ветка Adding_Localization. Использован технический аудит, начинающийся со строки 5744. Реализована только разрешённая часть: существующие изображения логотипа на неигровых экранах. Новых изображений, файлов, зависимостей и архитектурных слоёв нет.
+
+### Область подключения и навигация
+
+В ncs_v2_brand_header.xml добавлен единственный технический атрибут android:id=@+id/ncs_v2_brand_logo существующему ImageView с drawable/logo_schetenot. Остальные атрибуты и XML-структура сохранены побайтно после исключения этого добавления.
+
+В MainHubFragment.kt размещена небольшая общая функция bindExistingLogoNavigation без нового файла. Она привязывает слушатель исключительно к указанному изображению в переданном корне текущего Fragment. Не назначаются слушатели шапке, текстовому бренду, иллюстрациям и декору.
+
+Подключение в onViewCreated выполнено для:
+- MainHubFragment: navigate(ncsV2WelcomeFragment) с popUpTo(mainHubFragment), inclusive=true, launchSingleTop=true. Хаб удаляется из стека; повторный вход с приветствия использует прежний существующий переход. main_navigation.xml не менялся.
+- WelcomeFragment (это правила сложения, не общий welcome), SubtractionIntroFragment, MultiplicationIntroFragment, DivisionIntroFragment, ComparisonRulesFragment, FractionsRulesFragment и EquationsRulesFragment: исключительно popBackStack(mainHubFragment, false). Не создаётся новый хаб, не сохраняется удаляемый стек и не добавляется fallback-навигация. При отсутствии хаба popBackStack не заменяется другим маршрутом.
+
+FractionsRulesFragment подключает изображение после инфляции любого существующего макета TEST/EASY/NORMAL/HARD. Правила уравнений используют тот же существующий include для всех уровней. На общем NcsV2WelcomeFragment обработчик не устанавливается: изображение сохраняет некликабельность, отсутствие фокуса и декоративную доступность. Экраны без изображения не изменены.
+
+### Повторные нажатия, доступность и визуальные ограничения
+
+Перед переходом проверяются одноразовый navigationInProgress, соответствие root текущему view, состояние viewLifecycleOwner RESUMED, !parentFragmentManager.isStateSaved и совпадение currentDestination с явно переданным destination владельца. Флаг устанавливается до вызова NavController; если popBackStack не выполнил переход, флаг снимается. Повторные события старого view после перехода отклоняются. При создании нового view слушатель и его флаг создаются заново.
+
+Только на восьми подключённых владельцах изображение становится clickable через setOnClickListener, focusable и importantForAccessibility=YES; назначается локализованное описание действия. Системный default focus highlight отключён, фон/foreground/анимация/тень не добавлены. В существующие values, values-kk и values-en добавлены только две строки ncs_v2_logo_return_to_hub и ncs_v2_logo_open_welcome. Все ранее существовавшие строки и юридические документы сохранены.
+
+Существующая геометрия изображения 72×72dp, marginTop=-7dp, родитель высотой 58dp и clip-флаги сохранены. TouchDelegate, новая обёртка или расширение области за границы родителя не добавлялись; нажатия принимаются в существующей доступной области изображения внутри предков. Рисуемый выступ за пределами родителя не использован как основание для изменения компоновки. Визуальных изменений для реализации не потребовалось.
+
+### Статическая проверка области изменений
+
+- XML общей шапки и три файла строк разобраны XML-парсером; новые ключи присутствуют ровно по одному в каждом языке, дубли ключей в проверенных файлах не обнаружены.
+- Обратное исключение добавленного id воспроизводит исходный SHA-256 шапки. Обратное исключение двух новых строк воспроизводит исходные SHA-256 всех трёх файлов локализации. Размеры, цвета, шрифты, отступы, графика, прочие строки и структура этих файлов не изменялись.
+- Сравнение SHA-256 со снимком перед текущей правкой: из 261 файла app/src/main изменены только восемь перечисленных Fragment, одна общая шапка и три файла строк; 249 файлов неизменны. Новых и удалённых файлов нет.
+- В семи Fragment правил добавлена только одна строка подключения. MainHubFragment дополнен тем же подключением, импортами и общей функцией. Существующие обработчики Back и карточек, welcome, глобус, «?», попапы, MainActivity, граф навигации, игровые Fragment/ViewModel, таймеры и логика не менялись.
+- Выполнен git diff --check без ошибок пробелов. Сборка, тесты, Lint, commit и push не выполнялись. Проверка запуском/отрисовкой не проводилась.
+
+Блокеров не выявлено. Ранее записанный аудит в PROJECT_LOG.md сохранён.
+
+Изменённые файлы текущей правки:
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/MainHubFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/WelcomeFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/SubtractionIntroFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/MultiplicationIntroFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/DivisionIntroFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonRulesFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsRulesFragment.kt
+- app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/EquationsRulesFragment.kt
+- app/src/main/res/layout/ncs_v2_brand_header.xml
+- app/src/main/res/values/strings.xml
+- app/src/main/res/values-kk/strings.xml
+- app/src/main/res/values-en/strings.xml
+- PROJECT_LOG.md
+
+## 2026-11-27 — Блокер подключения логотипа на игровых экранах
+
+Ветка Adding_Localization. Проверена возможность безопасного возврата с незавершённой тренировки по существующему изображению логотипа. Обязательное ограничение текущего задания: подключать только существующие изображения, экраны без логотипа не изменять; добавление/перемещение/замена графики и изменения компоновки запрещены.
+
+### Проверка фактически используемых игровых макетов
+
+Проверены выбранные Fragment макеты и рекурсивно все их layout/include. Единственное прямое изображение drawable/logo_schetenot в ресурсах layout находится в ncs_v2_brand_header.xml (id ncs_v2_brand_logo); игровые макеты не включают эту шапку ни напрямую, ни через ncs_v2_fractions_brand. Декоративные изображения енота, стрелки Back и текстовые обозначения не подменялись логотипом.
+
+| Раздел | Фактические игровые макеты | Существующий логотип |
+|---|---|---|
+| Арифметика, четыре операции и все уровни | ncs_v2_game.xml и его вложенные компоненты; инфляция NcsV2GameBinding в GameFragment | Отсутствует |
+| Сравнение, TEST/EASY/NORMAL/HARD | ncs_v2_comparison_game.xml; NcsV2ComparisonGameBinding в ComparisonGameFragment | Отсутствует |
+| Дроби, все уровни и типы заданий | ncs_v2_fractions_game_picture.xml, ncs_v2_fractions_game_numerator.xml, ncs_v2_fractions_game_comparison.xml, ncs_v2_fractions_game_feedback.xml, ncs_v2_fractions_game_reduction.xml, ncs_v2_fractions_game_mixed.xml, ncs_v2_fractions_game_arithmetic.xml и общие вложенные компоненты, включая ncs_v2_fractions_navigation.xml | Отсутствует во всех семи вариантах, включая FEEDBACK |
+| Уравнения, все уровни | ncs_v2_equations_game.xml и ncs_v2_equations_navigation.xml; EquationsGameFragment | Отсутствует |
+
+Смена screen(layout) в FractionsGameFragment не создаёт случая, когда логотип появляется: каждый из реально выбираемых вариантов проверен. Изображения существуют на правилах, но правила — не игровая сессия и уже обрабатываются предыдущей правкой.
+
+### Статическая самопроверка жизненного цикла и навигации
+
+Повторно сверены существующий bindExistingLogoNavigation и игровые владельцы. Прежний механизм неигрового возврата сохраняет popBackStack(mainHubFragment,false), проверяет destination/lifecycle/isStateSaved и повторное нажатие; вызывать его на игровом корне без изображения нельзя.
+
+GameViewModel.finishGame отменяет CountDownTimer и публикует результат; это штатное завершение, а не отмена. В сравнении таймер и отложенный feedback находятся в ComparisonGameFragment; отдельной ViewModel нет. FractionsGameViewModel.cancel уже помечает snapshot cancelled и обнуляет session. Уравнения записывают прогресс через recordProgress(EquationProgressStore) только в штатном showResult; использовать этот путь для отмены нельзя. У сравнения и дробей FEEDBACK может продолжаться после дедлайна, у уравнений resultReady учитывает окончание feedback — закрытие будущего подтверждения по deadline и переход к результату нельзя отождествлять.
+
+Эти наблюдения согласуются с аудитом от строки 5744. Новые обработчики/confirmation, таймеры, cancel-состояния и callbacks сейчас не добавлялись: в разрешённой области нет ни одной точки подключения. Предоставленные тексты RU/KK/EN не добавлялись как неиспользуемые ресурсы. Ранее накопленный прогресс, настройки, ViewModel, игровые макеты и уже работающая неигровая навигация не изменены.
+
+### Выявленный блокер и результат
+
+Блокер: ни на одном игровом экране четырёх разделов нет существующего изображения логотипа. Реализация запрошенного сценария потребовала бы добавления графического элемента и изменения существующего экрана, что категорически запрещено текущим заданием. В соответствии с требованием остановиться при необходимости визуальных изменений реализация не выполнялась. Другие элементы (Back, текстовый бренд, декор) не использованы вместо логотипа; скрытые и недостижимые обработчики не создавались.
+
+Изменён только PROJECT_LOG.md. Предыдущие незакоммиченные изменения оставлены без изменений. Новые файлы и зависимости не создавались. Figma, сборка, тесты, Lint, commit и push не выполнялись. Проверка статическая; поведение нового сценария запуском не проверялось, поскольку сценарий не внедрён.
+
+## 2026-11-27 — Комплексный технический аудит перед релизом СчётЕнот
+
+Ветка: Adding_Localization. Источники: текущая рабочая копия приложения (включая прежние незакоммиченные изменения), PROJECT_LOG.md и SCREENS.md. Это статический аудит исходников и конфигурации, не проверка готового APK/AAB и не заключение о прохождении тестов. Фактические сетевые обращения, консоли Firebase/Play Console, опубликованная внешняя веб-редакция политики и история всех Git-коммитов не проверялись. Политика сопоставлялась с офлайн-документами, которые реально открывает приложение.
+
+Единственный изменённый файл текущего задания — PROJECT_LOG.md. Код, XML, строки, зависимости, конфигурация и прежние правки не изменялись. Новые файлы не создавались. Figma, сборка, тесты, Lint, commit и push не использовались.
+
+### Классификация и результат
+
+P0 — критический блокер релиза; P1 — серьёзная проблема/риск с существенным влиянием; P2 — некритический дефект/риск; P3 — технический долг или известная незавершённая задача. Приоритет риска описывает возможный ущерб при выполнении его условий, а не доказанную частоту возникновения.
+
+Подтверждённых статическим анализом P0 и P1 дефектов не обнаружено. Подтверждено замечание P2 к UI-тестам на чистых данных, а также четыре пункта P3. Отдельно ниже перечислены три условных риска P1, четыре риска P2 и один P3; они не объявляются воспроизведёнными дефектами. Отсутствие запуска release/R8 и тестов по запрету владельца — ограничение проверки, а не самостоятельный дефект приложения.
+
+Все ссылки ниже относятся к файлам текущей рабочей копии на момент аудита. Номера строк исходников при аудитe не изменялись.
+
+### A. Подтверждённые статическим анализом замечания
+
+#### A01 — P2: UI-тесты не учитывают обязательный первый выбор языка
+
+Файлы: [FractionsCriticalFlowInstrumentedTest.kt:25](<D:/Android Project/NumCompSim_Release/app/src/androidTest/java/me/proton/jobforandroid/compositionofnumbers/FractionsCriticalFlowInstrumentedTest.kt:25>), [CriticalFlowsInstrumentedTest.kt:56](<D:/Android Project/NumCompSim_Release/app/src/androidTest/java/me/proton/jobforandroid/compositionofnumbers/CriticalFlowsInstrumentedTest.kt:56>), [NcsV2WelcomeFragment.kt:67](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/NcsV2WelcomeFragment.kt:67>), [LanguageSelectionDialogFragment.kt:25](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/LanguageSelectionDialogFragment.kt:25>).
+
+Описание: UI-сценарии запускают Activity и сразу ищут/нажимают элементы приветствия. На чистых данных welcome автоматически показывает модальный, неотменяемый выбор языка. В тестах не найдены выбор ncs_v2_language_ru/kk/en, confirmLanguageChoice или подготовка explicit_language_choice. Один сценарий дополнительно ожидает фокус окна самой Activity, хотя фокус принадлежит диалогу.
+
+Корневая причина: сценарии остались ориентированы на старт без нового обязательного диалога. Условия: чистая установка/очищенные данные, false explicit_language_choice, затем запуск соответствующего UI-теста. Последствия: проверки экрана и дальнейших игровых переходов не достигают целевого состояния либо зависят от ранее подготовленного устройства. Это дефект подготовки тестов, не доказательство поломки игры. Минимальное исправление: в обычных игровых сценариях явно проходить первый выбор или централизованно готовить только соответствующую UI-настройку; отдельными сценариями проверять сам первый запуск, повторный выбор, перезапуск и восстановление языка. Сейчас тесты не менялись и не запускались.
+
+#### A02 — P3: неиспользуемое вычисление локализованного progressAnswers
+
+Файл: [GameViewModel.kt:44](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/GameViewModel.kt:44>) и [GameViewModel.kt:138](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/GameViewModel.kt:138>).
+
+Описание/корень: VM хранит progressAnswers как готовую локализованную строку и заново форматирует её в updateProgress, но в текущих XML, Kotlin-потребителях и тестах подписчиков этого свойства не найдено. Текущий игровой экран получает числовые correctAnswers/requiredAnswers через binding. Условия: любая арифметическая сессия; вычисление выполняется при старте/ответах. Последствия: лишнее вычисление и устаревший публичный контракт отображения; активного русского fallback это сейчас не создаёт. Первоначальное предположение об активном дефекте смены языка отвергнуто после проверки использования. Минимальное исправление при отдельной работе: убрать лишь доказанно ненужное вычисление/поле, если контракт не резервный, либо явно обозначить резервное назначение. Строковый ресурс автоматически не удалять. Рефакторинг игровой модели ради этого для релиза не требуется.
+
+#### A03 — P3: повторная инициализация SDK в intro сложения
+
+Файлы: [MainActivity.kt:58](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/MainActivity.kt:58>), [WelcomeFragment.kt:18](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/WelcomeFragment.kt:18>).
+
+Описание: FirebaseAnalytics.getInstance и PlayGamesSdk.initialize выполняются в Activity, затем повторяются в WelcomeFragment.onCreate (intro сложения). Поля analytics только присваиваются; собственных logEvent через них не найдено. Корневая причина: сохранившаяся прежняя точка инициализации после появления общего хаба/Activity-инициализации. Условия: вход в правила сложения, повторное создание этого Fragment. Последствия: лишняя работа/неясная ответственность; удвоение реально отправленных событий или утечка Context не доказаны, SDK могут обеспечивать идемпотентность. Минимальное исправление: после проверки контракта SDK оставить уже существующую общую точку в Activity и убрать повтор из intro. Не удалять сами SDK автоматически: их наличие явно описано политикой.
+
+#### A04 — P3: устаревшие Serializable-overload и ручные casts в сравнении
+
+Файлы: [ComparisonGameFragment.kt:65](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:65>), [ComparisonGameFragment.kt:427](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:427>), [ComparisonResultFragment.kt:34](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonResultFragment.kt:34>).
+
+Описание/корень: используются нетипизированные Bundle.getSerializable(String) с ручными casts; в восстановлении есть подавление DEPRECATION/UNCHECKED_CAST. Условия: обычный запуск/результат/восстановление сравнения. Последствия: технический долг при compileSdk 37 и менее явная диагностика неподходящих данных; API пока работоспособен, само предупреждение не блокирует релиз. Минимальное исправление: использовать совместимый типизированный доступ через уже имеющийся AndroidX Core либо корректные API-ветки, сохранив транспорт и ключи. Не вводить новую архитектуру хранения. Отсутствие безопасной обработки самого снимка отдельно рассмотрено как риск R04.
+
+#### A05 — P3, известная незавершённая задача: временное ФИО второго педагога
+
+Файл: [values/strings.xml:122](<D:/Android Project/NumCompSim_Release/app/src/main/res/values/strings.xml:122>), ключ ncs_v2_about_teacher_second_name; соответствующие локализации находятся в values-kk/strings.xml и values-en/strings.xml.
+
+Описание: About отображает намеренную заглушку «Фамилия Имя Отчество» / «Тегі Аты Әкесінің аты» / «Full name». Корневая причина: ФИО ещё не предоставлено владельцем, заглушка прямо утверждена ранее. Условия: открыть About на любом языке. Последствия: незавершённая редакционная информация в релизе; не сбой локализации. Минимальное завершение: получить утверждённое ФИО и согласованные варианты для языков, затем заменить только соответствующие значения. Самостоятельно ФИО не придумывать. Заглушка в ходе аудита сохранена.
+
+### B. Потенциальные риски — проявление требует проверки
+
+#### R01 — P1: неограниченное ожидание первого кадра при установке локали
+
+Файл: [MainActivity.kt:62](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/MainActivity.kt:62>) и [MainActivity.kt:80](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/MainActivity.kt:80>).
+
+Описание: OnPreDrawListener запрещает первый кадр, пока locales пуст или ресурсная конфигурация не совпала с выбранным языком. На API 33+ установка ru дополнительно ждёт enabled-состояния AppLocalesMetadataHolderService и перепроверяет его каждые 16ms. Корневая причина: защитный старт зависит от асинхронной миграции AppCompat и состояния компонента, без явного предела ожидания/диагностики неуспеха. Условия проявления: миграция/доставка конфигурации не завершилась, состояние компонента не достигло ожидаемого или восстановлена несогласованная конфигурация. Наличие такого сценария на штатной AppCompat 1.8.0 не доказано. Последствия при проявлении: невидимый первый экран и непрерывное ожидание. Минимальное исправление после воспроизведения: сохранить ожидание реального восстановления локали, но добавить контролируемое завершение/диагностику неуспешного ожидания, не перезаписывая сохранённый kk/en значением ru. Проверить чистый старт API 29–32 и 33+, обновление со старой версии и возврат системного выбора языка.
+
+#### R02 — P1: синхронная генерация на main thread и незащищённый отказ генерации сравнения
+
+Файлы: [ComparisonGameFragment.kt:87](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:87>), [ComparisonHardSessionGenerator.kt:17](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/domain/usecases/ComparisonHardSessionGenerator.kt:17>), [ComparisonHardSessionGenerator.kt:64](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/domain/usecases/ComparisonHardSessionGenerator.kt:64>), [FractionsGameViewModel.kt:58](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsGameViewModel.kt:58>), [EquationsGameViewModel.kt:63](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/EquationsGameViewModel.kt:63>), [EquationGenerator.kt:33](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/domain/usecases/EquationGenerator.kt:33>).
+
+Описание: полные наборы сравнения/дробей строятся синхронно при создании владельца; уравнения генерируются и повторно проигрываются из seed/answers на main thread. Подбор ограничен, но может выполнять много проверок. Сравнение вызывает generateQuestions без try/catch или Result-ветки восстановления; checkNotNull при невозможности заполнить слот выйдет исключением в UI. Корневая причина: ограниченный поиск не отделён от UI-события; для сравнения не предусмотрен штатный экран ошибки построения, в отличие от дробей/уравнений. Условия: медленное устройство, затратная комбинация seed/уровня, восстановление длинной истории; для crash дополнительно требуется фактический отказ генератора. Ни ANR, ни падающий seed в этом аудите не получены. Последствия: задержка первого кадра/ответа, при достаточно большой задержке ANR, при отказе сравнения — закрытие Activity вместо понятного возврата. Минимальное исправление после измерения: вынести только затратное построение в отменяемую работу с владельцем жизненного цикла, запускать deadline после готовности набора и обработать отказ сравнения без частичного набора и изменения математических инвариантов. Новый архитектурный слой не нужен.
+
+#### R03 — P1, проверка конфиденциальности: эффективные рекламные разрешения SDK не установлены по одному исходному Manifest
+
+Файлы: [AndroidManifest.xml:6](<D:/Android Project/NumCompSim_Release/app/src/main/AndroidManifest.xml:6>), [AndroidManifest.xml:25](<D:/Android Project/NumCompSim_Release/app/src/main/AndroidManifest.xml:25>), [app/build.gradle:66](<D:/Android Project/NumCompSim_Release/app/build.gradle:66>).
+
+Описание: собственный Manifest удаляет com.google.android.gms.permission.AD_ID и отключает Firebase adid collection/ad personalization. Это подтверждено. Статическое чтение локальных AAR Measurement 23.2.0/24.0.0 обнаружило также объявления ACCESS_ADSERVICES_AD_ID и ACCESS_ADSERVICES_ATTRIBUTION, а собственный Manifest удаляет только legacy AD_ID. Эти кэшированные версии не принимаются за доказательство того, что именно они разрешатся текущим BOM 35.1.0: актуальный dependency graph и merged manifest не строились. Корневая причина риска: итоговые разрешения и возможности сбора определяются не только собственным Manifest, но и выбранными транзитивными SDK/их runtime-настройками. Условия: соответствующие объявления попадают в фактический release, а сервис/устройство использует эти возможности. Последствия: более широкий набор рекламных возможностей/обработки, чем можно заключить из одной удалённой AD_ID; фактический сбор или нарушение политики этим аудитом не установлены. Минимальное действие: сверить текущий разрешённый граф, release merged manifest и настройки именно выбранного SDK с утверждённой моделью обработки данных; если эти возможности не нужны — адресно исключить соответствующие разрешения/сбор. Не отключать аналитику и не менять политику без отдельного решения владельца.
+
+#### R04 — P2: восстановление сравнения без версии/защитной обработки; воспроизводимость seed уравнений при обновлении
+
+Файлы: [ComparisonGameFragment.kt:425](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:425>), [ComparisonGameFragment.kt:475](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:475>), [EquationsGameViewModel.kt:60](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/EquationsGameViewModel.kt:60>).
+
+Описание: сравнение сохраняет IntArray/ordinal-историю в Bundle без собственной версии и восстанавливает через casts, индексы и valueOf без границы перехвата ошибки. Уравнения имеют equationsVersion=1 и обработку ошибки, но восстанавливают задания повторной генерацией по seed и ответам, не сохраняя сами предыдущие уравнения. Корневая причина: совместимость снимка с моделью/алгоритмом конкретной версии приложения должна обеспечиваться отдельно. Условия: повреждённый или несовместимый Bundle; для seed — обновление генератора/последовательности random при сохранении старого номера схемы и восстановлении прежней сессии. Для неизменного бинарного кода это не доказанная проблема: существующие тесты проверяют replay. Последствия: исключение при восстановлении сравнения; отклонённый снимок или иная последовательность задач у уравнений после несовместимого обновления. Минимальное исправление: версия и валидация транспорта сравнения с безопасным возвратом к уровням без выдачи новой попытки; при изменениях генератора уравнений явно менять совместимость снимка/версию и не переоценивать старую историю другим алгоритмом. Ранее сохранённый прогресс отдельно не очищать.
+
+#### R05 — P2: ранний маркер доставки результата дробей при несостоявшейся навигации
+
+Файл: [FractionsGameFragment.kt:184](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsGameFragment.kt:184>).
+
+Описание: showResult проверяет RESUMED текущей back stack entry, но не проверяет parentFragmentManager.isStateSaved, затем ставит model.markResultNavigated до nav.navigate. Корень: готовность back stack lifecycle и возможность FragmentManager принять транзакцию проверены не одинаково, а маркер означает доставленный результат раньше подтверждения перехода. Условия: окно сохранения состояния/ограничения транзакций при ещё допустимом вызове showResult либо другой отказ принятия перехода. Такое совпадение состояний запуском не воспроизведено. Последствия при проявлении: последующая обработка resultNavigated делает pop к уровням вместо повторного открытия результата. Минимальное исправление: единообразная проверка !isStateSaved и безопасного lifecycle, повторная попытка после resume; маркер не должен превращать непринятую навигацию в уже доставленный результат. Domain-успех и подсчёт ответов не менять.
+
+#### R06 — P2: абсолютные часы снимков не привязаны к загрузке устройства
+
+Файлы: [GameViewModel.kt:220](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/GameViewModel.kt:220>), [ComparisonGameFragment.kt:482](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/ComparisonGameFragment.kt:482>), [FractionsGameViewModel.kt:56](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/FractionsGameViewModel.kt:56>), [EquationsGameViewModel.kt:74](<D:/Android Project/NumCompSim_Release/app/src/main/java/me/proton/jobforandroid/compositionofnumbers/presentation/EquationsGameViewModel.kt:74>).
+
+Описание: восстановление использует сохранённые абсолютные elapsedRealtime deadlines; идентификатора загрузки/контракта межзагрузочного восстановления нет. В сравнении feedbackEnd дополнительно использует uptimeMillis. Корень: эти часы подходят для фона и process recreation в пределах одной загрузки, но не являются постоянным временем между перезагрузками. Условия: ОС действительно восстанавливает прежний снимок после reboot/переноса состояния; наличие такого восстановления на поддерживаемых устройствах не подтверждено. Сон в FEEDBACK сравнения дополнительно требует проверки из-за разных часов. Последствия при выполнении условия: неверный остаток времени/feedback, вплоть до неоправданного продления попытки. Минимальное исправление после определения продуктового контракта: отвергать снимок другой загрузки или явно сохранять совместимую привязку времени, не затрагивая завершённый прогресс. Для обычного сворачивания менять непрерывный elapsedRealtime-таймер не требуется. SCREENS.md оставляет reboot-контракт неопределённым, поэтому это риск/вопрос, не нарушение уже утверждённого сценария.
+
+#### R07 — P2: правила уравнений без прокрутки при недостатке высоты/большом шрифте
+
+Файл: [ncs_v2_equations_rules.xml:3](<D:/Android Project/NumCompSim_Release/app/src/main/res/layout/ncs_v2_equations_rules.xml:3>).
+
+Описание: экран — вертикальный LinearLayout match_parent, иллюстрация получает оставшуюся высоту через weight, текстовые блоки и две нижние области управления идут естественным потоком без ScrollView. Корневая причина: сжатие иллюстрации не гарантирует размещения суммы текстов, padding и minHeight при любом fontScale/высоте окна. Условия: компактная доступная высота, многооконный режим или увеличенный системный шрифт, особенно длинные KK/EN. Отрисовкой не подтверждено. Последствия: нижние действия могут уйти за доступную область, даже когда иллюстрация уже сжалась до нуля. Минимальное исправление только после воспроизведения и согласования визуальной задачи: обеспечить прокрутку/доступность нижних действий, сохраняя утверждённые стили и тексты; в этом аудите макет не менялся. Это не предложение менять дизайн без подтверждения дефекта.
+
+#### R08 — P3: Gradle Wrapper без закреплённого SHA-256 дистрибутива
+
+Файл: [gradle-wrapper.properties:3](<D:/Android Project/NumCompSim_Release/gradle/wrapper/gradle-wrapper.properties:3>).
+
+Описание/корень: distributionUrl закрепляет Gradle 9.7.0 по HTTPS, но distributionSha256Sum не указан. Условия: загрузка дистрибутива Wrapper на новом окружении/после очистки кэша. Последствия: нет дополнительной проверки ожидаемого содержимого по закреплённому digest; факт подмены или компрометации не обнаружен. Минимальное необязательное усиление: при отдельном разрешении добавить проверенный официальный digest именно используемого дистрибутива. Не менять версию Gradle или зависимости ради этого аудита.
+
+### C. Покрытие шести областей аудита и проверенные факты
+
+#### C1. Архитектура, жизненный цикл, дублирование и неиспользуемые элементы
+
+- Presentation остаётся на существующих Activity/Fragment и Fragment-scoped ViewModel; отдельного нового Application/Context-wrapper для локали нет. Арифметика использует GameViewModelFactory с extras.createSavedStateHandle; дроби/уравнения — SavedStateHandle. Сравнением владеет сам Fragment. Отсутствие отдельной Comparison ViewModel не признаётся дефектом: текущий журнал прямо фиксирует этого владельца, а добавление слоя ради унификации не требуется.
+- GameViewModel держит Application, а AppSettingsStore/EquationProgressStore получают applicationContext. Подтверждённой долговременной утечки уничтоженной Activity/Context по этим ссылкам не найдено.
+- У игровых Fragment проверены освобождение UiSoundPool, обнуление binding/content, снятие Handler/Runnable и отмена анимаций. У арифметики CountDownTimer останавливается в onCleared; у сравнения finishFeedback/updateTimer снимаются в onDestroyView; у дробей и уравнений update снимается также в onPause. Отдельные layout/insets-listener, принадлежащие самому View, не объявляются утечкой только потому, что не имеют remove: внешняя долговременная ссылка на уничтоженный View не доказана.
+- В production Kotlin не найдены запущенные Coroutines/GlobalScope/runBlocking и собственные Executors; основные отложенные действия — Handler/View.post и анимации. Риск R02 относится к синхронной работе, не к утечке Coroutine.
+- NcsV2LessonSelectionFragment.completeSelection и запуск арифметики после анимации проверяют безопасный lifecycle/currentDestination; в onDestroyView снимаются отложенные callbacks и анимации. Сохранённые поля binding обнуляются. Механического требования переписать все Fragment или добавить общий базовый класс нет.
+- Реальное лишнее вычисление и дублирование SDK вынесены в A02/A03. Дубли RU и values-ru намеренные: явная ru должна превосходить другие системные fallback-локали. Общие алиасы строк и разные ключи для разных утверждённых формулировок также не признаются ошибкой дублирования.
+- В app/build.gradle:64 есть navigation-ui-ktx; прямые вызовы NavigationUI/setupWithNavController в текущем production-коде не обнаружены. Это кандидат для последующей проверки необходимости, а не доказанный блокер или основание менять зависимости без анализа разрешённого графа. Analytics и Play Games имеют явную интеграцию и описаны документами; не объявляются необоснованными только из-за отсутствия собственных achievements/logEvent.
+
+Резервные/неиспользуемые ресурсы отмечены отдельно, не удалялись:
+- GameViewModel.progressAnswers и вычисляющий его progress_answers: значение формируется, но не выводится текущим UI (A02).
+- equations_rules_work_test/easy/normal/hard и equations_rules_solution_test/easy/normal/hard: определения находятся в app/src/main/res/values/equations_strings.xml:32–39 и локализациях; ссылок из production XML/Kotlin не найдено. Эти заготовки не сравнивались с активным примером как будто они показаны пользователю.
+- Ветки locked/недоступности уравнений и соответствующие строки остаются резервными после утверждённого открытия всех уровней. Не предлагать их удаление как часть релизного аудита.
+- Метрики с именами preview и значения вроде статических 50% не объявлены активной ошибкой порога: ncs_v2_result_success.xml:169 и :190 получают реальные minCountOfRightAnswers/minPercentOfRightAnswers через binding, переопределяя preview. Не считать любое найденное статическое число ошибкой игрового состояния.
+
+#### C2. Игровая логика, время, повторные события и прогресс
+
+Проверенные настройки источников (порядок в каждой ячейке TEST / EASY / NORMAL / HARD):
+
+| Раздел | Длительность, секунды | Минимум | Порог точности | Конечный набор/диапазоны |
+|---|---|---|---|---|
+| Арифметика, четыре операции | 8 / 60 / 60 / 90 | 3 / 10 / 20 / 30 правильных ответов | 50 / 70 / 80 / 90% | maxSumValue 10 / 10 / 20 / 30; maxFactor 3 / 5 / 10 / 12; поток до таймера |
+| Сравнение | 15 / 60 / 90 / 120 | 5 / 15 / 12 / 10 принятых ответов | 60 / 70 / 75 / 80% | максимум ответов 24 / 45 / 36 / 30 |
+| Дроби | 30 / 90 / 120 / 180 | 5 / 10 / 8 / 6 принятых ответов | 60 / 70 / 75 / 80% | набор 8 / 15 / 12 / 10 задач |
+| Уравнения | 90 / 120 / 180 / 300 | 5 / 4 / 4 / 3 принятых ответа | 80% на всех уровнях | непрерывная генерация до таймера |
+
+Источники: app/src/main/java/me/proton/jobforandroid/compositionofnumbers/data/GameRepositoryImpl.kt:111; domain/entity/Level.kt:10; domain/entity/ComparisonSession.kt:11; domain/entity/FractionGameSession.kt:86; domain/entity/EquationGameSession.kt:89 (domain-пути в той же java-папке проекта).
+
+- Минимум правильных ответов арифметики не подменён минимумом всех ответов других категорий. У сравнения, дробей и уравнений критерий использует answeredCount и долю correctCount. Вычисление целого процента арифметики через Long и сравнение с целым порогом эквивалентно соответствующему точному условию; случай A=0 обработан.
+- Арифметика проверяет identity показанного вопроса и now<deadline, блокирует повтор в feedback; VM генерирует следующий вопрос, а Fragment держит показанный feedback отдельно. Отложенный результат сохраняется в VM и повторно проверяется после resume. finishGame идемпотентен. Арифметика при дедлайне может перейти к результату без завершения всей подсветки; отдельное утверждение SCREENS.md:7 о завершении 500ms относится к сравнению, поэтому автоматически переносить его на старую арифметику и объявлять дефект нельзя.
+- Сравнение принимает ответ в QUESTION, фиксирует его сразу, ждёт finishFeedback и завершает сессию по времени/лимиту. Максимум отвеченных и минимумы не смешаны. Ответ после deadline отклоняется. begin result защищён resultNavigationStarted/currentDestination/lifecycle. Потенциальные вопросы восстановления и времени — R04/R06.
+- Дроби используют identity конкретного question, phase QUESTION/FEEDBACK/FINISHED и единый advance(now). Генерация завершается до чтения стартового времени. Текущая отмена сохраняет cancelled=true и обнуляет session без Result. При смене семи игровых макетов старый binding unbind и корень удаляются. Минимум и точность передаются в результат от владельца. Маркер доставки отдельно рассмотрен в R05.
+- Уравнения проверяют identity displayed и фазу, включают ANSWERED/500ms в абсолютное время, не прекращают игру досрочно при достижении минимума. Пустой/нечисловой/выходящий за Int ввод не принимается, неверный допустимый Int учитывается как ответ. Перед вводом/ответом refresh сверяет deadline. resultReady ждёт завершения feedback, recordProgress идёт только для законченной сессии.
+- Проверены существующие математические ограничители: отсутствие отрицательных/нецелых недопустимых результатов и деления на ноль, диапазоны ComparisonQuestionValidator/FractionMathValidator; для уравнений — проверка единственности, диапазонов и истории в EquationValidator перед принятием кандидата. Сопоставлены структуры текущих генераторов с закрытыми шаблонами SCREENS.md. Нового доказанного расхождения математических инвариантов не найдено. Это не доказательство завершения для всех random seed и не замена независимому запуску генераторных тестов.
+- Диапазон знаменателей EASY дробей 2–10 согласован в FractionMathValidator.isValidEasyFraction и fractions_easy_range RU/KK/EN. Возврата к 2–8 не обнаружено.
+- EquationProgressStore.recordCompletion использует реальную FINISHED-сессию, проверяет успех, сериализует read/modify/write и не уменьшает сохранённый highest. Ошибка commit отражается в progressSaved и интерфейсе результата. Предпочтения не очищаются при обычном выходе. Сохраняется именно открытие уровней уравнений; отдельной общей истории результатов/достижений арифметики, сравнения и дробей не найдено, и её отсутствие не приписано как дефект без соответствующего требования.
+- Восстановление после process recreation моделируется в существующих тестах, но реальное убийство процесса/перезагрузка, фон и переходы на устройстве сейчас не проверялись. Различие сохранённой задачи и незавершённой тренировки учтено; не предлагать общий preferences.clear.
+
+Изменённое продуктовое правило: SCREENS.md:89 описывает последовательное открытие уравнений, но PROJECT_LOG.md:4075 фиксирует более позднее прямое решение владельца «мгновенная доступность всех уровней». EquationProgressStore.isUnlocked=true и активные карточки соответствуют этому решению. Это не P1-дефект. Сохранённый механизм highest/recordCompletion намеренно оставлен. Другие исторические записи SCREENS.md об отсутствии экранов/Comparison ViewModel не принимаются за описание текущей рабочей копии.
+
+#### C3. Навигация, изображения логотипа, Back и диалоги
+
+- В app/src/main/res/navigation/main_navigation.xml:6 старт ncsV2WelcomeFragment; приветствие при входе на хаб удаляется inclusive popUpTo. Внутренние экраны следуют существующим цепочкам, переходы игр к результату удаляют игровой destination. Признаков обязательного возврата к уже удалённой игре через стандартный результат не обнаружено.
+- Текущий bindExistingLogoNavigation в MainHubFragment.kt:72 привязан только к существующему ImageView и только у восьми неигровых владельцев. Проверяет одноразовый флаг, соответствие root текущему view, RESUMED, !isStateSaved и destination. Внутренние правила используют popBackStack(mainHubFragment,false); хаб открывает приветствие с inclusive удалением mainHubFragment и singleTop. Общий welcome остаётся неактивным. Новая работа не меняла эти обработчики.
+- Изображений логотипа на игровых экранах нет — утверждённое дизайнерское решение, не дефект. Отсутствие недостижимого confirmation/cancel-обработчика по отсутствующему логотипу не считается незавершённой безопасностью игры. Существующие Back-стрелки и системный Back сохраняют прежние направления; дроби явно отменяют сессию через leaveGame. Прямого требования заменить все способы Back подтверждением не применяется.
+- Для обычных кнопок источники используют destination-проверки и в ряде маршрутов одноразовые флаги; игры дополнительно сверяют phase/identity. Повторные переходы с устройства не проверялись. Не найдено основания объявлять каждую кнопку без собственного debounce дефектом: после первого синхронного navigate destination уже меняется.
+- LanguageSelectionDialogFragment использует стабильный tag/showIfAbsent, isStateSaved и selectionInProgress. Обязательный первый выбор неотменяем, факт сохраняется commit до смены языка и dismissNow; повторный выбор текущей локали не вызывает setApplicationLanguage. Формат хранения выбранной локали принадлежит AppCompat/Android, дублирующего locale-хранилища нет.
+- About и документы используют один ComponentDialog в NcsV2WelcomeFragment.kt:79; защита повторного показа есть. Back в документе возвращает к About, Back в About закрывает окно. В onDestroyView окно закрывается, layout-listener снимается при dismiss, ссылки на binding обнуляются. Высота ограничивается доступным host/insets, содержимое прокручивается, Close остаётся вне ScrollView. Восстановление открытого About/позиции документа после пересоздания не реализовано, но отдельного утверждённого требования сохранять само окно не найдено; это не доказанная ошибка.
+- На хабе точки открытия языка/About пока не добавлены предыдущей разрешённой правкой; ранее они обсуждались как будущее внедрение. Отсутствие этих будущих кнопок не объявляется дефектом текущего утверждённого экрана.
+
+#### C4. Полнота и корректность RU/KK/EN
+
+- Статически разобраны все 140 XML в app/src/main. XML-ошибок при разборе не получено; AAPT/компиляция ресурсов не запускались.
+- В базовых values объединённо 444 string/plurals/string-array ключа; 46 имеют translatable=false, KK и EN содержат по 398 соответствующих ресурсов. Пропусков базовых переводимых ключей в проверенном объединении KK/EN и дублирующих имён не найдено. 46 исключений просмотрены: математические знаки/цифры, invariant-формат, эндонимы языков, бренд, идентификатор сервиса и лицензия шрифта; это не русские экранные тексты, замаскированные подавлением.
+- values-ru не содержит отличающихся от базы значений среди общих ключей. Отсутствие некоторых новых ключей в явной ru использует ту же русскую базу, не другой язык. Наличие values-uk — резерв прежней локали; язык uk не входит в app_locales.xml и выбор ru/kk/en. Украинская версия не включалась в приёмку полноты и автоматически не удалялась.
+- Файлы с историческим именем values-kk/lint_missing_translations.xml и values-en/lint_missing_translations.xml являются обычными контейнерами реальных переводов. В них не обнаружены подавления MissingTranslation. Поиск tools:ignore/MissingTranslation в текущих ресурсах не выявил подавления, скрывающего отсутствующие переводы.
+- Проверены типы ресурсов, алиасы, форматные параметры и места реальной подстановки. Различающийся набор индексов в RU/KK/EN не автоматически ошибка: например, EN count_display использует только answeredCount, а minimum_with_correct — дополнительный correctCount; ComparisonResult и EquationsResult передают нужные аргументы. Развёрнутые KK/EN feedback также получают relation/вычисленное значение. Нехватки аргумента в просмотренных активных динамических ветках не найдено. Literal %% не считался новым форматным параметром.
+- Все три plurals имеют RU one/few/many/other и KK/EN one/other; их getQuantityString найдены в сравнении и арифметическом отказе по обоим критериям. %s-статусы результатов получаются из локализованных goal_reached/goal_missed/минимум-статусов. Разность точности арифметики вычисляется requiredAccuracy-accuracy и означает процентные пункты; EN ncs_v2_accuracy_required_missing это прямо сообщает.
+- Проверенные android:text/hint/contentDescription не содержат новых жёстко прописанных пользовательских фраз; динамические формулы, цифры, знаки и x — языково нейтральное представление. В navigation XML есть русские строковые label метаданных; текущий Activity не подключает отображение этих label через NavigationUI, поэтому они не доказанный русский fallback на активном экране. Не переписывать граф ради неиспользуемой подписи.
+- Описания/About, должности и вклад, Close/Back/документные ссылки имеют KK/EN. Бренд СчётЕнот остаётся кириллицей намеренно, GALYAMINSKY инвариантен; KK-ФИО первого педагога намеренно сохранено. Поле второго педагога — A05. Версия About подставляется из versionName установленного пакета через PackageManager; %1$s сохранён, номер вручную не зашит.
+- privacy_policy_full_text и terms_and_conditions_full_text в базе, explicit ru, kk и en содержат официальное «СчётЕнот: Математика для детей», соответственно по 3 и 8 вхождений. NumCompSim внутри этих восьми значений не найден. Документы остаются локальными ресурсами, доступны офлайн. Даты, контакты и ссылки аудит не редактировал.
+- Статически не найден активный незапланированный русский fallback в KK/EN среди проверенных ключей. Это не визуальная приёмка всех строк/переносов и не новая экспертиза утверждённых переводов; Figma не использовалась. Неиспользуемый progressAnswers исключён из утверждения об активном дефекте (A02).
+
+#### C5. Безопасность и конфиденциальность
+
+- Исходный AndroidManifest.xml:5 запрашивает INTERNET; legacy AD_ID имеет tools:node=remove. Собственный AppLocalesMetadataHolderService имеет android:enabled=false до миграции и exported=false; единственная собственная экспортируемая Activity — launcher MainActivity, что необходимо для запуска. Дополнительных собственных экспортируемых receiver/provider/service или внешних deep link/входных парсеров не найдено.
+- В source нет android:debuggable=true для release, явного разрешения cleartext, собственного WebView/JS-интерфейса или новой сетевой точки с передачей игровых ответов. Нельзя по одному исходному Manifest подтвердить список компонентов и разрешений транзитивных SDK — это отмечено в R03 и ограничениях релиза.
+- Firebase Analytics подключён и инициализируется; собственного отключения всей аналитики/согласия в runtime не найдено. Политика не обещает отсутствие аналитики: она прямо раскрывает автоматические события, сессии, сведения об устройстве, instance identifier и приблизительное местоположение по сетевым данным, передачу Google. Source отключает adid collection и ad personalization. Наличие аналитики само по себе не объявляется противоречием опубликованному внутри приложения тексту. Реальная телеметрия/настройки consent в консоли не проверялись; правовой вывод о соблюдении требований для детей или регионов этим аудитом не делается.
+- Play Games SDK присутствует, initialize вызывается; собственного обязательного входа перед заданиями, achievements/leaderboards или передачи ответов в SDK не найдено. Политика корректно описывает интеграцию как присутствующую, а вход — как необязательный для математики. APP_ID задан внутри MainActivity metadata; корректность конфигурации конкретного Play Games проекта и сертификата в консоли не подтверждалась. Это не было объявлено доказанным крашем по одному месту metadata: прочитанный SDK-класс содержит обращения и к ActivityInfo, и к ApplicationInfo.
+- allowBackup=true; backup_rules.xml/data_extraction_rules.xml оставлены практически шаблонными и не задают явный узкий состав резервирования. Это не разрешение произвольно выключить backup и потерять восстановление прогресса/настроек. Перед выпуском желательно отдельно установить фактический backup-eligible состав, включая поведение SDK и переноса языка. Конфликт с обещанием «всё хранится только на устройстве» не заявляется: такого обещания в прочитанной политике нет.
+- Сканирование текущих отслеживаемых текстовых файлов на приватные ключи, AWS/GitHub-токены, пароль подписи и подобные значения не выявило подтверждённых секретов. Найден Firebase client API key в app/google-services.json:23; значение в отчёт не копируется, само наличие клиентской Firebase-конфигурации не равно утечке серверного ключа. Package из JSON совпадает с applicationId. Ограничения ключа/API, серверные правила Firebase и сервисные аккаунты в консоли не доступны этому статическому чтению.
+- Срабатывания password в диагностических UI XML оказались атрибутом password=false, а не паролями. В tracked-наборе не обнаружены .jks/.p12/private-key PEM или signing password. Полный исторический secret scan всех Git-коммитов и анализ бинарных артефактов на любые секреты не выполнялись, поэтому формулировка «секретов нигде нет» не используется.
+
+#### C6. Релизная конфигурация, R8 и существующие тесты
+
+Фактические параметры: app/build.gradle:14 compileSdk 37; :18 minSdk 29; :19 targetSdk 36; :20 versionCode 7; :21 versionName 2.2. Build tools: AGP 9.3.1, Kotlin plugin 2.4.21 в корневом build.gradle; Wrapper Gradle 9.7.0; daemon toolchainVersion=17; bytecode Java/Kotlin 11. Различие daemon JDK и целевого bytecode само по себе не ошибка. Доступность всех выбранных артефактов/SDK и их совместимость запуском Gradle не подтверждались.
+
+- release включает minifyEnabled=true и proguard-android-optimize.txt. app/proguard-rules.pro:23–25 сохраняет имена Level, GameResult и ComparisonLevel, которые используются в Navigation XML аргументах. Аргументы уровней дробей/уравнений передаются строками; дополнительный blanket keep всех domain/presentation-классов по этому аудиту не требуется.
+- Не найдено собственного reflection/getIdentifier-механизма, обосновывающего широкие новые keep-правила. Фрагменты/custom View, Data Binding и Parcelable зависят также от генерируемых/consumer-правил AndroidX/AGP. Их фактическое применение может быть подтверждено только на актуальном minified release, а не наличием keepnames в одном файле. Resource shrinking отдельно не включён; это не ошибка корректности и не основание менять размер/ресурсы в аудите.
+- signingConfigs/signingConfig в проверенном Gradle не заданы. Подписание может выполняться внешним release-процессом/Android Studio; отсутствие пароля в репозитории не дефект. Не подтверждены доступность release-ключа, соответствие сертификата Play/Firebase/Play Games, подпись конечного APK/AAB и то, что versionCode 7 выше уже опубликованного. Не предлагать записать keystore/пароль в Git.
+- В репозитории есть app/release/app-release.apk. Его наличие не доказывает соответствие текущей ветке/незакоммиченным правкам и не заменяет проверку нового релизного артефакта. По старому APK не делался вывод о текущем merged manifest, R8 или актуальных переводах.
+- Найдены 33 JVM test-файла с 265 аннотациями @Test и 8 instrumented-файлов с 30 аннотациями @Test. Это число объявлений, не число успешно выполненных тестов.
+- Существующее покрытие: GameRepositoryTest, ArithmeticAnswerDeadlineTest, ArithmeticSavedQuestionTest, ArithmeticFailureReasonTest; тесты настроек, canonical keys, знаков/расстояний/операций, генерации, валидаторов и полной сессии сравнения; FractionTest/Question/MathValidator, генераторы всех уровней, SessionGenerator/GameSession и независимые проверки; EquationValidator/Generator/GameSession, EquationsGameViewModel и EquationProgressStore. Проверяются математические ограничения, минимум против количества правильных, точный дедлайн, повторные/устаревшие события, feedback и восстановление.
+- Instrumented-сценарии содержат ActivityScenario.recreate, фон/lifecycle, повторные входы, ожидание реальных таймеров и транспорт SavedStateHandle. Копирование SavedStateHandle и recreate не приравнены к настоящему убийству процесса. Отдельных тестов locale persistence/первого обязательного выбора/лого-навигации в текущих источниках не найдено. Предварительно исправить подготовку UI-набора A01 перед использованием его как доказательства отсутствия регрессий.
+
+### D. Оставшиеся проверки для реального релизного решения
+
+Это границы текущего аудита, а не утверждение о наличии дополнительных дефектов:
+1. После отдельного разрешения проверить фактическую сборку и запуск minified release на API 29–32 и 33+, разрешённый граф/merged manifest и возможность офлайн-переключения RU/KK/EN. Языковые split отключены в app/build.gradle:39, что статически соответствует офлайн-требованию.
+2. Подготовить UI-тесты к обязательному выбору языка; затем проверить чистую установку, обновление, повторный выбор той же локали, перезапуск, сохранение состояния игры/прогресса и лого → хаб → приветствие без возврата в старую тренировку.
+3. Проверить P1-риски первого кадра, времени генерации/ошибок сравнения и действующих SDK рекламных возможностей; не объявлять их закрытыми по одним unit-источникам.
+4. Проверить фон/FEEDBACK/дедлайн, быстрое повторное нажатие и отсутствие результата после обычного выхода, process death и сохранение highest уравнений. Reboot — сначала уточнить ожидаемый контракт, затем проверить.
+5. Проверить малую высоту окна и большой fontScale, особенно правила уравнений; не менять графику/компоновку в рамках текущей работы.
+6. Сверить внешнюю опубликованную политику и Data Safety с фактическим SDK-конфигом, backup и сетевым поведением; проверить подпись/сертификаты/versionCode в релизном процессе. Сами юридические формулировки сейчас не менялись.
+
+Никаких исправлений по A/R-пунктам не выполнено. Отчёт не вводит новые продуктовые требования, не предлагает добавлять игровые логотипы и не отменяет утверждённые дизайнерские решения.
+
+### E. Контроль соблюдения ограничений
+
+Снимок SHA-256 снят в начале текущего аудита для 429 отслеживаемых файлов, кроме PROJECT_LOG.md. Итоговое сравнение всех 429 хешей не выявило изменений или удалений, включая прежние незакоммиченные правки навигации/ресурсов. Новых неотслеживаемых файлов git ls-files --others --exclude-standard не показал. Изменён только существующий PROJECT_LOG.md. git diff --check завершился без ошибок пробелов (предупреждение о будущем преобразовании LF/CRLF в журнале не является ошибкой исходников).
+
+Итог: 5 подтверждённых замечаний (1 P2, 4 P3, включая намеренную временную заглушку) и 8 отдельно обозначенных потенциальных рисков (3 P1, 4 P2, 1 P3). Подтверждённых P0/P1-дефектов нет; релизная работоспособность и отсутствие перечисленных рисков запуском не подтверждены. Все исправления оставлены на отдельное задание; сборка, тесты, Lint, commit и push не выполнялись.
+
+## 2026-11-27 — A01: подготовка UI-тестов к обязательному выбору языка
+
+Ветка Adding_Localization. Выполнено целевое изменение A01 из аудита, начинающегося со строки 5951. Изменены только CriticalFlowsInstrumentedTest.kt, FractionsCriticalFlowInstrumentedTest.kt и этот журнал. Другие замечания аудита не исправлялись.
+
+### Детерминированная подготовка существующих сценариев
+
+В обоих тестовых классах добавлены @Before и @After, вызывающие одну общую тестовую функцию prepareRussianLanguageForUiTests, размещённую в существующем CriticalFlowsInstrumentedTest.kt. Новый файл, класс хранения или production API не создавались.
+
+Подготовка подтверждает существующий флаг первого выбора через AppSettingsStore.confirmLanguageChoice() с обязательной проверкой успешной записи. Затем кратко запускает MainActivity и вызывает её существующий setApplicationLanguage("ru"). Это использует действующий AppCompat-механизм с живым Activity/delegate на всех поддерживаемых версиях Android, а не вводит другой locale-store или Context-wrapper. После применения языка подготовительная Activity закрывается; исходный тест запускает собственную Activity как прежде.
+
+Подготовка и завершающая очистка оставляют фиксированное состояние RU + подтверждённый первый выбор независимо от предыдущей локали/флага. Остальные SharedPreferences и игровой прогресс не очищаются. @Before выполняется для каждого теста, поэтому порядок методов и результат предыдущего теста не определяют стартовое языковое состояние. @After возвращает тот же фиксированный языковой режим после сценариев KK/EN/первого запуска.
+
+Ожидание ограничено 10 секундами. Через существующий ActivityLifecycleMonitorRegistry на main thread проверяются текущая RESUMED MainActivity, выбранный AppCompat-язык, язык ресурсов, соответствующий владелец фокуса, количество видимых языковых диалогов и флаг выбора. Ожидание не привязано к старой Activity/View после locale recreation. Нет catch-and-ignore AssertionError, пропусков, assume или отключения прежних проверок.
+
+### Проверка фокуса и первый обязательный выбор
+
+Прежнее требование launchMainActivityAutonomously о фокусе Activity сохранено. Перед ним добавлены явные assertions: первый выбор завершён и языкового диалога нет. Это проверка подготовленного welcome-состояния, а не ошибочное ожидание фокуса под модальным окном.
+
+В CriticalFlowsInstrumentedTest добавлены четыре @Test:
+1. firstLaunchRequiresExplicitChoiceAndBackDoesNotDismissIt: сбрасывает только существующий explicit_language_choice; проверяет показ всех трёх вариантов, ровно один диалог, isCancelable=false, false флаг выбора, welcome destination и живую RESUMED Activity. Фокус должен принадлежать окну диалога, а Activity — не иметь фокуса. Back не закрывает диалог; recreate сохраняет обязательность. Выбор уже текущего RU закрывает диалог, фиксирует выбор, возвращает фокус Activity и не пересоздаёт её (assertSame).
+2. russianChoiceSurvivesActivityRestart.
+3. kazakhChoiceSurvivesActivityRestart.
+4. englishChoiceSurvivesActivityRestart.
+
+Каждый из трёх сценариев сохранения начинает с RU-подготовки и явно неподтверждённого первого выбора, выбирает свой язык через настоящий диалог, проверяет AppCompat locale и конфигурацию ресурсов, флаг выбора, отсутствие повторного окна и welcome destination. Проверяется отображение подписи существующей кнопки из ресурсов текущей конфигурации. Затем выполняются recreate и отдельные close + ActivityScenario.launch с повторением assertions. Проверка полного закрытия/повторного запуска Activity не подменяется одним recreate. Убийство процесса или перезагрузка устройства этими сценариями не моделируются и не заявляются проверенными.
+
+У AppSettingsStore нет API сброса. Поэтому исключительно тестовая подготовка первого запуска удаляет один существующий ключ explicit_language_choice из того же app_settings и проверяет commit/false через AppSettingsStore. preferences.clear(), удаление игровых данных, изменение хранилища выбранной локали или production-кода не используются. Для записи подтверждённого выбора используется существующий метод магазина.
+
+Перед Espresso-поиском элементов обязательного диалога ожидается именно готовность его отдельного окна. Это исключает ожидание dialog-View в ранее выбранном корне Activity, если окно появилось после onResume.post. Существующий универсальный waitForView игровых сценариев не изменён.
+
+### Сохранность прежних проверок и статическая самопроверка
+
+- Все восемь прежних @Test CriticalFlowsInstrumentedTest и оба игровых теста дробей сохранены. Теперь в этих файлах соответственно 12 и 2 @Test.
+- Diff двух тестовых файлов содержит только добавления: исходные assertions, таймауты игровых проверок, маршруты, сценарии реального истечения таймера, проверки результата, recreate и Back не удалялись и не ослаблялись.
+- Используются уже имеющиеся AppCompat, AppSettingsStore, MainActivity, Espresso, JUnit и AndroidX Test lifecycle API. Наличие ActivityLifecycleMonitorRegistry, ActivityLifecycleMonitor и Stage дополнительно проверено чтением классов существующего локального monitor-1.8.0.aar; новые зависимости не добавлены и Gradle не запускался.
+- Снимок 429 отслеживаемых файлов (кроме PROJECT_LOG.md), снятый до текущей правки, сопоставлен с итогом: изменены только два разрешённых тестовых файла; 427 остальных совпали по SHA-256. Весь app/src/main, Gradle, ресурсы, production-механизм локализации, игровая логика и прежние незакоммиченные правки сохранены.
+- Новых/удалённых файлов нет. Выполнен git diff --check без ошибок пробелов. Сборка, тесты, Lint, commit и push не выполнялись; Figma не использовалась.
+
+Результат: кодовое исправление подготовки и покрытие A01 внесены. Фактическое выполнение новых/прежних сценариев не подтверждено прогоном по запрету владельца. Блокеров, требующих изменения production-кода или новых зависимостей, не выявлено.
+
+Изменённые файлы текущей правки:
+- app/src/androidTest/java/me/proton/jobforandroid/compositionofnumbers/CriticalFlowsInstrumentedTest.kt
+- app/src/androidTest/java/me/proton/jobforandroid/compositionofnumbers/FractionsCriticalFlowInstrumentedTest.kt
+- PROJECT_LOG.md
+
+## 2026-11-27 — Проверка и точечное исправление локализации RU / EN / KK
+
+Основание: отдельное задание владельца на исправление подтверждённых дефектов локализации и запись результата в PROJECT_LOG.md. Сборки, тесты, Lint и любые fix/format/baseline-задачи не запускались. Анализ исходников, ресурсов, Data Binding и ранее созданного отчёта Lint выполнен статически. Отчёт Lint не является результатом проверки после этих правок.
+
+Исходное состояние: HEAD 2d556017cb2f803465ffb11f6867274b6273bd80; 15 изменённых и 2 удалённых файла (values-uk). Хэш рабочего git diff: c95dfbf7672402232cd41b43e1a1a4a324a3e08b; staged diff: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391. Исходные status, stat, SHA-256 существующих tracked-файлов и индекс ресурсов сохранены во временном каталоге вне репозитория.
+
+Инвентаризация:
+- default: 441 string + 3 plurals = 444 определения; 46 translatable=false, 398 переводимых ключей.
+- ru: 379 string + 3 plurals = 382 определения; en и kk: по 395 string + 3 plurals = 398 определений.
+- Проверены все файлы строковых ресурсов, aliases, параметры, инструкции, числовые конструкции и локализованные длинные тексты. Бренды, имена собственные, символы и текст лицензии шрифта не признаны пропусками перевода.
+- Все 382 определения ru совпадают с default, включая aliases и quantity-ветки plurals. Других специальных русских конфигураций строк нет. EN/KK содержат все 398 переводимых ключей.
+
+Подтверждённые исправления (5 дефектов, 6 уникальных ключей, 9 определений):
+1. equations_statistics: «%1$d ответов · %2$d верных» -> «Ответов: %1$d · верных: %2$d». Файлы values/equations_strings.xml:54 и values-ru/strings.xml:55. Доказательство: EquationsGameFragment.kt:163 передаёт фактические answeredCount и correctCount; старый шаблон даёт «1 ответов». Нейтральная форма корректна при любом счётчике.
+2. equations_goal: «Цель: %1$d ответов · %2$d%% верно» -> «Цель: ответов — %1$d · %2$d%% верно». Файлы values/equations_strings.xml:55 и values-ru/strings.xml:56. EquationsGameFragment.kt:165 передаёт minimumAnswers; EquationGameSession.kt:90–93 задаёт 5/4/4/3. Старое «3 ответов» и «4 ответов» неверно.
+3. ncs_v2_correct_answers_plural: «%1$d верных ответов» -> «Верных ответов: %1$d». Файлы values/strings_v2.xml:298 и values-ru/strings.xml:368. ncs_v2_progress_item.xml:44 выбирает plural для всех чисел, кроме 1; ncs_v2_game.xml:315–318 связывает это с реальным correctAnswers. Старое «2 верных ответов» неверно. Singular сохранён; разметка и Kotlin не изменены.
+4. equations_rules_normal, values-kk/lint_missing_translations.xml:30: «Қадамдап шеш.\nҚара қағазды қолдануға болады.» -> «Қадамдап шеш.\nҚаралама қағазды қолдануға болады.». Исправлен перевод «черновика», а не чёрной бумаги. Правило реально выбирается для NORMAL в EquationsRulesFragment.kt:29.
+5. ncs_v2_addends_instead / ncs_v2_addends_choose_correct, values-kk/strings.xml:165/168: «Орнына» / «дұрыс санды таңда.» -> пустая строка / «орнына дұрыс санды таңда.». Порядок компонентов в ncs_v2_addition_intro.xml:228/239/250 даёт «? орнына дұрыс санды таңда.» вместо «Орнына ? дұрыс санды таңда.». Общий символ вопроса и layout сохранены. Другие операции KK имеют собственные instruction_prefix/suffix, поэтому не затронуты.
+
+Форматные строки:
+- Все 9 запрошенных ключей (11 StringFormatCount) проверены по реальным вызовам; исправлений в них нет.
+- equations_result_accuracy_summary: аргументы minimumAnswers, accuracyPercent, answeredCount (EquationsResultFragment.kt:42–46). Для 5/80/10 RU сообщает минимум 5 и порог 80%, EN/KK — фактические 10 ответов и порог 80%. Ключ выбирается только при выполненном минимуме и недостаточной точности.
+- ncs_v2_comparison_result_failure_accuracy_dynamic: minimumAnswers, requiredAccuracyPercent, answeredCount (ComparisonResultFragment.kt:68–74). Для 15/70/20 EN/KK корректно показывают 20 данных ответов, RU — требование 15; порог 70% не подменён фактической точностью.
+- ncs_v2_comparison_result_minimum_met_dynamic: minimumAnswers, correctCount (ComparisonResultFragment.kt:87–90). Для 15/16 EN показывает 16 correct и 15 answers needed; RU/KK — выполненный минимум 15. Это не утверждение о прохождении критерия точности.
+- ncs_v2_result_failure_count_perfect_description: requiredCorrectCount, correctCount, deficit (GameFinishedFragment.kt:91–94). Для 3/1/2 EN корректно просит ещё 2 верных ответа; RU/KK показывают требование 3 и текущий 1. Ветка доступна при точности 100% и недостаточном числе верных ответов.
+- fractions_result_minimum_with_correct и equations_result_minimum_with_correct: минимум, локализованный статус минимума, правильные ответы (FractionsResultFragment.kt:49–51; EquationsResultFragment.kt:59–62). EN использует третий аргумент, RU/KK — первые два. Проверены успех и провал только по точности; при недостаточном минимуме выбирается другой ключ.
+- equations_result_count_display / fractions_result_count_display / ncs_v2_comparison_result_count_display получают correctCount, answeredCount (EquationsResultFragment.kt:56–57; FractionsResultFragment.kt:45; ComparisonResultFragment.kt:82–83). EN показывает answeredCount под «Questions answered», RU/KK — correct / answered под соответствующей парной подписью. Проверены успех, провал, нулевые счётчики. Различия индексов осмысленны; лишние переданные аргументы не требуют унификации.
+
+Числительные:
+- Разобраны все 28 PluralsCandidate прежнего отчёта (все EN), включая соседние по смыслу RU/KK-строки. В конце values-en/strings.xml позиции старого отчёта отстают на строку; ключи проверялись по актуальному XML, а не по ошибочно соседним строкам.
+- Для реальных счётчиков рассмотрены 0, 1, 2, 5, 11, 21, 22, 25, 100. Исправлены RU statistics и арифметический plural выше. EN answered/correct/needed/more и KK конструкции «число + жауап» не требуют автоматической замены на plurals.
+- Existing plurals: ncs_v2_result_failure_both_description, ncs_v2_comparison_answered_count, ncs_v2_comparison_correct_count. Русские one=1/21, few=2/22, many=0/5/11/25/100 дают корректные формы; EN one/other и KK формы также корректны.
+- Пара singular/plural арифметического счётчика EN реально выбирается в Data Binding: только 1 -> correct answer, остальные -> correct answers. Не является неиспользуемым ресурсом.
+- Требуемые минимумы: арифметика 3/10/20/30; сравнение 5/15/12/10; дроби 5/10/8/6; уравнения 5/4/4/3. Английское answers в этих требованиях не получает 1. Успешные итоги и ветки accuracy-only также не могут иметь answeredCount=1.
+- Времена уровней не равны 1 секунде. FractionPartsView.kt:43–44 озвучивает реальные части картинки; FractionTestQuestionGenerator.kt:12–13 ограничивает знаменатель 2–7, поэтому singular part не нужен в действующем генераторе. Значения 21/22/100 для знаменателя картинки не являются игровыми сценариями.
+- Автоматического перевода строк на plurals и изменений механизма формирования UI нет.
+
+RU и 16 MissingTranslation:
+- Отсутствуют только ncs_v2_about_title, ncs_v2_about_brand, ncs_v2_about_description, ncs_v2_about_consultants, ncs_v2_about_teacher_first_name, ncs_v2_about_teacher_first_role, ncs_v2_about_teacher_first_contribution, ncs_v2_about_teacher_second_name, ncs_v2_about_teacher_second_role, ncs_v2_about_teacher_second_contribution, ncs_v2_about_development, ncs_v2_about_developer, ncs_v2_about_version, ncs_v2_about_subtitle, ncs_v2_logo_return_to_hub, ncs_v2_logo_open_welcome (default values/strings.xml:115–130).
+- Все определены в default по-русски либо как бренд/имя, EN/KK присутствуют. В ru используется default fallback; реального отсутствия русского текста здесь нет.
+- Рекомендация для отдельного утверждения владельцем: удалить избыточный values-ru/strings.xml, сохранив default и выбор ru/kk/en в MainActivity.kt:103 и app_locales.xml:3–5. Текущая полная эквивалентность позволяет сохранить тексты. Удаление ru, копирование 16 строк и подавление диагностики сейчас не выполнялись.
+
+Вопросы владельцу, без правок:
+- Уточнить подпись fractions_easy_range «Дроби 2–10»: генератор EASY ограничивает знаменатели 2–10 (FractionEasyQuestionGenerator.kt:14). Следует ли явно назвать знаменатели во всех трёх локалях?
+- Уточнить, должна ли EN fractions_normal_intro перечислять сравнение наряду с сокращением, сложением и вычитанием. Краткий список не признан доказанным дефектом перевода.
+- Для второго педагога остаётся согласованный placeholder; ФИО не придумано. Удаление дублирования ru требует отдельного утверждения.
+
+Статическая самопроверка:
+- Все XML в values* разобраны; дубликатов string/plurals/string-array нет; aliases разрешаются, циклов и новых отсутствующих ключей нет.
+- Типы, количество ключей, последовательности и типы placeholders в изменённых строках сохранены. Новых кавычек, XML-сущностей или escape-последовательностей не добавлено; существующий \n сохранён.
+- Изменены ровно 9 строк значений в 5 ресурсных файлах; исходные переводы EN не менялись. Концы строк ресурсных файлов сохранены.
+- 108 XmlEscapeNeeded не исправлялись, suppressions/baselines не добавлялись. Украинские файлы не восстановлены.
+- PROJECT_LOG.md дополнен только этой записью. Исходные незакоммиченные правки владельца сохранены; финальная проверка SHA-256 и git diff выполняется после записи журнала.
+- Сборки, unit/instrumented/UI-тесты и Lint не запускались по прямому запрету владельца. Runtime-отображение и переполнение текста на экране данным статическим проходом не подтверждались.
