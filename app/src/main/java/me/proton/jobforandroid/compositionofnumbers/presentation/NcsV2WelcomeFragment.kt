@@ -19,6 +19,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.Insets
 import androidx.core.graphics.drawable.toDrawable
@@ -66,6 +67,12 @@ class NcsV2WelcomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        val languageLabel = when (AppCompatDelegate.getApplicationLocales()[0]?.language) {
+            "kk" -> R.string.ncs_v2_language_kazakh
+            "en" -> R.string.ncs_v2_language_english
+            else -> R.string.ncs_v2_language_russian
+        }
+        binding.ncsV2LanguageIcon.text = getString(languageLabel).substringBefore(' ')
         val welcomeView = binding.root
         // Wait until FragmentManager has finished dispatching its lifecycle callbacks.
         welcomeView.post {

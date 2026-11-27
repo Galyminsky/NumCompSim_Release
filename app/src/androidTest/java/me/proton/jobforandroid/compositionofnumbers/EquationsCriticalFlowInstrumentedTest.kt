@@ -48,12 +48,20 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
 import org.hamcrest.Matcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class EquationsCriticalFlowInstrumentedTest {
+    @Before
+    fun prepareRussianLanguage() = prepareRussianLanguageForUiTests()
+
+    @After
+    fun leaveDeterministicLanguageState() = prepareRussianLanguageForUiTests()
+
     @Test fun watchRulesReusesTheExistingScreenAndBothBackActionsReturnToLevels() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.ncs_v2_choose_lesson_button)).perform(click())

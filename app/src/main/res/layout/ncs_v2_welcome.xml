@@ -189,13 +189,14 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="@string/ncs_v2_choose_language_description">
-                    <ImageView
+                    <TextView
                         android:id="@+id/ncs_v2_language_icon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ncs_v2_language_globe"
-                        android:scaleType="fitCenter"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:textSize="20sp"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no" />
                 </FrameLayout>
