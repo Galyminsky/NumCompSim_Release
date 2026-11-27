@@ -6303,3 +6303,16 @@ Listener и два именованных Handler callbacks снимаются �
 В app/src/main/res/values-en/strings.xml значение ncs_v2_accuracy_required_missing заменено с «%1$d%% needed · %2$d percentage points to go» на «%1$d%% needed · Shortfall: %2$d pp». Индексы и типы аргументов %1$d и %2$d, а также экранирование процента %% сохранены. Kotlin-код, расчёт точности, остальные строки и локализации не изменялись.
 
 Проверен diff. Сборка, тесты, commit и push не выполнялись по указанию пользователя.
+
+
+## 2026-11-27 — Удаление согласованных неиспользуемых элементов
+
+Перед удалением каждого элемента повторно проверены ссылки из Kotlin/Java, XML, Data Binding (включая имена сгенерированных Binding-классов и getters), навигации, aliases и тестовых исходников. Потребителей у перечисленных для удаления элементов не найдено; пропущенных элементов нет. Тесты для проверки ссылок только читались.
+
+В GameViewModel.kt удалены percentOfRightAnswers, progressAnswers, minPercent, соответствующие MutableLiveData, записи в них и освободившийся import R. Расчёт percent, обновление числа правильных ответов, условия прохождения, таймеры и сохранение состояния сохранены.
+
+Удалены только семь перечисленных файлов: drawable/ncs_v2_language_globe.xml, drawable/ncs_v2_comparison_answer_card.xml, layout/ncs_v2_equations_level_item.xml, layout/ncs_v2_hub_future_card.xml, font/ncs_v2_inter_regular.ttf, font/ncs_v2_inter_bold.ttf, font/ncs_v2_inter_extrabold.ttf. Удалены размеры fractions_support_regular_height и fractions_support_comparison_height.
+
+Из default/RU/EN/KK удалены только строки equations_rules_common, equations_rules_work_{test,easy,normal,hard}, equations_rules_solution_{test,easy,normal,hard}, equations_feedback_waiting, equations_correct, equations_wrong и ncs_v2_hub_coming_soon. Файлы локализаций целиком не удалялись. Лицензионные тексты шрифтов, ресурс progress_answers, drawable/ncs_v2_hub_future_card.xml и остальные элементы вне согласованного списка сохранены.
+
+Проверка ограничена поиском ссылок, разбором XML, diff и контролем состава изменений. Инструментальные тесты не изменялись. Предупреждения Lint не исправлялись; сборка, тесты, commit и push не выполнялись по указанию пользователя.

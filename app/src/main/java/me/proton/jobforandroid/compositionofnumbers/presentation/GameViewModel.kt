@@ -9,7 +9,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.SavedStateHandle
-import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameSettings
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
@@ -38,12 +37,6 @@ class GameViewModel(
     private val _question = MutableLiveData<Question>()
     val question: LiveData<Question>
         get() = _question
-    private val _percentOfRightAnswers = MutableLiveData<Int>()
-    val percentOfRightAnswers: LiveData<Int>
-        get() = _percentOfRightAnswers
-    private val _progressAnswers = MutableLiveData<String>()
-    val progressAnswers: LiveData<String>
-        get() = _progressAnswers
     private val _correctAnswers = MutableLiveData<Int>()
     val correctAnswers: LiveData<Int>
         get() = _correctAnswers
@@ -60,9 +53,6 @@ class GameViewModel(
     private val _enoughPercent = MutableLiveData<Boolean>()
     val enoughPercent: LiveData<Boolean>
         get() = _enoughPercent
-    private val _minPercent = MutableLiveData<Int>()
-    val minPercent: LiveData<Int>
-        get() = _minPercent
     private val _gameResult = MutableLiveData<GameResult>()
     val gameResult: LiveData<GameResult>
         get() = _gameResult
@@ -133,15 +123,7 @@ class GameViewModel(
 
     private fun updateProgress() {
         val percent = calculatePercentOfRightAnswers(countOfRightAnswers, countOfQuestions)
-        _percentOfRightAnswers.value = percent
         _correctAnswers.value = countOfRightAnswers
-        val localizedResources = ContextCompat.getContextForLanguage(application).resources
-        _progressAnswers.value = String.format(
-            localizedResources.configuration.locales[0],
-            localizedResources.getString(R.string.progress_answers),
-            countOfRightAnswers,
-            gameSettings.minCountOfRightAnswers
-        )
         _enoughCount.value = countOfRightAnswers >= gameSettings.minCountOfRightAnswers
         _enoughPercent.value = percent >= gameSettings.minPercentOfRightAnswers
     }
@@ -156,7 +138,6 @@ class GameViewModel(
 
     private fun getGameSettings() {
         this.gameSettings = getGameSettingsUseCase(level)
-        _minPercent.value = gameSettings.minPercentOfRightAnswers
     }
 
     private fun startTimer() {
