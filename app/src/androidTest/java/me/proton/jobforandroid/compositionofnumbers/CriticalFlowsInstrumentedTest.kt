@@ -348,7 +348,7 @@ class CriticalFlowsInstrumentedTest {
     }
 }
 
-/** Shared fixture for these two UI suites; never clears game progress or other preferences. */
+/** Shared language fixture for gameplay UI suites; never clears game progress or other preferences. */
 internal fun prepareRussianLanguageForUiTests() {
     val context = InstrumentationRegistry.getInstrumentation().targetContext
     assertTrue("Could not persist the completed language choice", AppSettingsStore(context).confirmLanguageChoice())

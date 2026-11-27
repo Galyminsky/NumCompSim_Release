@@ -330,7 +330,7 @@
     >%1$d%% needed · goal reached</string>
     <string
         name="ncs_v2_accuracy_required_missing"
-    >%1$d%% needed · %2$d percentage points to go</string>
+    >%1$d%% needed · Shortfall: %2$d pp</string>
     <string
         name="ncs_v2_try_again"
     >Try again</string>
