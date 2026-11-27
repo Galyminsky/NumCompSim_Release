@@ -23,6 +23,7 @@ class DivisionIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindExistingLogoNavigation(view, R.id.divisionIntroFragment)
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2ReadyButton.installButtonPressAnimation()
         binding.ncsV2ReadyButton.setOnClickListener {

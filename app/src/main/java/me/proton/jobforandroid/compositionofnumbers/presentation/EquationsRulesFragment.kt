@@ -19,6 +19,7 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
     private var sounds: UiSoundPool? = null
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindExistingLogoNavigation(view, R.id.equationsRulesFragment)
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         val level = EquationLevel.values().firstOrNull { it.name == arguments?.getString("level") }
             ?: EquationLevel.TEST
@@ -29,6 +30,18 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
             EquationLevel.HARD -> Triple(R.string.equations_rules_label_hard, R.string.equations_rules_example_hard, R.string.equations_rules_hard)
         }
         val settings = EquationGameSession.settingsFor(level)
+        view.findViewById<TextView>(R.id.equations_rules_heading).setText(when (level) {
+            EquationLevel.TEST -> R.string.equations_rules_title_test
+            EquationLevel.EASY -> R.string.equations_rules_title_easy
+            EquationLevel.NORMAL -> R.string.equations_rules_title_normal
+            EquationLevel.HARD -> R.string.equations_rules_title_hard
+        })
+        view.findViewById<TextView>(R.id.equations_rules_intro_text).setText(when (level) {
+            EquationLevel.TEST -> R.string.equations_rules_intro
+            EquationLevel.EASY -> R.string.equations_rules_intro_easy
+            EquationLevel.NORMAL -> R.string.equations_rules_intro_normal
+            EquationLevel.HARD -> R.string.equations_rules_intro_hard
+        })
         view.findViewById<ImageView>(R.id.equations_rules_decoration).setImageResource(when (level) {
             EquationLevel.TEST -> R.drawable.decor_equation_add
             EquationLevel.EASY -> R.drawable.decor_equation_subtract

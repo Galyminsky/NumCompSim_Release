@@ -33,6 +33,7 @@ class FractionsRulesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindExistingLogoNavigation(view, R.id.fractionsRulesFragment)
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
     }
 

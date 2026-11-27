@@ -38,7 +38,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
-                        android:text="@string/ncs_v2_choose_lesson_title"
+                        android:text="@string/ncs_v2_hub_title"
                     />
                 </LinearLayout>
                 <ImageView

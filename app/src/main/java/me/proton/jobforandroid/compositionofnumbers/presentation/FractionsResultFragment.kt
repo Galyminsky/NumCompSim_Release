@@ -42,20 +42,21 @@ class FractionsResultFragment : Fragment() {
         }))
         screen.setVariable(BR.minimumReached, args.minimumReached)
         screen.setVariable(BR.accuracyReached, args.accuracyReached)
-        screen.setVariable(BR.countText, getString(R.string.fractions_result_count, args.correctCount, args.answeredCount))
+        screen.setVariable(BR.countText, getString(R.string.fractions_result_count_display, args.correctCount, args.answeredCount))
         // Formatting only; success and criterion flags came from the game owner.
         val percent = if (args.answeredCount == 0) 0 else args.correctCount * 100 / args.answeredCount
         screen.setVariable(BR.accuracyText, getString(R.string.fractions_percent, percent))
-        screen.setVariable(BR.countStatus, getString(R.string.fractions_count_status, settings.minimumAnswers,
-            getString(if (args.minimumReached) R.string.fractions_goal_reached else R.string.fractions_goal_missed)))
+        screen.setVariable(BR.countStatus, getString(if (args.minimumReached)
+            R.string.fractions_result_minimum_with_correct else R.string.fractions_count_status, settings.minimumAnswers,
+            getString(if (args.minimumReached) R.string.fractions_goal_reached else R.string.fractions_goal_missed), args.correctCount))
         screen.setVariable(BR.accuracyStatus, getString(R.string.fractions_accuracy_status, settings.accuracyPercent,
             getString(if (args.accuracyReached) R.string.fractions_goal_reached else R.string.fractions_goal_missed)))
         screen.setVariable(BR.summary, getString(when {
             args.success -> R.string.fractions_success_summary
             !args.minimumReached && !args.accuracyReached -> R.string.fractions_failure_both
             !args.minimumReached -> R.string.fractions_failure_count
-            else -> R.string.fractions_failure_accuracy
-        }))
+            else -> R.string.fractions_failure_accuracy_summary
+        }, args.answeredCount, settings.accuracyPercent))
         screen.root.findViewById<View>(R.id.fractions_repeat).setOnClickListener {
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.fractionsResultFragment) {

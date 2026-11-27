@@ -23,6 +23,7 @@ class MultiplicationIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindExistingLogoNavigation(view, R.id.multiplicationIntroFragment)
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2ReadyButton.installButtonPressAnimation()
         binding.ncsV2ReadyButton.setOnClickListener {

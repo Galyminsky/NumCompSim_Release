@@ -11,6 +11,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import me.proton.jobforandroid.compositionofnumbers.presentation.MainActivity
 import org.junit.Assert.*
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
@@ -18,6 +20,12 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class DeferredArithmeticNavigationInstrumentedTest {
+    @Before
+    fun prepareRussianLanguage() = prepareRussianLanguageForUiTests()
+
+    @After
+    fun leaveDeterministicLanguageState() = prepareRussianLanguageForUiTests()
+
     @Test fun lessonTransitionWaitsForResumedViewAfterFeedback() =
         verifyDeferredTransition(R.id.ncsV2LessonSelectionFragment, R.id.welcomeFragment) { root ->
             assertTrue(root.findViewById<View>(R.id.ncs_v2_start_addition_button).performClick())

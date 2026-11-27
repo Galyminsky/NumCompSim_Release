@@ -252,13 +252,13 @@
                     android:orientation="horizontal"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                 android:foreground="?android:attr/selectableItemBackground">
+                 android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp">
                     <TextView
                         style="@style/TextAppearance.NcsV2.Action"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
-                        android:text="@string/ncs_v2_comparison_result_retry"
+                        android:text="@{success ? @string/ncs_v2_comparison_result_retry_success : @string/ncs_v2_comparison_result_retry}"
                         android:textColor="@color/ncs_v2_surface"
                     />
                     <TextView
@@ -285,7 +285,7 @@
                     android:text="@string/ncs_v2_comparison_result_choose_level"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_20"
-                 android:foreground="?android:attr/selectableItemBackground"/>
+                 android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp"/>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

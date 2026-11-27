@@ -114,14 +114,14 @@
                 android:orientation="vertical"
                 android:padding="20dp"
                 android:clipChildren="false"
-                android:clipToPadding="false"
+                android:clipToPadding="false" android:elevation="6dp"
             >
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/ncs_v2_nunito_sans_extrabold"
                     android:includeFontPadding="false"
-                    android:text="@string/ncs_v2_how_it_works"
+                    android:text="@string/ncs_v2_subtraction_rule_heading"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_14"
                     android:gravity="start"
@@ -225,7 +225,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/ncs_v2_nunito_semibold"
                             android:includeFontPadding="false"
-                            android:text="@string/ncs_v2_addends_instead"
+                            android:text="@string/ncs_v2_subtraction_rule_instruction_prefix"
                             android:textColor="@color/ncs_v2_ink"
                             android:textSize="@dimen/ncs_v2_text_17"
                             android:minHeight="22dp"
@@ -236,7 +236,7 @@
                             android:layout_marginStart="4dp"
                             android:fontFamily="@font/ncs_v2_nunito_black"
                             android:includeFontPadding="false"
-                            android:text="@string/ncs_v2_math_question_mark"
+                            android:text="@string/ncs_v2_subtraction_rule_instruction_marker"
                             android:textColor="@color/ncs_v2_arithmetic_subtract"
                             android:textSize="@dimen/ncs_v2_text_17"
                             android:minHeight="22dp"
@@ -247,7 +247,7 @@
                             android:layout_marginStart="4dp"
                             android:fontFamily="@font/ncs_v2_nunito_semibold"
                             android:includeFontPadding="false"
-                            android:text="@string/ncs_v2_addends_choose_correct"
+                            android:text="@string/ncs_v2_subtraction_rule_instruction_suffix"
                             android:textColor="@color/ncs_v2_ink"
                             android:textSize="@dimen/ncs_v2_text_17"
                             android:minHeight="22dp"
@@ -290,7 +290,7 @@
                     android:orientation="horizontal"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                 android:foreground="?android:attr/selectableItemBackground">
+                 android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp">
                     <TextView
                         style="@style/TextAppearance.NcsV2.Action"
                         android:layout_width="wrap_content"

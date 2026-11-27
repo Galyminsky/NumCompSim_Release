@@ -16,7 +16,6 @@
     <string name="equations_rules_title">Как играть</string>
     <string name="equations_rules_intro">Найди число вместо x.</string>
     <string name="equations_rules_goal">%1$d с · минимум %2$d ответов\nВерно не меньше %3$d%%</string>
-    <string name="equations_rules_common">Ответ — целое число от 0.\nИграй до конца времени.</string>
     <string name="equations_rules_label_test">СЛОЖЕНИЕ И ВЫЧИТАНИЕ</string>
     <string name="equations_rules_label_easy">УМНОЖЕНИЕ И ДЕЛЕНИЕ</string>
     <string name="equations_rules_label_normal">ДВА ДЕЙСТВИЯ</string>
@@ -29,15 +28,6 @@
     <string name="equations_rules_easy">Найди значение x.\nВведи только число.</string>
     <string name="equations_rules_normal">Решай по шагам.\nМожно использовать черновик.</string>
     <string name="equations_rules_hard">Найди x. Если нужно,\nрешай на бумаге.</string>
-    <string name="equations_rules_work_test">x = 5 − 2</string>
-    <string name="equations_rules_work_easy">x = 12÷3</string>
-    <string name="equations_rules_work_normal">x = (26−5)÷3</string>
-    <string name="equations_rules_work_hard">x = (24+6)÷3−4</string>
-    <string name="equations_rules_solution_test">x = 3</string>
-    <string name="equations_rules_solution_easy">x = 4</string>
-    <string name="equations_rules_solution_normal">x = 7</string>
-    <string name="equations_rules_solution_hard">x = 6</string>
-    <string name="equations_feedback_waiting">Выбери ответ</string>
     <string name="equations_feedback_correct">Верно!</string>
     <string name="equations_feedback_wrong">Пока неверно</string>
     <string name="equations_back_to_levels">К выбору сложности</string>
@@ -51,11 +41,9 @@
     <string name="equations_answer_description">Ответ x: %1$s</string>
     <string name="equations_time_left">Осталось</string>
     <string name="equations_elapsed">Доля истёкшего времени</string>
-    <string name="equations_statistics">%1$d ответов · %2$d верных</string>
-    <string name="equations_goal">Цель: %1$d ответов · %2$d%% верно</string>
+    <string name="equations_statistics">Ответов: %1$d · верных: %2$d</string>
+    <string name="equations_goal">Цель: ответов — %1$d · %2$d%% верно</string>
     <string name="equations_support">Решай спокойно, времени достаточно!</string>
-    <string name="equations_correct">✓ Верно! x = %1$d</string>
-    <string name="equations_wrong">Неверно! x = %1$d</string>
     <string name="equations_generation_error">Не удалось создать задание. Вернись к выбору сложности.</string>
     <string name="equations_restore_error">Не удалось восстановить игру. Вернись к выбору сложности.</string>
     <string name="equations_digit_0" translatable="false">0</string>
@@ -83,4 +71,18 @@
     <string name="equations_result_accuracy_status">Нужно %1$d%% · %2$s</string>
     <string name="equations_result_repeat_success">Повторить  →</string>
     <string name="equations_progress_save_error">Не удалось сохранить открытие уровня.</string>
+    <string name="equations_back">@string/fractions_back</string>
+    <string name="equations_feedback_correct_value">@string/equations_feedback_correct</string>
+    <string name="equations_feedback_wrong_symbol">@string/ncs_v2_exclamation</string>
+    <string name="equations_feedback_wrong_value">@string/equations_feedback_wrong</string>
+    <string name="equations_minimum_met_status">@string/fractions_goal_reached</string>
+    <string name="equations_result_accuracy_summary">@string/equations_result_accuracy_missing</string>
+    <string name="equations_rules_intro_easy">@string/equations_rules_intro</string>
+    <string name="equations_rules_intro_hard">@string/equations_rules_intro</string>
+    <string name="equations_rules_intro_normal">@string/equations_rules_intro</string>
+    <string name="equations_rules_title_easy">@string/equations_rules_title</string>
+    <string name="equations_rules_title_hard">@string/equations_rules_title</string>
+    <string name="equations_rules_title_normal">@string/equations_rules_title</string>
+    <string name="equations_rules_title_test">@string/equations_rules_title</string>
+    <string name="equations_submit_after_answer">@string/equations_submit</string>
 </resources>

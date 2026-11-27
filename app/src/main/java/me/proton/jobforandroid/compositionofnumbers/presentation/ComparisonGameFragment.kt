@@ -63,6 +63,12 @@ class ComparisonGameFragment : Fragment() {
         sounds = UiSoundPool(requireContext(), R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
         binding.ncsV2ComparisonGameBackButton.installButtonPressAnimation()
         val level = requireArguments().getSerializable(LEVEL_ARGUMENT) as ComparisonLevel
+        binding.ncsV2ComparisonGameTitle.setText(when (level) {
+            ComparisonLevel.TEST -> R.string.ncs_v2_comparison_question_test
+            ComparisonLevel.EASY -> R.string.ncs_v2_comparison_question_easy
+            ComparisonLevel.NORMAL -> R.string.ncs_v2_comparison_game_question
+            ComparisonLevel.HARD -> R.string.ncs_v2_comparison_question_hard
+        })
         val levelName = when (level) {
             ComparisonLevel.TEST -> R.string.ncs_v2_test_level
             ComparisonLevel.EASY -> R.string.ncs_v2_easy_level
@@ -171,7 +177,10 @@ class ComparisonGameFragment : Fragment() {
             button.isEnabled = true
         }
         binding.ncsV2ComparisonCorrectIndicator.visibility = View.GONE
-        binding.ncsV2ComparisonFeedbackText.setText(R.string.ncs_v2_comparison_game_hint)
+        binding.ncsV2ComparisonFeedbackText.setText(when (requireNotNull(session).level) {
+            ComparisonLevel.TEST, ComparisonLevel.EASY -> R.string.ncs_v2_comparison_game_hint_numbers
+            else -> R.string.ncs_v2_comparison_game_hint
+        })
         binding.ncsV2ComparisonFeedbackText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         binding.ncsV2ComparisonFeedbackText.setTextColor(requireContext().getColor(R.color.ncs_v2_primary))
         renderStats()
@@ -199,12 +208,30 @@ class ComparisonGameFragment : Fragment() {
         val correct = requireNotNull(requireNotNull(session).lastAnswerCorrect)
         binding.ncsV2ComparisonCorrectIndicator.apply {
             visibility = View.VISIBLE
-            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_exclamation)
+            setText(if (correct) R.string.ncs_v2_checkmark else R.string.ncs_v2_comparison_feedback_wrong_symbol)
             setBackgroundResource(if (correct) R.drawable.ncs_v2_indicator_success else R.drawable.ncs_v2_indicator_attention)
             setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
         }
+        val relation = "${question.left.value} ${signSymbol(correctSign)} ${question.right.value}"
+        val expression = listOf(question.left, question.right)
+            .filterIsInstance<ComparisonSide.Expression>()
+            .firstOrNull()
+        val feedbackText = when {
+            !correct -> String.format(
+                resources.configuration.locales[0],
+                getString(R.string.ncs_v2_comparison_feedback_wrong),
+                relation
+            )
+            expression != null -> String.format(
+                resources.configuration.locales[0],
+                getString(R.string.ncs_v2_comparison_feedback_correct_expression),
+                "${formatSide(expression)} = ${expression.value}",
+                relation
+            )
+            else -> getString(R.string.ncs_v2_comparison_feedback_correct_number)
+        }
         binding.ncsV2ComparisonFeedbackText.apply {
-            setText(if (correct) R.string.fractions_answer_correct else R.string.fractions_answer_wrong)
+            text = feedbackText
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setTextColor(requireContext().getColor(if (correct) R.color.ncs_v2_success else R.color.ncs_v2_warm_ink))
         }

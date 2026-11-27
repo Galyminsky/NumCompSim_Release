@@ -61,6 +61,17 @@ class ComparisonResultFragment : Fragment() {
         })
         binding.descriptionText = if (result.isSuccess) {
             getString(R.string.ncs_v2_comparison_result_success_description)
+        } else if (minimumAchieved) {
+            // Existing result values only: this branch changes the displayed explanation.
+            // Keep arguments 1/2 compatible with the original minimum/accuracy message;
+            // the approved KK wording also needs the actual answered count (argument 3).
+            String.format(
+                resources.configuration.locales[0],
+                getString(R.string.ncs_v2_comparison_result_failure_accuracy_dynamic),
+                settings.minimumAnswers,
+                settings.requiredAccuracyPercent,
+                result.answeredCount
+            )
         } else {
             getString(
                 R.string.ncs_v2_comparison_result_failure_dynamic,
@@ -68,14 +79,15 @@ class ComparisonResultFragment : Fragment() {
                 settings.requiredAccuracyPercent
             )
         }
-        binding.countText = "${result.correctCount} / ${result.answeredCount}"
+        binding.countText = getString(R.string.ncs_v2_comparison_result_count_display,
+            result.correctCount, result.answeredCount)
         binding.accuracyText = getString(R.string.ncs_v2_percentage, result.accuracyPercent)
         binding.minimumAchieved = minimumAchieved
         binding.accuracyAchieved = accuracyAchieved
         binding.minimumStatusText = getString(
             if (minimumAchieved) R.string.ncs_v2_comparison_result_minimum_met_dynamic
             else R.string.ncs_v2_comparison_result_minimum_missing_dynamic,
-            settings.minimumAnswers
+            settings.minimumAnswers, result.correctCount
         )
         binding.accuracyStatusText = getString(
             if (accuracyAchieved) R.string.ncs_v2_comparison_result_accuracy_met_dynamic

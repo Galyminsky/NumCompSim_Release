@@ -15,12 +15,20 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import me.proton.jobforandroid.compositionofnumbers.presentation.MainActivity
 import org.hamcrest.Matcher
+import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class FractionsCriticalFlowInstrumentedTest {
+    @Before
+    fun prepareRussianLanguage() = prepareRussianLanguageForUiTests()
+
+    @After
+    fun leaveDeterministicLanguageState() = prepareRussianLanguageForUiTests()
+
     @Test fun hubToRealTimeoutResultAndRepeatedEntry() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             onView(withId(R.id.ncs_v2_choose_lesson_button)).perform(click())
