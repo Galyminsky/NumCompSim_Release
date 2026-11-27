@@ -89,8 +89,9 @@ class GameFinishedFragment : Fragment() {
             val hasAccuracyGoal = accuracy >= requiredAccuracy
             failureDescription = when (arithmeticFailureReason(result)) {
                 ArithmeticFailureReason.COUNT -> getString(
-                    R.string.ncs_v2_result_failure_count_description,
-                    requiredCount, result.countOfRightAnswers
+                    if (accuracy == 100) R.string.ncs_v2_result_failure_count_perfect_description
+                    else R.string.ncs_v2_result_failure_count_description,
+                    requiredCount, result.countOfRightAnswers, requiredCount - result.countOfRightAnswers
                 )
                 ArithmeticFailureReason.ACCURACY -> getString(
                     R.string.ncs_v2_result_failure_accuracy_description,

@@ -95,4 +95,21 @@
     <string name="ncs_v2_comparison_feedback_wrong">@string/fractions_answer_wrong</string>
     <string name="ncs_v2_comparison_feedback_wrong_symbol">@string/ncs_v2_exclamation</string>
     <string name="ncs_v2_comparison_result_failure_accuracy_dynamic">@string/ncs_v2_comparison_result_failure_dynamic</string>
+    <string name="ncs_v2_hub_title">@string/ncs_v2_choose_lesson_title</string>
+    <string name="ncs_v2_arithmetic_question_easy">@string/ncs_v2_missing_number_question</string>
+    <string name="ncs_v2_arithmetic_question_normal">@string/ncs_v2_missing_number_question</string>
+    <string name="ncs_v2_arithmetic_question_hard">@string/ncs_v2_missing_number_question</string>
+    <string name="ncs_v2_comparison_question_test">@string/ncs_v2_comparison_game_question</string>
+    <string name="ncs_v2_comparison_question_easy">@string/ncs_v2_comparison_game_question</string>
+    <string name="ncs_v2_comparison_question_hard">@string/ncs_v2_comparison_game_question</string>
+    <string name="ncs_v2_comparison_game_hint_numbers">@string/ncs_v2_comparison_game_hint</string>
+    <string name="ncs_v2_comparison_result_retry_success">@string/ncs_v2_comparison_result_retry</string>
+    <string name="ncs_v2_result_failure_count_perfect_description">@string/ncs_v2_result_failure_count_description</string>
+    <string name="fractions_repeat_success">@string/fractions_repeat</string>
+    <string name="fractions_hint_reduction_other">@string/fractions_answer_hint</string>
+    <string name="fractions_result_minimum_with_correct">@string/fractions_count_status</string>
+    <string name="equations_result_minimum_with_correct">@string/equations_result_minimum</string>
+    <string name="equations_result_count_display">@string/equations_result_count</string>
+    <string name="fractions_result_count_display">@string/fractions_result_count</string>
+    <string name="ncs_v2_comparison_result_count_display">%1$d / %2$d</string>
 </resources>

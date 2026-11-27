@@ -71,6 +71,12 @@ class GameFragment : Fragment() {
         binding.ncsV2GameBackButton.installButtonPressAnimation()
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
+        binding.ncsV2ArithmeticGameTitle.setText(when (viewModel.level) {
+            Level.TEST -> R.string.ncs_v2_missing_number_question
+            Level.EASY -> R.string.ncs_v2_arithmetic_question_easy
+            Level.NORMAL -> R.string.ncs_v2_arithmetic_question_normal
+            Level.HARD -> R.string.ncs_v2_arithmetic_question_hard
+        })
         binding.levelContext = getString(
             R.string.ncs_v2_game_level_context,
             getString(levelNameResId(viewModel.level)),

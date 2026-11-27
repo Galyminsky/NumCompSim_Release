@@ -239,7 +239,7 @@ class FractionsGameFragment : Fragment() {
             is FractionExercise.Add -> if (exercise.left.denominator == exercise.right.denominator)
                 R.string.fractions_hint_addition_equal_denominators else R.string.fractions_answer_hint
             is FractionExercise.Reduce -> if (exercise.source.denominator / exercise.correctAnswer.value.denominator == 2)
-                R.string.fractions_hint_reduction_by_two else R.string.fractions_answer_hint
+                R.string.fractions_hint_reduction_by_two else R.string.fractions_hint_reduction_other
             is FractionExercise.ToMixedNumber -> if (exercise.source.numerator == 7 && exercise.source.denominator == 3)
                 R.string.fractions_hint_mixed_seven_thirds else R.string.fractions_answer_hint
             is FractionExercise.Subtract -> R.string.fractions_answer_hint

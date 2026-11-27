@@ -258,7 +258,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
-                        android:text="@string/ncs_v2_comparison_result_retry"
+                        android:text="@{success ? @string/ncs_v2_comparison_result_retry_success : @string/ncs_v2_comparison_result_retry}"
                         android:textColor="@color/ncs_v2_surface"
                     />
                     <TextView
