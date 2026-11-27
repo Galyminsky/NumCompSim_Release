@@ -1,85 +1,270 @@
-<?xml
-    version="1.0"
-    encoding="utf-8"
-?>
-<LinearLayout
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="@drawable/ncs_v2_panel"
-    android:orientation="vertical"
-    android:padding="@dimen/ncs_v2_space_16"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="@dimen/ncs_v2_space_16"
+    android:paddingBottom="@dimen/ncs_v2_space_16"
     android:clipChildren="false"
     android:clipToPadding="false"
->
-    <LinearLayout
-        android:layout_width="match_parent"
+    android:accessibilityPaneTitle="@string/ncs_v2_about_title">
+
+    <TextView
+        android:id="@+id/ncs_v2_document_back_button"
+        style="@style/NcsV2.View.TouchTarget"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-    >
-        <TextView
-            android:id="@+id/ncs_v2_privacy_tab"
-            style="@style/NcsV2.View.TouchTarget"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="@font/ncs_v2_nunito_sans_bold"
-            android:gravity="center"
-            android:padding="@dimen/ncs_v2_space_8"
-            android:text="@string/ncs_v2_privacy_policy_title"
-            android:textColor="@color/ncs_v2_primary"
-            android:textSize="@dimen/ncs_v2_text_14"
-         android:foreground="?android:attr/selectableItemBackground"/>
-        <TextView
-            android:id="@+id/ncs_v2_terms_tab"
-            style="@style/NcsV2.View.TouchTarget"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="@font/ncs_v2_nunito_sans_bold"
-            android:gravity="center"
-            android:padding="@dimen/ncs_v2_space_8"
-            android:text="@string/ncs_v2_terms_title"
-            android:textColor="@color/ncs_v2_muted"
-            android:textSize="@dimen/ncs_v2_text_14"
-         android:foreground="?android:attr/selectableItemBackground"/>
-    </LinearLayout>
+        android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+        android:gravity="start|center_vertical"
+        android:text="@string/ncs_v2_back"
+        android:textColor="@color/ncs_v2_primary"
+        android:textSize="@dimen/ncs_v2_text_15"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/ncs_v2_document_scroll"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintVertical_bias="0" />
+
     <ScrollView
         android:id="@+id/ncs_v2_document_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="@dimen/ncs_v2_space_12"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:fillViewport="false"
         android:overScrollMode="ifContentScrolls"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:scrollbars="none"
-     android:clipToOutline="true" android:outlineProvider="bounds">
-        <TextView
-            android:id="@+id/ncs_v2_document_body"
+        android:scrollbars="vertical"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintVertical_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ncs_v2_document_back_button"
+        app:layout_constraintBottom_toTopOf="@id/ncs_v2_document_close_button">
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
-            android:lineSpacingMultiplier="1.3"
-            android:paddingBottom="@dimen/ncs_v2_space_12"
-            android:textColor="@color/ncs_v2_ink"
-            android:textSize="14sp"
-            android:paddingTop="@dimen/ncs_v2_space_12"
-        />
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:id="@+id/ncs_v2_about_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:accessibilityHeading="true"
+                    android:text="@string/ncs_v2_about_title"
+                    android:textSize="25sp"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_8"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_brand"
+                    android:textSize="23sp"
+                    android:textColor="@color/ncs_v2_ink"
+                    android:id="@+id/ncs_v2_about_brand"
+                    android:hyphenationFrequency="none"
+                    android:breakStrategy="simple" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_subtitle"
+                    android:textSize="@dimen/ncs_v2_text_19"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_8"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_regular"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_description"
+                    android:textSize="@dimen/ncs_v2_text_15"
+                    android:textColor="@color/ncs_v2_ink" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/ncs_v2_space_12"
+                    android:layout_marginBottom="@dimen/ncs_v2_space_12"
+                    android:background="@color/ncs_v2_border"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:accessibilityHeading="true"
+                    android:text="@string/ncs_v2_about_consultants"
+                    android:textSize="@dimen/ncs_v2_text_19"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_12"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_first_name"
+                    android:textSize="@dimen/ncs_v2_text_17"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_first_role"
+                    android:textSize="@dimen/ncs_v2_text_14"
+                    android:textColor="@color/ncs_v2_primary"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_regular"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_first_contribution"
+                    android:textSize="@dimen/ncs_v2_text_14"
+                    android:textColor="@color/ncs_v2_muted" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_12"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_second_name"
+                    android:textSize="@dimen/ncs_v2_text_17"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_second_role"
+                    android:textSize="@dimen/ncs_v2_text_14"
+                    android:textColor="@color/ncs_v2_primary"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_regular"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_teacher_second_contribution"
+                    android:textSize="@dimen/ncs_v2_text_14"
+                    android:textColor="@color/ncs_v2_muted" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/ncs_v2_space_12"
+                    android:layout_marginBottom="@dimen/ncs_v2_space_12"
+                    android:background="@color/ncs_v2_border"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="start"
+                    android:accessibilityHeading="true"
+                    android:text="@string/ncs_v2_about_development"
+                    android:textSize="@dimen/ncs_v2_text_13"
+                    android:textColor="@color/ncs_v2_muted"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_regular" />
+                <TextView
+                    style="@style/TextAppearance.NcsV2.ExtraBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:gravity="start"
+                    android:text="@string/ncs_v2_about_developer"
+                    android:textSize="@dimen/ncs_v2_text_16"
+                    android:textColor="@color/ncs_v2_ink" />
+                <TextView
+                    android:id="@+id/ncs_v2_about_version"
+                    style="@style/TextAppearance.NcsV2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ncs_v2_space_4"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_regular"
+                    android:gravity="start"
+                    android:textColor="@color/ncs_v2_muted"
+                    android:textSize="@dimen/ncs_v2_text_13" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/ncs_v2_space_12"
+                    android:layout_marginBottom="@dimen/ncs_v2_space_12"
+                    android:background="@color/ncs_v2_border"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    android:id="@+id/ncs_v2_privacy_tab"
+                    style="@style/NcsV2.View.TouchTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/ncs_v2_privacy_policy_title"
+                    android:textColor="@color/ncs_v2_primary"
+                    android:textSize="@dimen/ncs_v2_text_15"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="0dp"
+                    android:includeFontPadding="false" />
+                <TextView
+                    android:id="@+id/ncs_v2_terms_tab"
+                    style="@style/NcsV2.View.TouchTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ncs_v2_nunito_sans_bold"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/ncs_v2_terms_title"
+                    android:textColor="@color/ncs_v2_primary"
+                    android:textSize="@dimen/ncs_v2_text_15"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="0dp"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/ncs_v2_document_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
+                android:lineSpacingMultiplier="1.3"
+                android:paddingTop="@dimen/ncs_v2_space_12"
+                android:paddingBottom="@dimen/ncs_v2_space_12"
+                android:gravity="start"
+                android:textColor="@color/ncs_v2_ink"
+                android:textSize="@dimen/ncs_v2_text_14"
+                android:visibility="gone" />
+        </FrameLayout>
     </ScrollView>
+
     <TextView
         android:id="@+id/ncs_v2_document_close_button"
         style="@style/NcsV2.View.Action"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/ncs_v2_button_height"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/ncs_v2_space_12"
+        android:padding="@dimen/ncs_v2_space_12"
         android:background="@drawable/ncs_v2_primary_button"
         android:clickable="true"
         android:focusable="true"
@@ -88,5 +273,10 @@
         android:text="@string/ncs_v2_document_close"
         android:textColor="@color/ncs_v2_surface"
         android:textSize="@dimen/ncs_v2_text_20"
-     android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp"/>
-</LinearLayout>
+        android:foreground="?android:attr/selectableItemBackground"
+        android:elevation="6dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ncs_v2_document_scroll"
+        app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>
