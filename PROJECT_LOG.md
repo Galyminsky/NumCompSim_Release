@@ -6316,3 +6316,58 @@ Listener и два именованных Handler callbacks снимаются �
 Из default/RU/EN/KK удалены только строки equations_rules_common, equations_rules_work_{test,easy,normal,hard}, equations_rules_solution_{test,easy,normal,hard}, equations_feedback_waiting, equations_correct, equations_wrong и ncs_v2_hub_coming_soon. Файлы локализаций целиком не удалялись. Лицензионные тексты шрифтов, ресурс progress_answers, drawable/ncs_v2_hub_future_card.xml и остальные элементы вне согласованного списка сохранены.
 
 Проверка ограничена поиском ссылок, разбором XML, diff и контролем состава изменений. Инструментальные тесты не изменялись. Предупреждения Lint не исправлялись; сборка, тесты, commit и push не выполнялись по указанию пользователя.
+
+
+## 2026-11-27 — Применение проверенного PNG-сжатия без потерь
+
+Сжатие из Raster Audit применено к 33 PNG в res/drawable-nodpi и res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}. Общий размер исходных файлов: 21727730 байт; после: 20327444 байт; экономия: 1400286 байт (6.44%). Это экономия исходных ресурсов, не измерение размера APK/AAB.
+
+Для каждого файла кандидат сначала подготовлен вне репозитория и проверен до замены. Полностью совпали все декодированные RGBA-байты, включая alpha и RGB полностью прозрачных пикселей; сохранены разрешение и все исходные PNG-чанки вне IDAT (включая цветовые метаданные). Прозрачные поля, пропорции, имена, формат PNG и расположение ресурсов сохранены. После записи каждый файл повторно сверен с исходной резервной копией по RGBA, размерам и метаданным; записанные байты совпали с проверенным кандидатом.
+
+Изменены только:
+- app/src/main/res/drawable-nodpi/decor_algebra_expression.png
+- app/src/main/res/drawable-nodpi/decor_comparison.png
+- app/src/main/res/drawable-nodpi/decor_equation_add.png
+- app/src/main/res/drawable-nodpi/decor_equation_solution.png
+- app/src/main/res/drawable-nodpi/decor_equation_subtract.png
+- app/src/main/res/drawable-nodpi/decor_math_tools.png
+- app/src/main/res/drawable-nodpi/decor_multiply_divide.png
+- app/src/main/res/drawable-nodpi/decor_plus_minus.png
+- app/src/main/res/drawable-nodpi/logo_schetenot.png
+- app/src/main/res/drawable-nodpi/raccoon_failure.png
+- app/src/main/res/drawable-nodpi/raccoon_fractions.png
+- app/src/main/res/drawable-nodpi/raccoon_happy.png
+- app/src/main/res/drawable-nodpi/raccoon_levels.png
+- app/src/main/res/drawable-nodpi/raccoon_math.png
+- app/src/main/res/drawable-nodpi/raccoon_success.png
+- app/src/main/res/drawable-nodpi/raccoon_thinking.png
+- app/src/main/res/drawable-nodpi/raccoon_timer.png
+- app/src/main/res/drawable-nodpi/raccoon_welcome.png
+- app/src/main/res/mipmap-hdpi/ic_launcher.png
+- app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+- app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+- app/src/main/res/mipmap-mdpi/ic_launcher.png
+- app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+- app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+- app/src/main/res/mipmap-xhdpi/ic_launcher.png
+- app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+- app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+- app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+- app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+- app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+- app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+- app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+- app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+
+Кроме перечисленных PNG изменена только эта запись PROJECT_LOG.md. XML, Kotlin, Gradle, Manifest, игровые данные и тестовые исходники не изменялись. Инструменты, резервные копии и временные файлы находятся вне репозитория. Разрешение не уменьшалось, квантование палитры и удаление метаданных не применялись. Сборка, тесты, commit и push не выполнялись по указанию пользователя.
+
+
+## 2026-11-27 — Уменьшение логотипа до 384×384 px
+
+Перед изменением повторно проверены все ссылки на logo_schetenot, включения ncs_v2_brand_header/ncs_v2_fractions_brand и код взаимодействия с логотипом. Единственный ImageView ресурса имеет фиксированный размер 72×72 dp и scaleType=fitCenter; превышающих этот размер использований и увеличивающих масштаб преобразований не найдено.
+
+Только app/src/main/res/drawable-nodpi/logo_schetenot.png уменьшен с 1254×1254 до 384×384 px фильтром Lanczos с корректной обработкой alpha. Ресэмплирована вся канва без crop/trim, поэтому размещение и относительные прозрачные поля сохранены с точностью растровой фильтрации. Формат PNG/RGBA, пропорция 1:1, имя и каталог сохранены. Все исходные PNG-чанки кроме IHDR (изменены только размеры) и IDAT сохранены побайтно, включая pHYs, sRGB, gAMA и tEXt; преобразование цветового пространства и квантование не применялись.
+
+Вес непосредственно перед этим изменением (после прежнего lossless-сжатия): 1373006 байт; после: 190479 байт; экономия: 1182527 байт (86.13%). Расчёт ARGB_8888 без служебных накладных расходов: 1254×1254×4 = 6290064 байт (5.999 МиБ); 384×384×4 = 589824 байт (0.562 МиБ); снижение 5700240 байт (90.62%).
+
+Кандидат подготовлен вне репозитория; проверены размеры, alpha, неизменность метаданных и соответствие записанных RGBA-пикселей результату Lanczos. Это уменьшение разрешения, а не попиксельно идентичное исходнику сжатие. Другие изображения, XML, Kotlin, Gradle и Manifest не изменялись; предыдущие изменения сохранены. Кроме PNG дополнена только эта запись PROJECT_LOG.md. Сборка, тесты, commit и push не выполнялись по указанию пользователя.
