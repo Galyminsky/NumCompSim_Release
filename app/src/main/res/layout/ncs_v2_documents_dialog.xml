@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/ncs_v2_nunito_sans_bold"
         android:gravity="start|center_vertical"
-        android:text="@string/ncs_v2_back"
+        android:text="@string/fractions_back"
         android:textColor="@color/ncs_v2_primary"
         android:textSize="@dimen/ncs_v2_text_15"
         android:foreground="?android:attr/selectableItemBackground"
