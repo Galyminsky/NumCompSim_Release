@@ -570,4 +570,6 @@
     <string name="ncs_v2_about_development">Developed by</string>
     <string name="ncs_v2_about_developer">GALYAMINSKY</string>
     <string name="ncs_v2_about_version">Version %1$s</string>
+    <string name="ncs_v2_logo_return_to_hub">Return to the main hub</string>
+    <string name="ncs_v2_logo_open_welcome">Open the welcome screen</string>
 </resources>

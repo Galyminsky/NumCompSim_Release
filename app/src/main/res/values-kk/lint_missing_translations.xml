@@ -27,7 +27,7 @@
     <string name="equations_rules_example_hard">3 × (x + 4) = 27</string>
     <string name="equations_rules_test">x мәнін тап.\nЖауапты пернетақтадан енгіз.</string>
     <string name="equations_rules_easy">x мәнін тап.\nТек санды енгіз.</string>
-    <string name="equations_rules_normal">Қадамдап шеш.\nҚара қағазды қолдануға болады.</string>
+    <string name="equations_rules_normal">Қадамдап шеш.\nҚаралама қағазды қолдануға болады.</string>
     <string name="equations_rules_hard">x мәнін тап. Қажет болса,\nқағазға жазып шеш.</string>
     <string name="equations_rules_work_test">x = 5 − 2</string>
     <string name="equations_rules_work_easy">x = 12÷3</string>

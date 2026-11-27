@@ -51,8 +51,8 @@
     <string name="equations_answer_description">Ответ x: %1$s</string>
     <string name="equations_time_left">Осталось</string>
     <string name="equations_elapsed">Доля истёкшего времени</string>
-    <string name="equations_statistics">%1$d ответов · %2$d верных</string>
-    <string name="equations_goal">Цель: %1$d ответов · %2$d%% верно</string>
+    <string name="equations_statistics">Ответов: %1$d · верных: %2$d</string>
+    <string name="equations_goal">Цель: ответов — %1$d · %2$d%% верно</string>
     <string name="equations_support">Решай спокойно, времени достаточно!</string>
     <string name="equations_correct">✓ Верно! x = %1$d</string>
     <string name="equations_wrong">Неверно! x = %1$d</string>

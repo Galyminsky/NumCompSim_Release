@@ -126,4 +126,6 @@
     <string name="ncs_v2_about_developer">GALYAMINSKY</string>
     <string name="ncs_v2_about_version">Версия %1$s</string>
     <string name="ncs_v2_about_subtitle">Математика для детей</string>
+    <string name="ncs_v2_logo_return_to_hub">Вернуться на главный хаб</string>
+    <string name="ncs_v2_logo_open_welcome">Открыть экран приветствия</string>
 </resources>

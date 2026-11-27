@@ -297,7 +297,7 @@
     >%1$d верный ответ</string>
     <string
         name="ncs_v2_correct_answers_plural"
-    >%1$d верных ответов</string>
+    >Верных ответов: %1$d</string>
     <string
         name="ncs_v2_required_minimum"
     >Нужно минимум %1$d</string>
