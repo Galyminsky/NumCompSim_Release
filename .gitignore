@@ -9,3 +9,19 @@
 .cxx
 local.properties
 /FRACTIONS_SPEC.md
+# Local documentation
+/PROJECT_LOG.md
+/SCREENS.md
+/README.md
+/*.md
+
+# Diagnostic files
+/*.log
+/*_log.txt
+/diagnostics/
+
+# Design assets
+/figma_assets/
+
+# Generated release artifacts
+/app/release/
