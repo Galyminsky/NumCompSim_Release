@@ -65,7 +65,7 @@ class ComparisonSessionDataSourceTest {
             val settings = repository.getGameSettings(level)
             val maximum = settings.maxSumValue
             val questions = listOf(
-                repository.generateQuestion(maximum, 6),
+                repository.generateQuestion(level, 6),
                 repository.generateSubtractionQuestion(maximum, 6),
                 repository.generateMultiplicationQuestion(level, 6),
                 repository.generateDivisionQuestion(level, 6)

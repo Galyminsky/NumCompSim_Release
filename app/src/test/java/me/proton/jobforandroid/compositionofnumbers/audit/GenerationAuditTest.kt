@@ -83,7 +83,6 @@ private class GenerationAudit {
     private fun arithmetic(run: Int, level: Level, operation: Question.Operation) {
         val g = group("arithmetic", level.name, operation.name, run, ARITHMETIC_COUNT, "window_30_last_20")
         val generator = GenerateQuestionUseCase(GameRepositoryImpl)
-        val settings = GameRepositoryImpl.getGameSettings(level)
         val pool = arithmeticFacts.getOrPut(level.name) { HashSet() }
         (1..6).forEach { g.zero("options.correct_position", it.toString()) }
         if (operation == Question.Operation.MULTIPLICATION || operation == Question.Operation.DIVISION) {
@@ -97,7 +96,7 @@ private class GenerationAudit {
             g.attemptedQuestions++
             val q = g.generate("question_ns", "attempt=${index + 1}") {
                 when (operation) {
-                    Question.Operation.ADDITION -> generator(settings.maxSumValue)
+                    Question.Operation.ADDITION -> generator(level)
                     Question.Operation.SUBTRACTION -> generator.generateSubtraction(level)
                     Question.Operation.MULTIPLICATION -> generator.generateMultiplication(level)
                     Question.Operation.DIVISION -> generator.generateDivision(level)

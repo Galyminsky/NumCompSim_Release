@@ -8,13 +8,48 @@ import kotlin.random.Random
 
 object GameRepositoryImpl: GameRepository  {
 
-    override fun generateQuestion(maxSumValue: Int, countOfOptions: Int): Question {
+    private enum class AdditionCategory { ZERO, ONE, BASIC }
+
+    // Ordered pairs: (a, b) and (b, a) remain separate candidates. No session history.
+    private val additionPairsByLevel by lazy {
+        Level.entries.associateWith { level ->
+            val maximum = getGameSettings(level).maxSumValue
+            buildList {
+                for (first in 0..maximum) {
+                    for (second in 0..(maximum - first)) add(first to second)
+                }
+            }.groupBy { (first, second) ->
+                when {
+                    first == 0 || second == 0 -> AdditionCategory.ZERO
+                    first == 1 || second == 1 -> AdditionCategory.ONE
+                    else -> AdditionCategory.BASIC
+                }
+            }
+        }
+    }
+
+    override fun generateQuestion(level: Level, countOfOptions: Int): Question =
+        generateQuestion(level, countOfOptions, Random.Default)
+
+    /** Controls only addition selection; answer options retain their existing implementation. */
+    internal fun generateQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+        val maxSumValue = getGameSettings(level).maxSumValue
         validateRange(maxSumValue, countOfOptions)
 
-        val sum = Random.nextLong(maxSumValue.toLong() + 1).toInt()
-        val visibleNumber = Random.nextLong(sum.toLong() + 1).toInt()
-        val rightAnswer = sum - visibleNumber
-        return Question(sum, visibleNumber, generateOptions(maxSumValue, countOfOptions, rightAnswer))
+        val (zeroPercent, onePercent) = when (level) {
+            Level.TEST -> 30 to 30
+            Level.EASY -> 15 to 20
+            Level.NORMAL -> 10 to 15
+            Level.HARD -> 5 to 10
+        }
+        val roll = random.nextInt(100)
+        val category = when {
+            roll < zeroPercent -> AdditionCategory.ZERO
+            roll < zeroPercent + onePercent -> AdditionCategory.ONE
+            else -> AdditionCategory.BASIC
+        }
+        val (first, second) = additionPairsByLevel.getValue(level).getValue(category).random(random)
+        return Question(first + second, first, generateOptions(maxSumValue, countOfOptions, second))
     }
 
     override fun generateSubtractionQuestion(maxValue: Int, countOfOptions: Int): Question {

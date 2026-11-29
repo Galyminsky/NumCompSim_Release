@@ -6,7 +6,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
 
 interface GameRepository {
     fun generateQuestion(
-        maxSumValue: Int,
+        level: Level,
         countOfOptions: Int
     ): Question
     fun generateSubtractionQuestion(

@@ -158,7 +158,7 @@ class GameViewModel(
 
     private fun generateQuestion() {
         _question.value = when (operation) {
-            Question.Operation.ADDITION -> generateQuestionUseCase(gameSettings.maxSumValue)
+            Question.Operation.ADDITION -> generateQuestionUseCase(level)
             Question.Operation.SUBTRACTION -> generateQuestionUseCase.generateSubtraction(level)
             Question.Operation.MULTIPLICATION -> generateQuestionUseCase.generateMultiplication(level)
             Question.Operation.DIVISION -> generateQuestionUseCase.generateDivision(level)

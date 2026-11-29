@@ -7,8 +7,8 @@ import me.proton.jobforandroid.compositionofnumbers.domain.repository.GameReposi
 class GenerateQuestionUseCase(
     private val repository: GameRepository
 ) {
-    operator fun invoke(maxSumValue: Int): Question {
-        return repository.generateQuestion(maxSumValue, COUNT_OF_OPTIONS)
+    operator fun invoke(level: Level): Question {
+        return repository.generateQuestion(level, COUNT_OF_OPTIONS)
     }
     fun generateSubtraction(level: Level): Question {
         val maxValue = repository.getGameSettings(level).maxSumValue

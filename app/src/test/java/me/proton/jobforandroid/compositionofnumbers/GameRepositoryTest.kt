@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class GameRepositoryTest {
     private val getSettings = GetGameSettingsUseCase(GameRepositoryImpl)
@@ -66,12 +67,13 @@ class GameRepositoryTest {
     }
 
     @Test
-    fun generateUseCasePassesEachLevelMaximumAndRequestsSixOptions() {
+    fun generateUseCasePassesAdditionLevelAndPreservesOtherOperationArguments() {
         val calls = mutableListOf<Pair<Int, Int>>()
+        val additionCalls = mutableListOf<Pair<Level, Int>>()
         val repository = object : GameRepository {
             override fun getGameSettings(level: Level): GameSettings = GameRepositoryImpl.getGameSettings(level)
-            override fun generateQuestion(maxSumValue: Int, countOfOptions: Int): Question {
-                calls += maxSumValue to countOfOptions
+            override fun generateQuestion(level: Level, countOfOptions: Int): Question {
+                additionCalls += level to countOfOptions
                 return Question(0, 0, listOf(0, 1, 2, 3, 4, 5))
             }
             override fun generateSubtractionQuestion(maxValue: Int, countOfOptions: Int): Question {
@@ -92,10 +94,10 @@ class GameRepositoryTest {
         }
         val useCase = GenerateQuestionUseCase(repository)
         for (level in Level.entries) {
-            assertEquals(6, useCase(getSettings(level).maxSumValue).options.size)
+            assertEquals(6, useCase(level).options.size)
         }
-        assertEquals(listOf(10 to 6, 10 to 6, 20 to 6, 30 to 6), calls)
-        calls.clear()
+        assertEquals(Level.entries.map { it to 6 }, additionCalls)
+        assertTrue(calls.isEmpty())
         for (level in Level.entries) {
             assertEquals(Question.Operation.SUBTRACTION, useCase.generateSubtraction(level).operation)
         }
@@ -322,7 +324,7 @@ class GameRepositoryTest {
         for (level in Level.entries) {
             val maximum = getSettings(level).maxSumValue
             repeat(100) {
-                val question = generateQuestion(maximum)
+                val question = generateQuestion(level)
                 assertEquals(Question.Operation.ADDITION, question.operation)
                 assertEquals(Question.UnknownPosition.SECOND_OPERAND, question.unknownPosition)
                 assertTrue("$level: sum=${question.sum}", question.sum in 0..maximum)
@@ -439,45 +441,149 @@ class GameRepositoryTest {
     }
 
     @Test
-    fun smallestRangeSupportingSixOptionsTerminates() {
-        val singleOption = GameRepositoryImpl.generateQuestion(5, 1)
-        assertEquals(listOf(singleOption.rightAnswer), singleOption.options)
-
-        repeat(100) {
-            val question = GameRepositoryImpl.generateQuestion(5, 6)
-            assertTrue(question.sum in 0..5)
-            assertTrue(question.visibleNumber in 0..question.sum)
-            assertEquals(question.sum, question.visibleNumber + question.rightAnswer)
-            assertEquals(6, question.options.toSet().size)
-            assertEquals((0..5).toSet(), question.options.toSet())
-            assertTrue(question.rightAnswer in question.options)
+    fun additionPreservesSingleOptionAndFullOptionRangeSupport() {
+        for (level in Level.entries) {
+            val maximum = getSettings(level).maxSumValue
+            val singleOption = GameRepositoryImpl.generateQuestion(level, 1)
+            assertEquals(listOf(singleOption.rightAnswer), singleOption.options)
+            val fullOptions = GameRepositoryImpl.generateQuestion(level, maximum + 1)
+            assertEquals((0..maximum).toSet(), fullOptions.options.toSet())
+            assertEquals(maximum + 1, fullOptions.options.size)
         }
     }
 
     @Test
-    fun largestSupportedMaximumDoesNotOverflow() {
-        val maximum = Int.MAX_VALUE - 1
-        val question = GameRepositoryImpl.generateQuestion(maximum, 6)
-        assertTrue(question.sum in 0..maximum)
-        assertTrue(question.visibleNumber in 0..question.sum)
-        assertEquals(question.sum, question.visibleNumber + question.rightAnswer)
-        assertEquals(6, question.options.toSet().size)
-        assertTrue(question.options.all { it in 0..maximum })
-    }
-
-    @Test
-    fun invalidMaximumsAndOptionCountsAreRejected() {
-        for (maximum in listOf(-1, 0, 4, Int.MAX_VALUE)) {
-            val error = assertThrows(IllegalArgumentException::class.java) {
-                GameRepositoryImpl.generateQuestion(maximum, 6)
+    fun additionCategoriesPartitionAllAllowedOrderedPairsAndEveryPairIsReachable() {
+        for (level in Level.entries) {
+            val maximum = getSettings(level).maxSumValue
+            val expected = buildSet {
+                for (first in 0..maximum) for (second in 0..maximum) {
+                    if (first + second <= maximum) add(first to second)
+                }
             }
-            assertTrue(error.message?.contains("maxSumValue") == true)
+            // Predicates below are independent of the repository's private category enum/pools.
+            val categories = expected.groupBy { (first, second) -> additionCategory(first, second) }
+            assertEquals(setOf("ZERO", "ONE", "BASIC"), categories.keys)
+            val rolls = additionPercentages.getValue(level).let { (zero, one, _) ->
+                mapOf("ZERO" to 0, "ONE" to zero, "BASIC" to zero + one)
+            }
+            val allSeen = mutableSetOf<Pair<Int, Int>>()
+            for ((category, pairs) in categories) {
+                val seen = mutableSetOf<Pair<Int, Int>>()
+                // Exhaust every uniform index once: no coupon-collector/flaky coverage check.
+                for (index in pairs.indices) {
+                    val question = GameRepositoryImpl.generateQuestion(level, 6,
+                        additionDraws(rolls.getValue(category), index, pairs.size))
+                    val pair = question.firstOperand to question.secondOperand
+                    assertEquals(category, additionCategory(pair.first, pair.second))
+                    assertTrue(question.result in 0..maximum)
+                    assertEquals(pair.first + pair.second, question.result)
+                    assertEquals(pair.second, question.rightAnswer)
+                    assertEquals(Question.Operation.ADDITION, question.operation)
+                    assertEquals(Question.UnknownPosition.SECOND_OPERAND, question.unknownPosition)
+                    assertEquals(6, question.options.size)
+                    assertEquals(6, question.options.toSet().size)
+                    assertEquals(1, question.options.count { it == pair.second })
+                    assertTrue(question.options.all { it in 0..maximum })
+                    assertTrue("$level/$category index=$index returned the same pair twice", seen.add(pair))
+                }
+                assertEquals("$level/$category", pairs.toSet(), seen)
+                allSeen.addAll(seen)
+            }
+            assertEquals(expected, allSeen)
         }
-        for (count in listOf(0, 7)) {
+    }
+
+    @Test
+    fun additionPercentageBoundariesUseLevelEvenWhenMaximumsMatch() {
+        assertEquals(getSettings(Level.TEST).maxSumValue, getSettings(Level.EASY).maxSumValue)
+        for (level in Level.entries) {
+            val counts = mutableMapOf("ZERO" to 0, "ONE" to 0, "BASIC" to 0)
+            val maximum = getSettings(level).maxSumValue
+            val categorySizes = buildList {
+                for (first in 0..maximum) for (second in 0..(maximum - first)) {
+                    add(additionCategory(first, second))
+                }
+            }.groupingBy { it }.eachCount()
+            val (zero, one, basic) = additionPercentages.getValue(level)
+            for (roll in 0 until 100) {
+                val expected = when {
+                    roll < zero -> "ZERO"
+                    roll < zero + one -> "ONE"
+                    else -> "BASIC"
+                }
+                val question = GameRepositoryImpl.generateQuestion(level, 6,
+                    additionDraws(roll, 0, categorySizes.getValue(expected)))
+                val actual = additionCategory(question.firstOperand, question.secondOperand)
+                assertEquals("$level roll=$roll", expected, actual)
+                counts[actual] = counts.getValue(actual) + 1
+            }
+            assertEquals(mapOf("ZERO" to zero, "ONE" to one, "BASIC" to basic), counts)
+        }
+    }
+
+    @Test
+    fun additionCategoryFrequenciesStayWithinTwoPercentagePointsForTwentyThousandQuestionsPerLevel() {
+        for (level in Level.entries) {
+            val random = Random(5100 + level.ordinal)
+            val counts = mutableMapOf("ZERO" to 0, "ONE" to 0, "BASIC" to 0)
+            repeat(20_000) {
+                val question = GameRepositoryImpl.generateQuestion(level, 6, random)
+                val category = additionCategory(question.firstOperand, question.secondOperand)
+                counts[category] = counts.getValue(category) + 1
+            }
+            val (zero, one, basic) = additionPercentages.getValue(level)
+            for ((category, expectedPercent) in mapOf("ZERO" to zero, "ONE" to one, "BASIC" to basic)) {
+                val actualPercent = counts.getValue(category) * 100.0 / 20_000
+                assertEquals("$level/$category: count=${counts.getValue(category)} of 20000",
+                    expectedPercent.toDouble(), actualPercent, 2.0)
+            }
+        }
+    }
+
+    @Test
+    fun additionRejectsInvalidOptionCountsForEveryLevel() {
+        for (level in Level.entries) for (count in listOf(0, getSettings(level).maxSumValue + 2)) {
             val error = assertThrows(IllegalArgumentException::class.java) {
-                GameRepositoryImpl.generateQuestion(5, count)
+                GameRepositoryImpl.generateQuestion(level, count)
             }
             assertTrue(error.message?.contains("countOfOptions") == true)
+        }
+    }
+
+    private val additionPercentages = mapOf(
+        Level.TEST to Triple(30, 30, 40),
+        Level.EASY to Triple(15, 20, 65),
+        Level.NORMAL to Triple(10, 15, 75),
+        Level.HARD to Triple(5, 10, 85)
+    )
+
+    private fun additionCategory(first: Int, second: Int): String {
+        val zero = first == 0 || second == 0
+        val one = first > 0 && second > 0 && (first == 1 || second == 1)
+        val basic = first > 1 && second > 1
+        assertEquals("Categories must be exhaustive and mutually exclusive for ($first,$second)",
+            1, listOf(zero, one, basic).count { it })
+        return when {
+            zero -> "ZERO"
+            one -> "ONE"
+            else -> "BASIC"
+        }
+    }
+
+    private fun additionDraws(categoryRoll: Int, pairIndex: Int, expectedPairCount: Int): Random = object : Random() {
+        private var draw = 0
+        override fun nextBits(bitCount: Int): Int = error("Addition selection must use bounded draws")
+        override fun nextInt(until: Int): Int = when (draw++) {
+            0 -> {
+                assertEquals(100, until)
+                categoryRoll
+            }
+            1 -> {
+                assertEquals("Uniform draw must cover every allowed ordered pair", expectedPairCount, until)
+                pairIndex
+            }
+            else -> error("Unexpected addition selection draw")
         }
     }
 }
