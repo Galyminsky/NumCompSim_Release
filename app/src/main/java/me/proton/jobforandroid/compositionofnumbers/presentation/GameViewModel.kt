@@ -13,6 +13,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameSettings
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticHistory
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.GenerateQuestionUseCase
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.GetGameSettingsUseCase
 import me.proton.jobforandroid.compositionofnumbers.domain.repository.GameRepository
@@ -59,6 +60,7 @@ class GameViewModel(
     private var countOfRightAnswers = 0
     private var countOfQuestions = 0
     private var gameFinished = false
+    private var history = ArithmeticHistory(level, operation)
     var feedbackQuestion: Question? = null
         private set
     var selectedOptionIndex: Int = -1
@@ -99,6 +101,8 @@ class GameViewModel(
             return false
         }
         if (number !in displayedQuestion.options) return false
+        if (feedbackQuestion != null) clearFeedback()
+        if (!markQuestionPresented(displayedQuestion)) return false
         checkAnswer(number)
         feedbackQuestion = displayedQuestion
         selectedOptionIndex = displayedQuestion.options.indexOf(number)
@@ -119,6 +123,14 @@ class GameViewModel(
         selectedOptionIndex = -1
         feedbackEndMs = 0L
         persist()
+    }
+
+    /** Presentation event only: prefetched questions during feedback are not registered. */
+    fun markQuestionPresented(renderedQuestion: Question): Boolean {
+        if (gameFinished || nowMs() >= deadlineElapsedMs || question.value !== renderedQuestion ||
+            feedbackQuestion != null) return false
+        if (history.recordPresented(renderedQuestion)) persist()
+        return true
     }
 
     private fun updateProgress() {
@@ -158,10 +170,10 @@ class GameViewModel(
 
     private fun generateQuestion() {
         _question.value = when (operation) {
-            Question.Operation.ADDITION -> generateQuestionUseCase(gameSettings.maxSumValue)
-            Question.Operation.SUBTRACTION -> generateQuestionUseCase.generateSubtraction(level)
-            Question.Operation.MULTIPLICATION -> generateQuestionUseCase.generateMultiplication(level)
-            Question.Operation.DIVISION -> generateQuestionUseCase.generateDivision(level)
+            Question.Operation.ADDITION -> generateQuestionUseCase(level, history)
+            Question.Operation.SUBTRACTION -> generateQuestionUseCase.generateSubtraction(level, history)
+            Question.Operation.MULTIPLICATION -> generateQuestionUseCase.generateMultiplication(level, history)
+            Question.Operation.DIVISION -> generateQuestionUseCase.generateDivision(level, history)
         }
     }
 
@@ -193,7 +205,9 @@ class GameViewModel(
 
     private fun persist() {
         savedState[SNAPSHOT] = Bundle().apply {
-            putInt("version", 1)
+            putInt("version", 2)
+            putIntArray("history", history.snapshot())
+            putBoolean("currentPresented", question.value?.let(history::wasPresented) == true)
             putString("level", level.name)
             putString("operation", operation.name)
             putInt("correct", countOfRightAnswers)
@@ -210,7 +224,8 @@ class GameViewModel(
     private fun restore(snapshot: Bundle) {
         // Invalid snapshots must never grant a fresh timed attempt.
         try {
-            require(snapshot.getInt("version") == 1)
+            val version = snapshot.getInt("version")
+            require(version in 1..2)
             require(snapshot.getString("level") == level.name && snapshot.getString("operation") == operation.name)
             val answered = snapshot.getInt("answered", -1)
             val correct = snapshot.getInt("correct", -1)
@@ -224,6 +239,19 @@ class GameViewModel(
             require(feedbackEnd >= 0L)
             require(if (feedback == null) selected == -1 && feedbackEnd == 0L else
                 feedback.operation == operation && selected in feedback.options.indices && answered > 0)
+            val restoredHistory = if (version == 2)
+                ArithmeticHistory.restore(level, operation, requireNotNull(snapshot.getIntArray("history")))
+            else ArithmeticHistory(level, operation).apply {
+                // Approved legacy migration: only the visible question is known; never invent a past.
+                recordPresented(feedback ?: current)
+            }
+            val currentPresented = if (version == 2) snapshot.getBoolean("currentPresented") else feedback == null
+            require(!currentPresented || feedback == null)
+            require(restoredHistory.size.toLong() <= answered.toLong() + (if (currentPresented) 1L else 0L))
+            if (currentPresented) restoredHistory.attachRestoredPresented(current)
+            else if (feedback != null) restoredHistory.attachRestoredPresented(feedback)
+            if (version == 2 && !currentPresented) require(restoredHistory.permits(current))
+            history = restoredHistory
             countOfQuestions = answered
             countOfRightAnswers = correct
             deadlineElapsedMs = deadline
@@ -232,6 +260,8 @@ class GameViewModel(
             selectedOptionIndex = selected
             feedbackEndMs = feedbackEnd
             gameFinished = snapshot.getBoolean("finished")
+            // A legacy pending question was never displayed, so it may be replaced if now forbidden.
+            if (version == 1 && !currentPresented && !gameFinished && !history.permits(current)) generateQuestion()
         } catch (_: IllegalArgumentException) {
             gameFinished = true
         }

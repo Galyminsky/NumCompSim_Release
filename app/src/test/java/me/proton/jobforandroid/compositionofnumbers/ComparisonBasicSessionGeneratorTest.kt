@@ -10,6 +10,8 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonBasicSessionGenerator
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonDistance
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonDistanceClassifier
+import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonDistancePlanner
+import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonSignPlanner
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonDifficulty
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.ComparisonDifficultyClassifier
 import org.junit.Assert.assertEquals
@@ -23,16 +25,31 @@ class ComparisonBasicSessionGeneratorTest {
         ComparisonBasicSessionGenerator.generate(level, Random(seed))
 
     private fun assertSession(level: ComparisonLevel, questions: List<ComparisonQuestion>) {
-        val perSign = when (level) {
-            ComparisonLevel.TEST -> 8
-            ComparisonLevel.EASY -> 15
-            ComparisonLevel.NORMAL -> 12
-            ComparisonLevel.HARD -> 10
+        val (size, equalCount, lessCount) = when (level) {
+            ComparisonLevel.TEST -> Triple(24, 3, 10..11)
+            ComparisonLevel.EASY -> Triple(45, 5, 20..20)
+            ComparisonLevel.NORMAL -> Triple(36, 12, 12..12)
+            ComparisonLevel.HARD -> Triple(30, 10, 10..10)
         }
-        assertEquals(perSign * 3, questions.size)
+        assertEquals(size, questions.size)
         assertTrue(questions.all { it.level == level && ComparisonQuestionValidator.isValid(it) })
-        for (sign in ComparisonSign.entries) {
-            assertEquals(perSign, questions.count { it.correctSign == sign })
+        val less = questions.count { it.correctSign == ComparisonSign.LESS }
+        assertEquals(equalCount, questions.count { it.correctSign == ComparisonSign.EQUAL })
+        assertTrue(less in lessCount)
+        assertEquals(size - equalCount - less, questions.count { it.correctSign == ComparisonSign.GREATER })
+        assertTrue(questions.windowed(4).none { run -> run.all { it.correctSign == run.first().correctSign } })
+        if (level == ComparisonLevel.NORMAL || level == ComparisonLevel.HARD) {
+            val groups = questions.map { question ->
+                val expressions = listOf(question.left, question.right).filterIsInstance<ComparisonSide.Expression>()
+                if (level == ComparisonLevel.NORMAL) expressions.single().operation.name else {
+                    val arithmetic = expressions.count { it.operation == ComparisonOperation.ADDITION ||
+                        it.operation == ComparisonOperation.SUBTRACTION }
+                    when (arithmetic) { 2 -> "ARITHMETIC"; 0 -> "TABULAR"; else -> "MIXED" }
+                }
+            }
+            val groupCount = if (level == ComparisonLevel.NORMAL) 4 else 3
+            assertTrue(groups.chunked(groupCount).all { it.size == groupCount && it.toSet().size == groupCount })
+            assertTrue(groups.zipWithNext().none { (a, b) -> a == b })
         }
         val keys = questions.map(ComparisonCanonicalKey::of)
         assertEquals(questions.size, keys.toSet().size)
@@ -87,11 +104,12 @@ class ComparisonBasicSessionGeneratorTest {
     private fun assertEasySession(questions: List<ComparisonQuestion>) {
         assertSession(ComparisonLevel.EASY, questions)
         val unequal = questions.filter { it.correctSign != ComparisonSign.EQUAL }
-        assertEquals(30, unequal.size)
-        assertEquals(9, unequal.count { ComparisonDistanceClassifier.classify(it) == ComparisonDistance.CLOSE })
+        assertEquals(40, unequal.size)
+        assertEquals(12, unequal.count { ComparisonDistanceClassifier.classify(it) == ComparisonDistance.CLOSE })
         val medium = unequal.count { ComparisonDistanceClassifier.classify(it) == ComparisonDistance.MEDIUM }
         val far = unequal.count { ComparisonDistanceClassifier.classify(it) == ComparisonDistance.FAR }
-        assertEquals(setOf(10, 11), setOf(medium, far))
+        assertEquals(14, medium)
+        assertEquals(14, far)
         assertTrue(questions.count { it.leftValue in 10..99 && it.rightValue in 10..99 } > questions.size / 2)
         assertTrue(questions.all { it.leftValue in 0..100 && it.rightValue in 0..100 })
     }
@@ -105,6 +123,20 @@ class ComparisonBasicSessionGeneratorTest {
             assertEquals(generate(level, 42), generate(level, 42))
             assertNotEquals(generate(level, 42), generate(level, 43))
         }
+    }
+
+    @Test fun testAndEasyGeneratorsFollowSignAndDistancePlansForTheSameSeed() {
+        val testVariants = HashSet<Int>()
+        for (level in listOf(ComparisonLevel.TEST, ComparisonLevel.EASY)) for (seed in 0..100) {
+            val random = Random(seed)
+            val signs = ComparisonSignPlanner.plan(level, random)
+            val distances = ComparisonDistancePlanner.plan(level, signs, random)
+            val questions = generate(level, seed)
+            assertEquals(signs, questions.map { it.correctSign })
+            assertEquals(distances, questions.map { ComparisonDistanceClassifier.classify(it) })
+            if (level == ComparisonLevel.TEST) testVariants.add(questions.count { it.correctSign == ComparisonSign.LESS })
+        }
+        assertEquals(setOf(10, 11), testVariants)
     }
 
     private fun assertNormalSession(questions: List<ComparisonQuestion>) {
@@ -160,6 +192,7 @@ class ComparisonBasicSessionGeneratorTest {
         val operations = questions.map { question ->
             val left = question.left as ComparisonSide.Expression
             val right = question.right as ComparisonSide.Expression
+            assertNotEquals("HARD must compare structurally different expressions", left, right)
             val leftArithmetic = left.operation == ComparisonOperation.ADDITION ||
                 left.operation == ComparisonOperation.SUBTRACTION
             val rightArithmetic = right.operation == ComparisonOperation.ADDITION ||
@@ -226,10 +259,24 @@ class ComparisonBasicSessionGeneratorTest {
         assertHardSession(generate(ComparisonLevel.HARD, 20261111))
     }
 
-    private fun assertHundredSeeds(level: ComparisonLevel) {
-        for (seed in 0 until 100) {
+    @Test fun hardStillContainsTenEqualitiesBetweenDifferentExpressions() {
+        val questions = generate(ComparisonLevel.HARD, 42)
+        assertHardSession(questions)
+        val equalities = questions.filter { it.correctSign == ComparisonSign.EQUAL }
+        assertEquals(10, equalities.size)
+        for (question in equalities) {
+            assertNotEquals(question.left, question.right)
+            assertEquals(independentValue(question.left), independentValue(question.right))
+        }
+    }
+
+    private fun assertTwoThousandSeeds(level: ComparisonLevel) {
+        val orders = HashSet<List<ComparisonSign>>()
+        for (seed in 0 until 2000) {
             try {
                 val questions = generate(level, seed)
+                assertEquals(questions, generate(level, seed))
+                orders.add(questions.map { it.correctSign })
                 when (level) {
                     ComparisonLevel.TEST -> assertTestSession(questions)
                     ComparisonLevel.EASY -> assertEasySession(questions)
@@ -242,17 +289,19 @@ class ComparisonBasicSessionGeneratorTest {
                 throw AssertionError("level=$level seed=$seed: ${failure.message}", failure)
             }
         }
+        assertTrue(orders.size > 1)
+        assertTrue(orders.any { order -> order.indices.any { order[it] != order[it % 3] } })
     }
 
-    @Test(timeout = 120000) fun testGeneratesOneHundredCompleteSessions() =
-        assertHundredSeeds(ComparisonLevel.TEST)
+    @Test(timeout = 3600000) fun testGeneratesTwoThousandCompleteSessions() =
+        assertTwoThousandSeeds(ComparisonLevel.TEST)
 
-    @Test(timeout = 120000) fun easyGeneratesOneHundredCompleteSessions() =
-        assertHundredSeeds(ComparisonLevel.EASY)
+    @Test(timeout = 3600000) fun easyGeneratesTwoThousandCompleteSessions() =
+        assertTwoThousandSeeds(ComparisonLevel.EASY)
 
-    @Test(timeout = 180000) fun normalGeneratesOneHundredCompleteSessions() =
-        assertHundredSeeds(ComparisonLevel.NORMAL)
+    @Test(timeout = 3600000) fun normalGeneratesTwoThousandCompleteSessions() =
+        assertTwoThousandSeeds(ComparisonLevel.NORMAL)
 
-    @Test(timeout = 180000) fun hardGeneratesOneHundredCompleteSessions() =
-        assertHundredSeeds(ComparisonLevel.HARD)
+    @Test(timeout = 3600000) fun hardGeneratesTwoThousandCompleteSessions() =
+        assertTwoThousandSeeds(ComparisonLevel.HARD)
 }

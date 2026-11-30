@@ -123,6 +123,7 @@ class EquationsGameViewModelTest {
             val clock = Clock()
             val originalSaved = saved(level)
             val original = EquationsGameViewModel(originalSaved) { clock.now }
+            assertEquals(2, originalSaved.get<Int>("equationsVersion"))
             repeat(8) { index ->
                 val question = requireNotNull(original.question)
                 enter(original, EquationValidator.solutions(question).single() + index % 2)
@@ -133,8 +134,10 @@ class EquationsGameViewModelTest {
             original.digit(1)
             original.digit(2)
             clock.now += 12_000
-            val restored = EquationsGameViewModel(copied(originalSaved)) { clock.now }
+            val restoredSaved = copied(originalSaved)
+            val restored = EquationsGameViewModel(restoredSaved) { clock.now }
             assertNull(restored.errorMessage)
+            assertEquals(2, restoredSaved.get<Int>("equationsVersion"))
             assertEquals(original.question, restored.question)
             assertEquals(original.input, restored.input)
             assertEquals(original.answeredCount, restored.answeredCount)
@@ -194,12 +197,62 @@ class EquationsGameViewModelTest {
     }
 
     @Test fun incompleteSnapshotOrMissingSeedFailsExplicitlyInsteadOfStartingANewGame() {
-        val broken = SavedStateHandle(mapOf("level" to "TEST", "equationsVersion" to 1))
+        val broken = SavedStateHandle(mapOf("level" to "TEST", "equationsVersion" to 2))
         val model = EquationsGameViewModel(broken) { 0L }
         assertNotNull(model.errorMessage)
         assertNull(model.question)
         assertFalse(model.canEdit)
         assertEquals(0, model.answeredCount)
+    }
+
+    @Test fun versionOneIsRejectedOnEveryRecreationWithoutReplayingOrWritingProgress() {
+        for (finished in listOf(false, true)) {
+            val clock = Clock()
+            val handle = saved(EquationLevel.EASY)
+            val original = EquationsGameViewModel(handle) { clock.now }
+            val question = requireNotNull(original.question)
+            enter(original, EquationValidator.solutions(question).single())
+            assertTrue(original.submit(question))
+            if (finished) {
+                clock.now += original.settings.durationSeconds * 1000L
+                original.refresh()
+                assertNotNull(original.result)
+            }
+            // Complete replay payload with an old version marker must never reach the new generator.
+            val legacy = copied(handle)
+            legacy["equationsVersion"] = 1
+            legacy["equationsProgressHandled"] = true
+            legacy["equationsResultNavigated"] = true
+            legacy["equationsNewlyUnlocked"] = EquationLevel.NORMAL.name
+            val recorded = requireNotNull(legacy.get<IntArray>("equationsAnswers")).copyOf()
+            val seed = legacy.get<Long>("equationsSeed")
+            val deadline = legacy.get<Long>("equationsDeadline")
+            val issuedNext = legacy.get<Int>("equationsIssuedNext")
+            val disk = TestPreferences(EquationLevel.NORMAL)
+            val store = EquationProgressStore(disk.proxy)
+            repeat(2) {
+                val rejected = EquationsGameViewModel(legacy) { clock.now }
+                assertEquals(R.string.equations_restore_error, rejected.errorMessage)
+                assertNull(rejected.question)
+                assertNull(rejected.state)
+                assertNull(rejected.result)
+                assertFalse(rejected.canEdit)
+                assertEquals(0, rejected.answeredCount)
+                assertTrue(rejected.recordProgress(store).isFailure)
+                assertEquals(0, disk.writes)
+                assertEquals(EquationLevel.NORMAL, store.highestUnlocked())
+                assertEquals(1, legacy.get<Int>("equationsVersion"))
+                assertEquals("restore", legacy.get<String>("equationsError"))
+                assertArrayEquals(recorded, legacy.get<IntArray>("equationsAnswers"))
+                assertEquals(seed, legacy.get<Long>("equationsSeed"))
+                assertEquals(deadline, legacy.get<Long>("equationsDeadline"))
+                assertEquals(issuedNext, legacy.get<Int>("equationsIssuedNext"))
+                assertEquals(finished, legacy.get<Boolean>("equationsFinished"))
+                assertEquals(true, legacy.get<Boolean>("equationsProgressHandled"))
+                assertEquals(true, legacy.get<Boolean>("equationsResultNavigated"))
+                assertEquals(EquationLevel.NORMAL.name, legacy.get<String>("equationsNewlyUnlocked"))
+            }
+        }
     }
 
     @Test fun correctAndWrongAnswersBothAdvanceAndPreserveTheGeneratorHistory() {

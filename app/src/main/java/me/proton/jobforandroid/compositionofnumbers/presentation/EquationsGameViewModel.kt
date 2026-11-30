@@ -57,7 +57,7 @@ class EquationsGameViewModel @JvmOverloads constructor(
         val restoring = saved.contains("equationsVersion")
         try {
             require(EquationLevel.values().any { it.name == saved.get<String>("level") })
-            if (restoring) require(saved.get<Int>("equationsVersion") == 1)
+            if (restoring) require(saved.get<Int>("equationsVersion") == 2)
             seed = if (restoring) requireNotNull(saved.get<Long>("equationsSeed")) else
                 saved.get<Long>("equationsSeed") ?: Random.nextLong()
             session = EquationGameSession.start(level, Random(seed)).getOrThrow()
@@ -95,7 +95,8 @@ class EquationsGameViewModel @JvmOverloads constructor(
             session = null
             question = null
             errorMessage = if (restoring) R.string.equations_restore_error else R.string.equations_generation_error
-            saved["equationsVersion"] = 1
+            // Keep incompatible versions incompatible on every later recreation too.
+            if (!restoring) saved["equationsVersion"] = 2
             saved["equationsError"] = if (restoring) "restore" else "generation"
         }
     }
@@ -191,7 +192,7 @@ class EquationsGameViewModel @JvmOverloads constructor(
     }
 
     private fun persist() {
-        saved["equationsVersion"] = 1
+        saved["equationsVersion"] = 2
         saved["equationsSeed"] = seed
         saved["equationsAnswers"] = answers.toIntArray()
         saved["equationsIssuedNext"] = issuedNext

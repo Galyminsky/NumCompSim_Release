@@ -137,6 +137,172 @@ class EquationGeneratorTest {
         }
     }
 
+    @Test fun failedNumberCandidateRetriesTheSameSelectedTemplate() {
+        var templateDraws = 0
+        var xDraws = 0
+        val random = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+            override fun nextInt(until: Int): Int = when (until) {
+                8 -> { templateDraws++; 2 } // NORMAL_3
+                101 -> if (xDraws++ == 0) 1 else 4 // x=1 has no allowed divisor; x=4 does.
+                else -> 0
+            }
+            override fun nextInt(from: Int, until: Int) = from
+        }
+        val equation = EquationGenerator.generate(EquationLevel.NORMAL, random, maxAttempts = 2)
+        assertEquals(NORMAL_3, equation.template)
+        assertEquals(1, templateDraws)
+        assertEquals(2, xDraws)
+        assertTrue(EquationValidator.isValid(equation))
+    }
+
+    @Test fun exhaustedNumberSearchFailsWithoutSwitchingTemplates() {
+        var templateDraws = 0
+        var xDraws = 0
+        val random = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+            override fun nextInt(until: Int): Int = when (until) {
+                8 -> { templateDraws++; 2 }
+                101 -> { xDraws++; 1 }
+                else -> 0
+            }
+        }
+        val error = assertThrows(IllegalStateException::class.java) {
+            EquationGenerator.generate(EquationLevel.NORMAL, random, maxAttempts = 4)
+        }
+        assertEquals(1, templateDraws)
+        assertEquals(4, xDraws)
+        assertTrue(error.message.orEmpty().contains("template=NORMAL_3"))
+    }
+
+    @Test fun rejectedExactRepeatAlsoKeepsTheSelectedTemplate() {
+        var templateDraws = 0
+        var xDraws = 0
+        var parameters = 0
+        val random = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+            override fun nextInt(until: Int): Int = when (until) {
+                8 -> { templateDraws++; 0 } // NORMAL_1
+                101 -> 4 + xDraws++
+                else -> 0
+            }
+            override fun nextInt(from: Int, until: Int) = if (parameters++ % 2 == 0) 2 else 1
+        }
+        val previous = NORMAL_1.equation(EquationLevel.NORMAL, 2, 1, 9)
+        val equation = EquationGenerator.generate(EquationLevel.NORMAL, random, listOf(previous), maxAttempts = 2)
+        assertEquals(NORMAL_1, equation.template)
+        assertEquals(1, templateDraws)
+        assertEquals(2, xDraws)
+        assertTrue(EquationValidator.isValid(equation, listOf(previous)))
+        assertFalse(sameEquation(previous, equation))
+    }
+
+    @Test fun testRetainsItsPerAttemptTemplateSelectionAndCanonicalHistory() {
+        var templateDraws = 0
+        val random = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+            override fun nextInt(until: Int) = if (until == 4) templateDraws++ else 0
+            override fun nextInt(from: Int, until: Int) = from
+        }
+        val previous = X_PLUS_A.equation(EquationLevel.TEST, 0, 0, 0)
+        val equation = EquationGenerator.generate(EquationLevel.TEST, random, listOf(previous), maxAttempts = 3)
+        assertEquals(3, templateDraws)
+        assertEquals(X_MINUS_A, equation.template)
+        assertTrue(EquationValidator.isValid(equation, listOf(previous)))
+    }
+
+    @Test fun easyGroupBoundaryAndAllSixIndicesSelectTheExpectedTemplate() {
+        for (roll in 0 until 100) for (index in 0 until 6) {
+            var selectionDraws = 0
+            val random = object : Random() {
+                override fun nextBits(bitCount: Int) = 0
+                override fun nextInt(until: Int): Int = when (selectionDraws++) {
+                    0 -> { assertEquals(100, until); roll }
+                    1 -> { assertEquals(6, until); index }
+                    else -> if (until == 101) 6 else 0
+                }
+                override fun nextInt(from: Int, until: Int) = from
+            }
+            val expected = if (roll < 70) easyArithmeticTemplates[index] else easyTabularTemplates[index]
+            val equation = EquationGenerator.generate(EquationLevel.EASY, random)
+            assertEquals(expected, equation.template)
+            assertTrue(EquationValidator.isValid(equation))
+        }
+    }
+
+    @Test fun everyBalancedTemplateCanYieldToTheExistingThirdStructureRestriction() {
+        for ((level, templates) in listOf(EquationLevel.EASY to (easyArithmeticTemplates + easyTabularTemplates),
+            EquationLevel.NORMAL to normalTemplates, EquationLevel.HARD to hardTemplates)) {
+            for (template in templates) {
+                val random = Random(700 + template.ordinal)
+                val first = EquationGenerator.generate(level, random, template = template)
+                val second = EquationGenerator.generate(level, random, listOf(first), template)
+                val previous = listOf(first, second)
+                val next = EquationGenerator.generate(level, random, previous)
+                assertNotEquals(shape(second), shape(next))
+                assertTrue(EquationValidator.isValid(next, previous))
+            }
+        }
+    }
+
+    @Test(timeout = 3600000) fun testSixtyThousandQuestionsPreserveTheExistingAlgorithmAndHistory() =
+        assertSixtyThousandQuestions(EquationLevel.TEST)
+
+    @Test(timeout = 3600000) fun easySixtyThousandQuestionsMeetGroupAndTemplateTargets() =
+        assertSixtyThousandQuestions(EquationLevel.EASY)
+
+    @Test(timeout = 3600000) fun normalSixtyThousandQuestionsMeetTemplateTargets() =
+        assertSixtyThousandQuestions(EquationLevel.NORMAL)
+
+    @Test(timeout = 3600000) fun hardSixtyThousandQuestionsMeetTemplateTargets() =
+        assertSixtyThousandQuestions(EquationLevel.HARD)
+
+    private fun assertSixtyThousandQuestions(level: EquationLevel) {
+        val random = Random(70000 + level.ordinal)
+        val history = ArrayList<Equation>(6)
+        val counts = mutableMapOf<EquationTemplate, Int>()
+        repeat(60000) { index ->
+            val equation = try { EquationGenerator.generate(level, random, history) }
+            catch (failure: IllegalStateException) { throw AssertionError("$level index=$index", failure) }
+            val context = "$level index=$index template=${equation.template}"
+            assertEquals(level, equation.level)
+            val solutions = EquationValidator.solutions(equation)
+            assertEquals(context, 1, solutions.size)
+            val x = solutions.single()
+            assertEquals(context, equation.left.evaluate(x), equation.right.evaluate(x))
+            assertFalse(context, history.any { sameEquation(it, equation) })
+            if (history.size >= 2) assertFalse(context, history.takeLast(2).all { shape(it) == shape(equation) })
+            counts[equation.template] = (counts[equation.template] ?: 0) + 1
+            history.add(equation)
+            if (history.size > 6) history.removeAt(0)
+        }
+        assertEquals(60000, counts.values.sum())
+        when (level) {
+            EquationLevel.TEST -> assertEquals(setOf(X_PLUS_A, A_PLUS_X, X_MINUS_A, A_MINUS_X), counts.keys)
+            EquationLevel.EASY -> {
+                val arithmeticCount = easyArithmeticTemplates.sumOf { counts[it] ?: 0 }
+                val tabularCount = easyTabularTemplates.sumOf { counts[it] ?: 0 }
+                assertEquals(70.0, arithmeticCount / 600.0, 2.0)
+                assertEquals(30.0, tabularCount / 600.0, 2.0)
+                for (group in listOf(easyArithmeticTemplates, easyTabularTemplates)) {
+                    val total = group.sumOf { counts[it] ?: 0 }
+                    for (template in group) {
+                        assertEquals("$level/$template within group", 100.0 / 6,
+                            100.0 * (counts[template] ?: 0) / total, 2.0)
+                        assertEquals("$level/$template overall", if (template in easyArithmeticTemplates) 70.0 / 6 else 5.0,
+                            (counts[template] ?: 0) / 600.0, 2.0)
+                    }
+                }
+            }
+            EquationLevel.NORMAL, EquationLevel.HARD -> {
+                val templates = if (level == EquationLevel.NORMAL) normalTemplates else hardTemplates
+                assertEquals(templates.toSet(), counts.keys)
+                for (template in templates) assertEquals("$level/$template", 12.5, (counts[template] ?: 0) / 600.0, 2.0)
+            }
+        }
+        println("Equation templates level=$level n=60000 counts=$counts percentages=${counts.mapValues { it.value / 600.0 }}")
+    }
+
     // Independent tree comparison: commutative operands and equality sides may swap;
     // associativity and arbitrary algebraic equivalence are deliberately not introduced.
     private fun sameEquation(first: Equation, second: Equation): Boolean {
@@ -171,4 +337,6 @@ class EquationGeneratorTest {
         NORMAL_5, NORMAL_6, NORMAL_7, NORMAL_8)
     private val hardTemplates = listOf(HARD_1, HARD_2, HARD_3, HARD_4,
         HARD_5, HARD_6, HARD_7, HARD_8)
+    private val easyArithmeticTemplates = listOf(X_PLUS_A, A_PLUS_X, X_MINUS_A, A_MINUS_X, ADD_RESULT, SUBTRACT_RESULT)
+    private val easyTabularTemplates = listOf(X_TIMES_A, A_TIMES_X, MULTIPLY_RESULT, X_DIV_A, A_DIV_X, DIVIDE_RESULT)
 }

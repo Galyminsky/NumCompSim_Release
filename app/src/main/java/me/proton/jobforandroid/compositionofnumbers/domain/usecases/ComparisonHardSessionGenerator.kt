@@ -112,6 +112,7 @@ internal object ComparisonHardSessionGenerator {
                     else -> a.value - distance
                 }
                 for (b in second.byValue[target].orEmpty()) {
+                    if (a == b) continue
                     if (!allowExpressionReuse && b in usedExpressions) continue
                     val question = if (firstOnLeft) ComparisonQuestion(level, a, b) else ComparisonQuestion(level, b, a)
                     if (question.correctSign != sign || !ComparisonQuestionValidator.isValid(question) ||

@@ -19,19 +19,20 @@ class ComparisonSessionDataSourceTest {
 
     @Test
     fun providesCompleteSetsForEveryLevel() {
-        val perSign = mapOf(
-            ComparisonLevel.TEST to 8,
-            ComparisonLevel.EASY to 15,
-            ComparisonLevel.NORMAL to 12,
-            ComparisonLevel.HARD to 10
+        val quotas = mapOf(
+            ComparisonLevel.TEST to Triple(10..11, 3, 24),
+            ComparisonLevel.EASY to Triple(20..20, 5, 45),
+            ComparisonLevel.NORMAL to Triple(12..12, 12, 36),
+            ComparisonLevel.HARD to Triple(10..10, 10, 30)
         )
-        for ((level, count) in perSign) {
+        for ((level, quota) in quotas) {
             val questions = source.generateQuestions(level, Random(1234))
-            assertEquals(count * 3, questions.size)
+            assertEquals(quota.third, questions.size)
             assertTrue(questions.all { it.level == level && ComparisonQuestionValidator.isValid(it) })
-            for (sign in ComparisonSign.entries) {
-                assertEquals(count, questions.count { it.correctSign == sign })
-            }
+            val less = questions.count { it.correctSign == ComparisonSign.LESS }
+            assertTrue(less in quota.first)
+            assertEquals(quota.second, questions.count { it.correctSign == ComparisonSign.EQUAL })
+            assertEquals(quota.third - quota.second - less, questions.count { it.correctSign == ComparisonSign.GREATER })
             assertEquals(questions.size, questions.map(ComparisonCanonicalKey::of).toSet().size)
         }
     }
@@ -62,11 +63,9 @@ class ComparisonSessionDataSourceTest {
         source.generateQuestions(ComparisonLevel.TEST, Random(1))
         val repository = GameRepositoryImpl
         for (level in Level.entries) {
-            val settings = repository.getGameSettings(level)
-            val maximum = settings.maxSumValue
             val questions = listOf(
-                repository.generateQuestion(maximum, 6),
-                repository.generateSubtractionQuestion(maximum, 6),
+                repository.generateQuestion(level, 6),
+                repository.generateSubtractionQuestion(level, 6),
                 repository.generateMultiplicationQuestion(level, 6),
                 repository.generateDivisionQuestion(level, 6)
             )
