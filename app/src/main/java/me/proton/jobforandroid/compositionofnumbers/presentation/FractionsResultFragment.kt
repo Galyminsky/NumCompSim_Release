@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.BR
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator.Level
 
@@ -61,7 +62,10 @@ class FractionsResultFragment : Fragment() {
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.fractionsResultFragment) {
                 sounds?.play(R.raw.key_press)
-                nav.navigate(FractionsResultFragmentDirections.actionFractionsResultFragmentToFractionsGameFragment(args.level))
+                val direction = FractionsResultFragmentDirections.actionFractionsResultFragmentToFractionsGameFragment(args.level)
+                nav.navigate(direction.actionId, direction.arguments.apply {
+                    putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true))
+                })
             }
         }
         screen.root.findViewById<View>(R.id.fractions_choose_again).setOnClickListener {

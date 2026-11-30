@@ -18,11 +18,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.BR
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.*
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator.Level
 
 /** Displays Domain state and forwards events to the Fragment-scoped session owner. */
 class FractionsGameFragment : Fragment() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val args = requireArguments()
+        if (!args.containsKey(AppSettingsStore.TIMER_ENABLED_ARGUMENT)) {
+            args.putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, AppSettingsStore(requireContext()).isTimerEnabled())
+        }
+    }
     private val model: FractionsGameViewModel by viewModels()
     private var binding: ViewDataBinding? = null
     private var content: FrameLayout? = null
@@ -166,7 +174,9 @@ class FractionsGameFragment : Fragment() {
         screen.executePendingBindings()
         // Rendering/serialization time must not be added to the 500 ms feedback interval.
         if (!initial) {
-            handler.postDelayed(update, (state.nextUpdateElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+            state.nextUpdateElapsedMs?.let { nextUpdate ->
+                handler.postDelayed(update, (nextUpdate - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+            }
         }
     }
 
@@ -198,7 +208,9 @@ class FractionsGameFragment : Fragment() {
             state.level.name, result.isSuccess, result.answeredCount, result.correctCount,
             state.minimumReached, state.accuracyReached)
         model.markResultNavigated()
-        nav.navigate(direction)
+        nav.navigate(direction.actionId, direction.arguments.apply {
+            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, model.sessionMode == FractionSessionMode.TIMED)
+        })
     }
 
     private fun leaveGame() {

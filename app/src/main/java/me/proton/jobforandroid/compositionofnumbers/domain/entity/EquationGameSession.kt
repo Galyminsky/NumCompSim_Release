@@ -3,15 +3,23 @@ package me.proton.jobforandroid.compositionofnumbers.domain.entity
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.EquationGenerator
 import kotlin.random.Random
 
+enum class EquationSessionMode { TIMED, UNTIMED }
+
 /** Single-owner session. The caller orders answer/next/expiry events; no clock or delay is owned here. */
 class EquationGameSession private constructor(
     val level: EquationLevel,
     private val random: Random,
-    private val maxGenerationAttempts: Int
+    private val maxGenerationAttempts: Int,
+    val sessionMode: EquationSessionMode
 ) {
     enum class State { QUESTION, ANSWERED, FINISHED }
 
-    data class Settings(val durationSeconds: Int, val minimumAnswers: Int, val accuracyPercent: Int = 80)
+    data class Settings(
+        val durationSeconds: Int,
+        val minimumAnswers: Int,
+        val accuracyPercent: Int = 80,
+        val untimedQuestionCount: Int = 5
+    )
 
     data class Result(val level: EquationLevel, val answeredCount: Int, val correctCount: Int) {
         val isSuccess: Boolean get() {
@@ -60,10 +68,22 @@ class EquationGameSession private constructor(
         if (state != State.ANSWERED || displayed !== answeredQuestion) {
             return kotlin.Result.failure(IllegalStateException("No matching answered question can advance"))
         }
+        if (sessionMode == EquationSessionMode.UNTIMED && answeredCount >= settings.untimedQuestionCount) {
+            return kotlin.Result.failure(IllegalStateException("Untimed question limit reached"))
+        }
         return generateQuestion()
     }
 
+    /** The caller signals completion of feedback; the final untimed answer never generates a successor. */
+    fun finishFeedback(answeredQuestion: Equation): Boolean {
+        if (sessionMode != EquationSessionMode.UNTIMED || state != State.ANSWERED ||
+            displayed !== answeredQuestion || answeredCount < settings.untimedQuestionCount) return false
+        state = State.FINISHED
+        return true
+    }
+
     fun expireTime() {
+        if (sessionMode == EquationSessionMode.UNTIMED) return
         state = State.FINISHED
     }
 
@@ -94,9 +114,10 @@ class EquationGameSession private constructor(
         }
 
         fun start(level: EquationLevel, random: Random = Random.Default,
-                  maxGenerationAttempts: Int = 4096): kotlin.Result<EquationGameSession> {
+                  maxGenerationAttempts: Int = 4096,
+                  sessionMode: EquationSessionMode = EquationSessionMode.TIMED): kotlin.Result<EquationGameSession> {
             require(maxGenerationAttempts >= 0) { "maxGenerationAttempts must be nonnegative" }
-            val session = EquationGameSession(level, random, maxGenerationAttempts)
+            val session = EquationGameSession(level, random, maxGenerationAttempts, sessionMode)
             return session.generateQuestion().map { session }
         }
     }

@@ -12,6 +12,7 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
 
@@ -67,7 +68,12 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
             if (nav.currentDestination?.id == R.id.equationsRulesFragment) {
                 sounds?.play(R.raw.key_press)
                 nav.navigate(R.id.action_equationsRulesFragment_to_equationsGameFragment,
-                    Bundle().apply { putString("level", level.name) })
+                    Bundle().apply {
+                        putString("level", level.name)
+                        if (requireArguments().containsKey(AppSettingsStore.TIMER_ENABLED_ARGUMENT)) {
+                            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT))
+                        }
+                    })
             }
         }
     }

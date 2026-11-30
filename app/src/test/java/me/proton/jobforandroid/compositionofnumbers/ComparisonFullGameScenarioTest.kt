@@ -5,6 +5,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonGame
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonQuestionValidator
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -178,6 +179,42 @@ class ComparisonFullGameScenarioTest {
             assertEquals(0, second.answeredCount)
             assertNull(second.result)
             assertEquals(secondSet.first(), second.currentQuestion)
+        }
+    }
+
+    @Test fun untimedGeneratedPrefixesRespectTheExistingAccuracyBoundaries() {
+        val boundaries = listOf(
+            ComparisonLevel.TEST to 3, ComparisonLevel.EASY to 11,
+            ComparisonLevel.NORMAL to 9, ComparisonLevel.HARD to 8
+        )
+        for ((level, passingCorrect) in boundaries) {
+            val fullSet = sets.getValue(level)
+            val originalOrder = fullSet.toList()
+            val settings = ComparisonSessionSettings.forLevel(level)
+            assertEquals(settings.maximumAnswers, fullSet.size)
+            for (correctCount in listOf(passingCorrect - 1, passingCorrect, settings.untimedQuestionCount)) {
+                val session = ComparisonGameSession(fullSet, ComparisonSessionMode.UNTIMED)
+                repeat(settings.untimedQuestionCount) { index ->
+                    assertEquals(originalOrder[index], session.currentQuestion)
+                    answer(session, index < correctCount)
+                    assertNull(session.result)
+                    session.finishFeedback()
+                }
+                assertEquals(ComparisonGameSession.State.FINISHED, session.state)
+                assertEquals(settings.untimedQuestionCount, session.result?.answeredCount)
+                assertEquals(correctCount, session.result?.correctCount)
+                assertEquals(correctCount >= passingCorrect, requireNotNull(session.result).isSuccess)
+                assertNull(session.currentQuestion)
+                assertEquals(originalOrder, fullSet)
+            }
+            // Starting timed play from the same set still exposes its complete original length/order.
+            val timed = ComparisonGameSession(fullSet)
+            originalOrder.forEach { question ->
+                assertEquals(question, timed.currentQuestion)
+                answer(timed, true)
+                timed.finishFeedback()
+            }
+            assertEquals(settings.maximumAnswers, timed.result?.answeredCount)
         }
     }
 }

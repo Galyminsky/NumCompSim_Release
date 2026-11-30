@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ComparisonResultBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonResult
@@ -104,7 +105,10 @@ class ComparisonResultFragment : Fragment() {
             binding.ncsV2ComparisonResultChooseLevelButton.isEnabled = false
             navController.navigate(
                 R.id.action_comparisonResultFragment_to_comparisonGameFragment,
-                Bundle().apply { putSerializable("level", level) }
+                Bundle().apply {
+                    putSerializable("level", level)
+                    putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true))
+                }
             )
         }
         binding.ncsV2ComparisonResultChooseLevelButton.setOnClickListener {

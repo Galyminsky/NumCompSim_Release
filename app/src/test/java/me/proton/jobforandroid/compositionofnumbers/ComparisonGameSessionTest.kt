@@ -5,6 +5,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLeve
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonOperation
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonQuestion
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import org.junit.Assert.assertEquals
@@ -140,11 +141,94 @@ class ComparisonGameSessionTest {
 
     @Test
     fun requiresCompleteSingleLevelSet() {
-        assertThrows(IllegalArgumentException::class.java) { ComparisonGameSession(emptyList()) }
-        val testQuestions = questions(ComparisonLevel.TEST)
-        assertThrows(IllegalArgumentException::class.java) { ComparisonGameSession(testQuestions.dropLast(1)) }
-        assertThrows(IllegalArgumentException::class.java) {
-            ComparisonGameSession(testQuestions.dropLast(1) + questions(ComparisonLevel.EASY).first())
+        for (mode in ComparisonSessionMode.entries) {
+            assertThrows(IllegalArgumentException::class.java) { ComparisonGameSession(emptyList(), mode) }
+            val testQuestions = questions(ComparisonLevel.TEST)
+            assertThrows(IllegalArgumentException::class.java) { ComparisonGameSession(testQuestions.dropLast(1), mode) }
+            assertThrows(IllegalArgumentException::class.java) {
+                ComparisonGameSession(testQuestions.dropLast(1) + questions(ComparisonLevel.EASY).first(), mode)
+            }
+        }
+    }
+
+    @Test fun untimedSessionsFinishAtConfiguredCountOnlyAfterFinalFeedback() {
+        for (level in ComparisonLevel.entries) {
+            val session = ComparisonGameSession(questions(level), sessionMode = ComparisonSessionMode.UNTIMED)
+            val limit = ComparisonSessionSettings.forLevel(level).untimedQuestionCount
+            repeat(limit) { index ->
+                val current = session.currentQuestion
+                assertEquals(ComparisonGameSession.State.QUESTION, session.state)
+                session.answer(ComparisonSign.GREATER) // Wrong answers still consume questions.
+                assertEquals(index + 1, session.answeredCount)
+                assertEquals(0, session.correctCount)
+                assertEquals(current, session.currentQuestion)
+                assertEquals(ComparisonGameSession.State.FEEDBACK, session.state)
+                assertNull(session.result)
+                assertThrows(IllegalStateException::class.java) { session.answer(ComparisonSign.LESS) }
+                session.finishFeedback()
+                if (index < limit - 1) {
+                    assertEquals(ComparisonGameSession.State.QUESTION, session.state)
+                    assertNull(session.result)
+                }
+            }
+            val result = requireNotNull(session.result)
+            assertEquals(ComparisonGameSession.State.FINISHED, session.state)
+            assertEquals(limit, result.answeredCount)
+            assertFalse(result.isSuccess)
+            assertNull(session.currentQuestion)
+            repeat(3) {
+                assertThrows(IllegalStateException::class.java) { session.answer(ComparisonSign.LESS) }
+                assertThrows(IllegalStateException::class.java) { session.finishFeedback() }
+                session.expireTime()
+                assertEquals(result, session.result)
+                assertEquals(limit, session.answeredCount)
+                assertNull(session.currentQuestion)
+            }
+        }
+    }
+
+    @Test fun untimedExpiryEventsNeverFinishQuestionOrFeedbackEarly() {
+        for (level in ComparisonLevel.entries) {
+            val session = ComparisonGameSession(questions(level), ComparisonSessionMode.UNTIMED)
+            val limit = ComparisonSessionSettings.forLevel(level).untimedQuestionCount
+            repeat(limit) { index ->
+                repeat(3) { session.expireTime() }
+                assertEquals(ComparisonGameSession.State.QUESTION, session.state)
+                assertNull(session.result)
+                session.answer(ComparisonSign.LESS)
+                repeat(3) { session.expireTime() }
+                assertEquals(ComparisonGameSession.State.FEEDBACK, session.state)
+                assertNull(session.result)
+                session.finishFeedback()
+                if (index < limit - 1) assertEquals(ComparisonGameSession.State.QUESTION, session.state)
+            }
+            assertTrue(requireNotNull(session.result).isSuccess)
+            assertEquals(limit, session.correctCount)
+        }
+    }
+
+    @Test fun explicitTimedModeRetainsMaximumAndExpiryBehavior() {
+        for (level in ComparisonLevel.entries) {
+            val default = ComparisonGameSession(questions(level))
+            val explicit = ComparisonGameSession(questions(level), ComparisonSessionMode.TIMED)
+            assertEquals(ComparisonSessionMode.TIMED, default.sessionMode)
+            repeat(ComparisonSessionSettings.forLevel(level).maximumAnswers) {
+                for (session in listOf(default, explicit)) {
+                    session.answer(ComparisonSign.LESS)
+                    session.finishFeedback()
+                }
+                assertEquals(default.state, explicit.state)
+                assertEquals(default.currentQuestion, explicit.currentQuestion)
+                assertEquals(default.result, explicit.result)
+            }
+            assertEquals(ComparisonSessionSettings.forLevel(level).maximumAnswers, explicit.result?.answeredCount)
+            val expired = ComparisonGameSession(questions(level), ComparisonSessionMode.TIMED)
+            expired.answer(ComparisonSign.LESS)
+            expired.expireTime()
+            assertEquals(ComparisonGameSession.State.FEEDBACK, expired.state)
+            expired.finishFeedback()
+            assertEquals(ComparisonGameSession.State.FINISHED, expired.state)
+            assertEquals(1, expired.result?.answeredCount)
         }
     }
 }

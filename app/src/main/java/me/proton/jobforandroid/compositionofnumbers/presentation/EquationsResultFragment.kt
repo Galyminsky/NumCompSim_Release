@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
 
@@ -80,7 +81,10 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
                     navigating = true
                     sounds?.play(R.raw.key_press)
                     nav.navigate(R.id.action_equationsResultFragment_to_equationsRulesFragment,
-                        Bundle().apply { putString("level", level.name) })
+                        Bundle().apply {
+                            putString("level", level.name)
+                            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true))
+                        })
                 }
             }
         }

@@ -7,6 +7,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionGameSe
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionGameSession.Snapshot
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionGameSession.State
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionQuestion
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator.Level
 import org.junit.Assert.assertEquals
@@ -37,7 +38,8 @@ class FractionGameSessionTest {
     }
 
     private fun questions(level: Level = Level.TEST) = FractionSessionGenerator.generate(level, Random(31))
-    private fun start(level: Level = Level.TEST) = FractionGameSession.start(level, questions(level), 1_000)
+    private fun start(level: Level = Level.TEST, sessionMode: FractionSessionMode = FractionSessionMode.TIMED) =
+        FractionGameSession.start(level, questions(level), 1_000, sessionMode)
     private fun correctIndex(question: FractionQuestion<out FractionAnswer>): Int = question.options.indexOfFirst {
         val correct = question.correctAnswer
         if (it is FractionAnswer.FractionValue && correct is FractionAnswer.FractionValue)
@@ -286,5 +288,227 @@ class FractionGameSessionTest {
         answer(nearLimit, nearLimit.deadlineMs - 1)
         nearLimit.advance(requireNotNull(nearLimit.feedbackEndMs))
         assertEquals(State.FINISHED, nearLimit.state)
+    }
+
+    @Test fun untimedPlayConsumesTheWholeExistingSetAtEveryLevelIncludingWrongAnswers() {
+        for (level in Level.values()) {
+            val generated = questions(level)
+            val original = generated.toList()
+            val session = FractionGameSession.start(level, generated, 1_000, FractionSessionMode.UNTIMED)
+            val count = FractionGameSession.settingsFor(level).questionCount
+            assertEquals(count, generated.size)
+            var now = 1_000L
+            var expectedCorrect = 0
+            repeat(count) { index ->
+                // Slow play must consume the same full set, never finish at the timed duration.
+                now += FractionGameSession.settingsFor(level).durationMs
+                session.advance(now)
+                assertEquals(State.QUESTION, session.state)
+                assertSame(generated[index], session.currentQuestion)
+                val correct = index % 3 != 0
+                if (correct) expectedCorrect++
+                assertTrue(answer(session, now, correct))
+                assertEquals(index + 1, session.answeredCount)
+                assertEquals(expectedCorrect, session.correctCount)
+                assertNull(session.result)
+                session.advance(now + 500)
+                assertEquals(if (index == count - 1) State.FINISHED else State.QUESTION, session.state)
+                if (index < count - 1) assertNull(session.result)
+            }
+            assertEquals(count, session.result?.answeredCount)
+            assertEquals(expectedCorrect, session.result?.correctCount)
+            assertNull(session.currentQuestion)
+            assertEquals(original, generated)
+        }
+    }
+
+    @Test fun untimedQuestionAndFeedbackIgnoreElapsedGameTime() {
+        for (level in Level.values()) {
+            val session = start(level, FractionSessionMode.UNTIMED)
+            val now = 1_000L + FractionGameSession.settingsFor(level).durationMs + 86_400_000L
+            session.advance(now)
+            assertEquals(State.QUESTION, session.state)
+            assertEquals(0, session.answeredCount)
+            assertNull(session.result)
+            assertTrue(answer(session, now))
+            session.advance(now + 499)
+            assertEquals(State.FEEDBACK, session.state)
+            assertNull(session.result)
+            session.advance(now + 500)
+            assertEquals(State.QUESTION, session.state)
+            session.advance(now + 172_800_000L)
+            assertEquals(State.QUESTION, session.state)
+            assertEquals(1, session.answeredCount)
+            assertNull(session.result)
+            assertTrue(answer(session, now + 172_800_000L, false))
+            assertEquals(2, session.answeredCount)
+        }
+    }
+
+    @Test fun untimedLastAnswerWaitsForFeedbackAndRejectsAllLaterAnswerEvents() {
+        for (level in Level.values()) {
+            val session = start(level, FractionSessionMode.UNTIMED)
+            val count = FractionGameSession.settingsFor(level).questionCount
+            var now = 1_000L
+            repeat(count - 1) {
+                assertTrue(answer(session, now))
+                now += 500
+                session.advance(now)
+            }
+            val last = requireNotNull(session.currentQuestion)
+            assertTrue(session.answer(last, correctIndex(last), now))
+            assertEquals(State.FEEDBACK, session.state)
+            assertSame(last, session.currentQuestion)
+            assertFalse(session.answer(last, correctIndex(last), now))
+            session.advance(now + 499)
+            assertEquals(State.FEEDBACK, session.state)
+            assertEquals(count, session.answeredCount)
+            assertNull(session.result)
+            assertFalse(session.answer(last, correctIndex(last), now + 499))
+            // Even an answer event at the exact boundary must finish, never count an extra answer.
+            assertFalse(session.answer(last, correctIndex(last), now + 500))
+            assertEquals(State.FINISHED, session.state)
+            assertEquals(FractionGameSession.Result(count, count, true), session.result)
+            val finished = session.snapshot()
+            repeat(3) { index ->
+                val later = now + 500 + index * 86_400_000L
+                session.advance(later)
+                assertFalse(session.answer(last, correctIndex(last), later))
+                assertFalse(session.answer(finished.questions.first(), 0, later))
+                assertEquals(finished, session.snapshot())
+                assertNull(session.currentQuestion)
+            }
+        }
+    }
+
+    @Test fun untimedFullSetsRespectExistingSuccessBoundaries() {
+        for ((level, passingCorrect) in listOf(
+            Level.TEST to 5, Level.EASY to 11, Level.NORMAL to 9, Level.HARD to 8
+        )) {
+            val count = FractionGameSession.settingsFor(level).questionCount
+            for (correct in listOf(0, passingCorrect - 1, passingCorrect, count)) {
+                val session = start(level, FractionSessionMode.UNTIMED)
+                var now = 1_000L
+                repeat(count) { index ->
+                    assertTrue(answer(session, now, index < correct))
+                    now += 500
+                    session.advance(now)
+                }
+                val result = requireNotNull(session.result)
+                assertEquals(count, result.answeredCount)
+                assertEquals(correct, result.correctCount)
+                assertEquals(correct >= passingCorrect, result.isSuccess)
+            }
+        }
+    }
+
+    @Test fun untimedInvalidForeignStaleAndFeedbackAnswersDoNotConsumeTheSet() {
+        for (level in Level.values()) {
+            val session = start(level, FractionSessionMode.UNTIMED)
+            val first = requireNotNull(session.currentQuestion)
+            val foreign = requireNotNull(start(level, FractionSessionMode.UNTIMED).currentQuestion)
+            val now = 86_400_000L
+            assertFalse(session.answer(foreign, 0, now))
+            assertFalse(session.answer(first, -1, now))
+            assertFalse(session.answer(first, first.options.size, now))
+            assertEquals(0, session.answeredCount)
+            assertTrue(answer(session, now))
+            val feedback = session.snapshot()
+            assertFalse(session.answer(first, correctIndex(first), now + 499))
+            assertEquals(feedback, session.snapshot())
+            assertFalse(session.answer(first, correctIndex(first), now + 500))
+            assertEquals(State.QUESTION, session.state)
+            assertEquals(1, session.answeredCount)
+            assertTrue(answer(session, now + 500))
+            assertEquals(2, session.answeredCount)
+        }
+    }
+
+    @Test fun defaultAndExplicitTimedPlayKeepDeadlineFeedbackAndSnapshotRestoration() {
+        for (level in Level.values()) {
+            val generated = questions(level)
+            val default = FractionGameSession.start(level, generated, 1_000)
+            val explicit = FractionGameSession.start(level, generated, 1_000, FractionSessionMode.TIMED)
+            assertEquals(FractionSessionMode.TIMED, default.sessionMode)
+            assertEquals(1_000L + FractionGameSession.settingsFor(level).durationMs, default.deadlineMs)
+            for (session in listOf(default, explicit)) {
+                assertTrue(answer(session, 1_100))
+                session.advance(1_599)
+                assertEquals(State.FEEDBACK, session.state)
+                session.advance(1_600)
+                assertEquals(State.QUESTION, session.state)
+                assertTrue(answer(session, session.deadlineMs - 1))
+                session.advance(session.deadlineMs)
+                assertEquals(State.FEEDBACK, session.state)
+            }
+            assertEquals(default.snapshot(), explicit.snapshot())
+            val restored = FractionGameSession.restore(explicit.snapshot(), explicit.deadlineMs)
+            assertEquals(FractionSessionMode.TIMED, restored.sessionMode)
+            assertEquals(explicit.snapshot(), restored.snapshot())
+            for (session in listOf(default, explicit, restored)) {
+                session.advance(session.deadlineMs + 499)
+                assertEquals(State.FINISHED, session.state)
+                assertEquals(2, session.answeredCount)
+                assertEquals(default.result, session.result)
+            }
+            val late = FractionGameSession.start(level, generated, 1_000, FractionSessionMode.TIMED)
+            assertFalse(answer(late, late.deadlineMs))
+            assertEquals(FractionGameSession.Result(0, 0, false), late.result)
+        }
+    }
+
+    @Test fun untimedStartStillRequiresCompleteSetAndSafeFeedbackTimes() {
+        for (level in Level.values()) {
+            assertThrows(IllegalArgumentException::class.java) {
+                FractionGameSession.start(level, questions(level).dropLast(1), 0, FractionSessionMode.UNTIMED)
+            }
+            for (now in listOf(-1L, Long.MAX_VALUE)) {
+                assertThrows(IllegalArgumentException::class.java) {
+                    FractionGameSession.start(level, questions(level), now, FractionSessionMode.UNTIMED)
+                }
+            }
+            val nearLimit = FractionGameSession.start(level, questions(level), Long.MAX_VALUE - 500, FractionSessionMode.UNTIMED)
+            assertTrue(answer(nearLimit, Long.MAX_VALUE - 500))
+            assertEquals(Long.MAX_VALUE, nearLimit.feedbackEndMs)
+            nearLimit.advance(Long.MAX_VALUE)
+            assertEquals(State.QUESTION, nearLimit.state)
+            assertThrows(IllegalArgumentException::class.java) { answer(nearLimit, Long.MAX_VALUE) }
+            assertEquals(1, nearLimit.answeredCount)
+        }
+    }
+
+    @Test fun snapshotsRestoreBothModesAndUntimedFeedbackNeverTurnsIntoAnExpiredGame() {
+        for (level in Level.values()) for (mode in FractionSessionMode.values()) {
+            val original = start(level, mode)
+            assertTrue(answer(original, 1_000, false))
+            val feedback = original.snapshot()
+            val restored = FractionGameSession.restore(feedback, 1_499)
+            assertEquals(mode, restored.sessionMode)
+            assertEquals(feedback, restored.snapshot())
+            assertEquals(1, restored.answeredCount)
+            assertEquals(0, restored.correctCount)
+            assertFalse(restored.answer(feedback.questions.first(), 0, 1_499))
+            restored.advance(1_500)
+            assertEquals(State.QUESTION, restored.state)
+            val late = FractionGameSession.restore(restored.snapshot(), 86_400_000)
+            assertEquals(if (mode == FractionSessionMode.TIMED) State.FINISHED else State.QUESTION, late.state)
+            assertEquals(1, late.answeredCount)
+            if (mode == FractionSessionMode.UNTIMED) {
+                var now = 86_400_000L
+                repeat(FractionGameSession.settingsFor(level).questionCount - 1) {
+                    assertTrue(answer(late, now))
+                    now += 500
+                    late.advance(now)
+                }
+                val finalOwner = FractionGameSession.restore(late.snapshot(), now + 86_400_000)
+                assertEquals(late.result, finalOwner.result)
+                assertEquals(State.FINISHED, finalOwner.state)
+                assertEquals(0L, finalOwner.deadlineMs)
+            }
+        }
+        val legacy = start().snapshot()
+        val withoutMode = Snapshot(legacy.level, legacy.questions, legacy.acceptedOptions, legacy.state,
+            legacy.deadlineMs, legacy.feedbackEndMs)
+        assertEquals(FractionSessionMode.TIMED, FractionGameSession.restore(withoutMode, 1_000).sessionMode)
     }
 }

@@ -1,7 +1,10 @@
 package me.proton.jobforandroid.compositionofnumbers.domain.entity
 
 /** Drives questions and feedback; elapsed time and the 500 ms delay are signalled by the caller. */
-class ComparisonGameSession(questions: List<ComparisonQuestion>) {
+class ComparisonGameSession(
+    questions: List<ComparisonQuestion>,
+    val sessionMode: ComparisonSessionMode = ComparisonSessionMode.TIMED
+) {
     enum class State { QUESTION, FEEDBACK, FINISHED }
 
     private val questions = questions.toList()
@@ -29,7 +32,8 @@ class ComparisonGameSession(questions: List<ComparisonQuestion>) {
         level = questions.first().level
         require(questions.size == ComparisonSessionSettings.forLevel(level).maximumAnswers)
         require(questions.all { it.level == level })
-        counters = ComparisonSession.start(level)
+        // Keep the full generated set and its order; untimed play consumes only its prefix.
+        counters = ComparisonSession.start(level, sessionMode)
     }
 
     fun answer(sign: ComparisonSign) {
@@ -51,6 +55,7 @@ class ComparisonGameSession(questions: List<ComparisonQuestion>) {
     }
 
     fun expireTime() {
+        if (sessionMode == ComparisonSessionMode.UNTIMED) return
         if (state == State.FINISHED) return
         timeExpired = true
         if (state == State.QUESTION) state = State.FINISHED

@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ResultFailureBinding
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ResultSuccessBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
@@ -145,10 +146,11 @@ class GameFinishedFragment : Fragment() {
         sounds?.play(R.raw.key_press)
         retryNavigationStarted = true
         if (navController.popBackStack(R.id.chooseLevelFragment2, false)) {
-            navController.navigate(
-                ChooseLevelFragmentDirections.actionChooseLevelFragment2ToGameFragment(level)
-                    .setOperation(args.gameResult.operation.name)
-            )
+            val direction = ChooseLevelFragmentDirections.actionChooseLevelFragment2ToGameFragment(level)
+                .setOperation(args.gameResult.operation.name)
+            navController.navigate(direction.actionId, direction.arguments.apply {
+                putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true))
+            })
         } else {
             retryNavigationStarted = false
         }

@@ -11,10 +11,17 @@ import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSess
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import kotlin.random.Random
 
 /** Fragment-scoped owner. Every event, including clock events, is processed on the main thread. */
-class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewModel() {
+class FractionsGameViewModel @JvmOverloads constructor(
+    private val savedState: SavedStateHandle,
+    sessionMode: FractionSessionMode = savedState.get<FractionSessionMode>(SESSION_MODE_ARGUMENT)
+        ?: if (savedState.get<Boolean>(AppSettingsStore.TIMER_ENABLED_ARGUMENT) != false) FractionSessionMode.TIMED else FractionSessionMode.UNTIMED
+) : ViewModel() {
+    var sessionMode: FractionSessionMode = sessionMode
+        private set
     data class UiState(
         val level: Level,
         val phase: FractionGameSession.State,
@@ -25,7 +32,7 @@ class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewMod
         val correct: Int,
         val settings: FractionGameSession.Settings,
         val remainingMs: Long,
-        val nextUpdateElapsedMs: Long,
+        val nextUpdateElapsedMs: Long?,
         val result: FractionGameSession.Result?,
         val minimumReached: Boolean,
         val accuracyReached: Boolean,
@@ -48,16 +55,17 @@ class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewMod
                 val payload = record.getString("payload")
                 require(record.getString("checksum") == FractionsSavedState.checksum(payload))
                 val json = JSONObject(payload)
-                require(json.getInt("version") == 1 && !json.getBoolean("cancelled"))
+                require(json.getInt("version") in 1..2 && !json.getBoolean("cancelled"))
                 resultNavigated = json.getBoolean("resultNavigated")
                 val snapshot = FractionsSavedState.decode(json)
                 require(snapshot.level == level)
                 require(!resultNavigated || snapshot.state == FractionGameSession.State.FINISHED)
                 session = FractionGameSession.restore(snapshot, SystemClock.elapsedRealtime())
+                this.sessionMode = snapshot.sessionMode
             } else {
                 val questions = FractionSessionGenerator.generate(level, Random.Default)
                 // Generation completes before reading the starting clock.
-                session = FractionGameSession.start(level, questions, SystemClock.elapsedRealtime())
+                session = FractionGameSession.start(level, questions, SystemClock.elapsedRealtime(), sessionMode)
             }
             persist()
         } catch (_: Exception) {
@@ -76,15 +84,21 @@ class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewMod
         game.advance(now)
         if (previousPhase != game.state) persist()
         val settings = FractionGameSession.settingsFor(game.level)
-        val remaining = (game.deadlineMs - now).coerceAtLeast(0)
+        val remaining = if (sessionMode == FractionSessionMode.TIMED) (game.deadlineMs - now).coerceAtLeast(0) else 0L
         // Schedule the exact domain boundary as well as the next visible timer second.
-        val boundary = if (game.state == FractionGameSession.State.FEEDBACK)
-            requireNotNull(game.feedbackEndMs) - now else remaining
-        val timerTick = if (remaining > 0) (remaining - 1) % 1000 + 1 else Long.MAX_VALUE
+        val nextUpdate = if (sessionMode == FractionSessionMode.UNTIMED) {
+            // QUESTION needs no polling; FEEDBACK still has an exact completion callback.
+            game.feedbackEndMs
+        } else {
+            val boundary = if (game.state == FractionGameSession.State.FEEDBACK)
+                requireNotNull(game.feedbackEndMs) - now else remaining
+            val timerTick = if (remaining > 0) (remaining - 1) % 1000 + 1 else Long.MAX_VALUE
+            now + minOf(boundary, timerTick).coerceAtLeast(1)
+        }
         return UiState(game.level, game.state, game.currentQuestion,
             if (game.state == FractionGameSession.State.FEEDBACK) game.snapshot().acceptedOptions.last() else null,
             game.lastAnswerCorrect, game.answeredCount, game.correctCount, settings, remaining,
-            now + minOf(boundary, timerTick).coerceAtLeast(1), game.result,
+            nextUpdate, game.result,
             game.answeredCount >= settings.minimumAnswers,
             game.answeredCount > 0 && game.correctCount.toLong() * 100 >=
                 game.answeredCount.toLong() * settings.accuracyPercent, resultNavigated)
@@ -115,7 +129,7 @@ class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewMod
     private fun persist() {
         val snapshot = session?.snapshot() ?: return
         val payload = FractionsSavedState.encode(snapshot)
-            .put("version", 1).put("cancelled", cancelled)
+            .put("cancelled", cancelled)
             .put("resultNavigated", resultNavigated).toString()
         savedState[SNAPSHOT] = JSONObject().put("payload", payload)
             .put("checksum", FractionsSavedState.checksum(payload)).toString()
@@ -123,31 +137,42 @@ class FractionsGameViewModel(private val savedState: SavedStateHandle) : ViewMod
 
     private fun mainThread() = check(Looper.myLooper() == Looper.getMainLooper())
 
-    private companion object { const val SNAPSHOT = "fractionsSession" }
+    companion object {
+        const val SESSION_MODE_ARGUMENT = "sessionMode"
+        private const val SNAPSHOT = "fractionsSession"
+    }
 }
 
 /** Android-only transport. SavedStateHandle holds one String, never domain objects/Serializable. */
-private object FractionsSavedState {
+internal object FractionsSavedState {
     // Detect damaged but still parseable records without reimplementing level rules here.
     fun checksum(payload: String): String = MessageDigest.getInstance("SHA-256")
         .digest(payload.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
 
     fun encode(snapshot: FractionGameSession.Snapshot): JSONObject = JSONObject().apply {
+        put("version", 2)
         put("level", snapshot.level.name)
+        put("mode", snapshot.sessionMode.name)
         put("phase", snapshot.state.name)
-        put("deadline", snapshot.deadlineMs)
+        if (snapshot.sessionMode == FractionSessionMode.TIMED) put("deadline", snapshot.deadlineMs)
         put("feedbackEnd", snapshot.feedbackEndMs ?: JSONObject.NULL)
         put("accepted", JSONArray(snapshot.acceptedOptions))
         put("questions", JSONArray().apply { snapshot.questions.forEach { put(question(it)) } })
     }
 
-    fun decode(json: JSONObject): FractionGameSession.Snapshot = FractionGameSession.Snapshot(
-        Level.valueOf(json.getString("level")),
-        json.getJSONArray("questions").let { array -> List(array.length()) { question(array.getJSONObject(it)) } },
-        json.getJSONArray("accepted").let { array -> List(array.length()) { array.getInt(it) } },
-        FractionGameSession.State.valueOf(json.getString("phase")), json.getLong("deadline"),
-        if (json.has("feedbackEnd") && json.isNull("feedbackEnd")) null else json.getLong("feedbackEnd")
-    )
+    fun decode(json: JSONObject): FractionGameSession.Snapshot {
+        val version = json.optInt("version", 1)
+        require(version in 1..2)
+        val mode = if (version == 2) FractionSessionMode.valueOf(json.getString("mode")) else FractionSessionMode.TIMED
+        return FractionGameSession.Snapshot(
+            Level.valueOf(json.getString("level")),
+            json.getJSONArray("questions").let { array -> List(array.length()) { question(array.getJSONObject(it)) } },
+            json.getJSONArray("accepted").let { array -> List(array.length()) { array.getInt(it) } },
+            FractionGameSession.State.valueOf(json.getString("phase")), if (mode == FractionSessionMode.TIMED) json.getLong("deadline") else 0L,
+            if (json.has("feedbackEnd") && json.isNull("feedbackEnd")) null else json.getLong("feedbackEnd"),
+            mode
+        )
+    }
 
     private fun fraction(value: Fraction) = JSONArray(listOf(value.numerator, value.denominator))
     private fun fraction(value: JSONArray): Fraction {

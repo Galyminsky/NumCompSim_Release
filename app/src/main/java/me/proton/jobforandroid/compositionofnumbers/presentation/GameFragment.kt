@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticSessionMode
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2GameBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
@@ -224,9 +226,10 @@ class GameFragment : Fragment() {
             !viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
             parentFragmentManager.isStateSaved) return
         if (findNavController().currentDestination?.id != R.id.gameFragment) return
-        findNavController().navigate(
-            GameFragmentDirections.actionGameFragmentToGameFinishedFragment(gameResult, args.level)
-        )
+        val direction = GameFragmentDirections.actionGameFragmentToGameFinishedFragment(gameResult, args.level)
+        findNavController().navigate(direction.actionId, direction.arguments.apply {
+            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, viewModel.sessionMode == ArithmeticSessionMode.TIMED)
+        })
     }
 
     companion object {
