@@ -36,6 +36,11 @@ object GameRepositoryImpl: GameRepository  {
         val maxSumValue = getGameSettings(level).maxSumValue
         validateRange(maxSumValue, countOfOptions)
 
+        val (first, second) = selectAdditionPair(level, random)
+        return Question(first + second, first, generateOptions(maxSumValue, countOfOptions, second))
+    }
+
+    private fun selectAdditionPair(level: Level, random: Random): Pair<Int, Int> {
         val (zeroPercent, onePercent) = when (level) {
             Level.TEST -> 30 to 30
             Level.EASY -> 15 to 20
@@ -48,16 +53,21 @@ object GameRepositoryImpl: GameRepository  {
             roll < zeroPercent + onePercent -> AdditionCategory.ONE
             else -> AdditionCategory.BASIC
         }
-        val (first, second) = additionPairsByLevel.getValue(level).getValue(category).random(random)
-        return Question(first + second, first, generateOptions(maxSumValue, countOfOptions, second))
+        return additionPairsByLevel.getValue(level).getValue(category).random(random)
     }
 
-    override fun generateSubtractionQuestion(maxValue: Int, countOfOptions: Int): Question {
+    override fun generateSubtractionQuestion(level: Level, countOfOptions: Int): Question =
+        generateSubtractionQuestion(level, countOfOptions, Random.Default)
+
+    internal fun generateSubtractionQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+        val maxValue = getGameSettings(level).maxSumValue
         validateRange(maxValue, countOfOptions)
-        val minuend = Random.nextLong(maxValue.toLong() + 1).toInt()
-        val subtrahend = Random.nextLong(minuend.toLong() + 1).toInt()
-        val difference = minuend - subtrahend
-        val unknownPosition = if (Random.nextBoolean()) {
+        // Bijection: addition (b, c) -> subtraction (a=b+c, b), with result c.
+        // For nonnegative b/c, zero or one in a cannot introduce a new category:
+        // a=0 implies b=c=0; a=1 implies a zero in b/c. ZERO keeps priority.
+        val (subtrahend, difference) = selectAdditionPair(level, random)
+        val minuend = subtrahend + difference
+        val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND
@@ -74,18 +84,38 @@ object GameRepositoryImpl: GameRepository  {
         )
     }
 
-    override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int): Question {
+    private val multiplicationPairsByLevel by lazy {
+        Level.entries.associateWith { level ->
+            buildList {
+                for (first in 1..level.maxFactor) {
+                    for (second in 1..level.maxFactor) add(first to second)
+                }
+            }.partition { (first, second) -> first == 1 || second == 1 }
+        }
+    }
+
+    override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int): Question =
+        generateMultiplicationQuestion(level, countOfOptions, Random.Default)
+
+    internal fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, random: Random): Question {
         val maxFactor = level.maxFactor
         val maxProduct = (maxFactor.toLong() * maxFactor.toLong()).also {
             require(it <= Int.MAX_VALUE)
         }.toInt()
         validateRange(maxProduct, countOfOptions)
-        val first = Random.nextInt(1, maxFactor + 1)
-        val second = Random.nextInt(1, maxFactor + 1)
+        val onePercent = when (level) {
+            Level.TEST -> 40
+            Level.EASY -> 25
+            Level.NORMAL -> 15
+            Level.HARD -> 10
+        }
+        val (onePairs, basicPairs) = multiplicationPairsByLevel.getValue(level)
+        val pairs = if (random.nextInt(100) < onePercent) onePairs else basicPairs
+        val (first, second) = pairs.random(random)
         val product = (first.toLong() * second.toLong()).also {
             require(it <= Int.MAX_VALUE)
         }.toInt()
-        val unknownPosition = if (Random.nextBoolean()) {
+        val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND

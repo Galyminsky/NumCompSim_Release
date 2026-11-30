@@ -11,8 +11,7 @@ class GenerateQuestionUseCase(
         return repository.generateQuestion(level, COUNT_OF_OPTIONS)
     }
     fun generateSubtraction(level: Level): Question {
-        val maxValue = repository.getGameSettings(level).maxSumValue
-        return repository.generateSubtractionQuestion(maxValue, COUNT_OF_OPTIONS)
+        return repository.generateSubtractionQuestion(level, COUNT_OF_OPTIONS)
     }
     fun generateMultiplication(level: Level): Question {
         return repository.generateMultiplicationQuestion(level, COUNT_OF_OPTIONS)

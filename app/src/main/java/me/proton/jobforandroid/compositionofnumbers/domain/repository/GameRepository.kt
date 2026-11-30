@@ -10,7 +10,7 @@ interface GameRepository {
         countOfOptions: Int
     ): Question
     fun generateSubtractionQuestion(
-        maxValue: Int,
+        level: Level,
         countOfOptions: Int
     ): Question
     fun generateMultiplicationQuestion(level: Level, countOfOptions: Int): Question
