@@ -103,15 +103,7 @@ object GameRepositoryImpl: GameRepository  {
             require(it <= Int.MAX_VALUE)
         }.toInt()
         validateRange(maxProduct, countOfOptions)
-        val onePercent = when (level) {
-            Level.TEST -> 40
-            Level.EASY -> 25
-            Level.NORMAL -> 15
-            Level.HARD -> 10
-        }
-        val (onePairs, basicPairs) = multiplicationPairsByLevel.getValue(level)
-        val pairs = if (random.nextInt(100) < onePercent) onePairs else basicPairs
-        val (first, second) = pairs.random(random)
+        val (first, second) = selectMultiplicationPair(level, random)
         val product = (first.toLong() * second.toLong()).also {
             require(it <= Int.MAX_VALUE)
         }.toInt()
@@ -127,14 +119,29 @@ object GameRepositoryImpl: GameRepository  {
         )
     }
 
-    override fun generateDivisionQuestion(level: Level, countOfOptions: Int): Question {
+    // The same positive ordered pair represents factors or (divisor, quotient).
+    private fun selectMultiplicationPair(level: Level, random: Random): Pair<Int, Int> {
+        val onePercent = when (level) {
+            Level.TEST -> 40
+            Level.EASY -> 25
+            Level.NORMAL -> 15
+            Level.HARD -> 10
+        }
+        val (onePairs, basicPairs) = multiplicationPairsByLevel.getValue(level)
+        val pairs = if (random.nextInt(100) < onePercent) onePairs else basicPairs
+        return pairs.random(random)
+    }
+
+    override fun generateDivisionQuestion(level: Level, countOfOptions: Int): Question =
+        generateDivisionQuestion(level, countOfOptions, Random.Default)
+
+    internal fun generateDivisionQuestion(level: Level, countOfOptions: Int, random: Random): Question {
         val maxDivisorAndQuotient = level.maxFactor
         val maxDividend = maxDivisorAndQuotient * maxDivisorAndQuotient
         validateRange(maxDividend, countOfOptions)
-        val divisor = Random.nextInt(1, maxDivisorAndQuotient + 1)
-        val quotient = Random.nextInt(1, maxDivisorAndQuotient + 1)
+        val (divisor, quotient) = selectMultiplicationPair(level, random)
         val dividend = divisor * quotient
-        val unknownPosition = if (Random.nextBoolean()) {
+        val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND

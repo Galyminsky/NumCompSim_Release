@@ -193,6 +193,102 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun divisionCategoriesPartitionAllOrderedPairsAndEveryPairIsReachableInBothFormats() {
+        // Divisor/quotient use the same expected positive pair domain as factors in 05.3.
+        for ((level, maximum) in multiplicationFactorLimits) {
+            val expected = buildSet {
+                for (divisor in 1..maximum) for (quotient in 1..maximum) add(divisor to quotient)
+            }
+            val categories = expected.groupBy { (divisor, quotient) -> multiplicationCategory(divisor, quotient) }
+            assertEquals(setOf("ONE", "BASIC"), categories.keys)
+            val rolls = mapOf("ONE" to 0, "BASIC" to multiplicationOnePercentages.getValue(level))
+            for (missingResult in listOf(false, true)) {
+                val allSeen = mutableSetOf<Pair<Int, Int>>()
+                for ((category, pairs) in categories) {
+                    val seen = mutableSetOf<Pair<Int, Int>>()
+                    for (index in pairs.indices) {
+                        val question = GameRepositoryImpl.generateDivisionQuestion(level, 6,
+                            subtractionDraws(rolls.getValue(category), index, pairs.size, missingResult))
+                        val dividend = question.firstOperand
+                        val divisor = question.secondOperand
+                        val quotient = question.result
+                        assertEquals(Question.Operation.DIVISION, question.operation)
+                        assertEquals(if (missingResult) Question.UnknownPosition.RESULT
+                            else Question.UnknownPosition.SECOND_OPERAND, question.unknownPosition)
+                        assertTrue(divisor in 1..maximum && quotient in 1..maximum)
+                        assertTrue(dividend in 1..maximum * maximum)
+                        assertEquals(divisor * quotient, dividend)
+                        assertEquals(0, dividend % divisor)
+                        assertEquals(quotient, dividend / divisor)
+                        assertEquals(if (missingResult) quotient else divisor, question.rightAnswer)
+                        assertEquals(category, multiplicationCategory(divisor, quotient))
+                        assertEquals(6, question.options.size)
+                        assertEquals(6, question.options.toSet().size)
+                        assertEquals(1, question.options.count { it == question.rightAnswer })
+                        assertTrue(question.options.all { it in 0..maximum * maximum })
+                        assertTrue("$level/$category/$missingResult repeats an indexed pair", seen.add(divisor to quotient))
+                    }
+                    assertEquals("$level/$category/$missingResult", pairs.toSet(), seen)
+                    allSeen.addAll(seen)
+                }
+                assertEquals(expected, allSeen)
+                for (value in 1..maximum) {
+                    assertTrue("Division by one must remain available", (1 to value) in allSeen)
+                    assertTrue("Unit quotients must remain available", (value to 1) in allSeen)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun divisionPercentageBoundariesMatchEveryLevelInBothFormats() {
+        for ((level, maximum) in multiplicationFactorLimits) {
+            val onePercent = multiplicationOnePercentages.getValue(level)
+            val sizes = mapOf("ONE" to (2 * maximum - 1), "BASIC" to (maximum - 1) * (maximum - 1))
+            for (missingResult in listOf(false, true)) {
+                val counts = mutableMapOf("ONE" to 0, "BASIC" to 0)
+                for (roll in 0 until 100) {
+                    val expected = if (roll < onePercent) "ONE" else "BASIC"
+                    val question = GameRepositoryImpl.generateDivisionQuestion(level, 6,
+                        subtractionDraws(roll, 0, sizes.getValue(expected), missingResult))
+                    val actual = multiplicationCategory(question.secondOperand, question.result)
+                    assertEquals("$level/$missingResult roll=$roll", expected, actual)
+                    counts[actual] = counts.getValue(actual) + 1
+                }
+                assertEquals(mapOf("ONE" to onePercent, "BASIC" to 100 - onePercent), counts)
+            }
+        }
+    }
+
+    @Test
+    fun divisionCategoryAndFormatFrequenciesStayWithinTwoPointsForTwentyThousandQuestionsPerLevel() {
+        for ((level, maximum) in multiplicationFactorLimits) {
+            val random = Random(5400 + level.ordinal)
+            val counts = mutableMapOf("ONE" to 0, "BASIC" to 0)
+            var missingResults = 0
+            repeat(20_000) {
+                val question = GameRepositoryImpl.generateDivisionQuestion(level, 6, random)
+                val dividend = question.firstOperand
+                val divisor = question.secondOperand
+                val quotient = question.result
+                assertTrue(divisor in 1..maximum && quotient in 1..maximum)
+                assertEquals(0, dividend % divisor)
+                assertEquals(quotient, dividend / divisor)
+                val category = multiplicationCategory(divisor, quotient)
+                counts[category] = counts.getValue(category) + 1
+                if (question.unknownPosition == Question.UnknownPosition.RESULT) missingResults++
+            }
+            val onePercent = multiplicationOnePercentages.getValue(level)
+            for ((category, expectedPercent) in mapOf("ONE" to onePercent, "BASIC" to 100 - onePercent)) {
+                assertEquals("$level/$category: count=${counts.getValue(category)} of 20000",
+                    expectedPercent.toDouble(), counts.getValue(category) * 100.0 / 20_000, 2.0)
+            }
+            assertEquals("$level: missing results=$missingResults of 20000",
+                50.0, missingResults * 100.0 / 20_000, 2.0)
+        }
+    }
+
+    @Test
     fun multiplicationQuestionsRespectBothFormatsAndAllLevelBounds() {
         val factorLimits = mapOf(Level.TEST to 3, Level.EASY to 5,
             Level.NORMAL to 10, Level.HARD to 12)
