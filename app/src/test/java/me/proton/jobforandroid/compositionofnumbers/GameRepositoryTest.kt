@@ -5,6 +5,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameSettings
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticHistory
 import me.proton.jobforandroid.compositionofnumbers.domain.repository.GameRepository
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.GenerateQuestionUseCase
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.GetGameSettingsUseCase
@@ -71,23 +72,28 @@ class GameRepositoryTest {
         val calls = mutableListOf<Pair<Int, Int>>()
         val additionCalls = mutableListOf<Pair<Level, Int>>()
         val subtractionCalls = mutableListOf<Pair<Level, Int>>()
+        val historyCalls = mutableListOf<ArithmeticHistory?>()
         val repository = object : GameRepository {
             override fun getGameSettings(level: Level): GameSettings = GameRepositoryImpl.getGameSettings(level)
-            override fun generateQuestion(level: Level, countOfOptions: Int): Question {
+            override fun generateQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question {
+                historyCalls.add(history)
                 additionCalls += level to countOfOptions
                 return Question(0, 0, listOf(0, 1, 2, 3, 4, 5))
             }
-            override fun generateSubtractionQuestion(level: Level, countOfOptions: Int): Question {
+            override fun generateSubtractionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question {
+                historyCalls.add(history)
                 subtractionCalls += level to countOfOptions
                 return Question(0, 0, listOf(0, 1, 2, 3, 4, 5),
                     Question.Operation.SUBTRACTION, Question.UnknownPosition.RESULT)
             }
-            override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int): Question {
+            override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question {
+                historyCalls.add(history)
                 calls += level.ordinal to countOfOptions
                 return Question(1, 1, listOf(1, 0, 2, 3, 4, 5),
                     Question.Operation.MULTIPLICATION, Question.UnknownPosition.RESULT, 1)
             }
-            override fun generateDivisionQuestion(level: Level, countOfOptions: Int): Question {
+            override fun generateDivisionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question {
+                historyCalls.add(history)
                 calls += level.ordinal to countOfOptions
                 return Question(1, 1, listOf(1, 0, 2, 3, 4, 5),
                     Question.Operation.DIVISION, Question.UnknownPosition.RESULT, divisionQuotient = 1)
@@ -113,6 +119,17 @@ class GameRepositoryTest {
             assertEquals(Question.Operation.DIVISION, useCase.generateDivision(level).operation)
         }
         assertEquals(listOf(0 to 6, 1 to 6, 2 to 6, 3 to 6), calls)
+        assertTrue(historyCalls.all { it == null })
+        for (operation in Question.Operation.entries) {
+            val history = ArithmeticHistory(Level.TEST, operation)
+            when (operation) {
+                Question.Operation.ADDITION -> useCase(Level.TEST, history)
+                Question.Operation.SUBTRACTION -> useCase.generateSubtraction(Level.TEST, history)
+                Question.Operation.MULTIPLICATION -> useCase.generateMultiplication(Level.TEST, history)
+                Question.Operation.DIVISION -> useCase.generateDivision(Level.TEST, history)
+            }
+            assertTrue(historyCalls.last() === history)
+        }
     }
 
     @Test

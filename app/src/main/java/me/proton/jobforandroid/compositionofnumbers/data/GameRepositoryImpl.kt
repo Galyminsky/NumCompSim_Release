@@ -3,6 +3,7 @@ package me.proton.jobforandroid.compositionofnumbers.data
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameSettings
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticHistory
 import me.proton.jobforandroid.compositionofnumbers.domain.repository.GameRepository
 import kotlin.random.Random
 
@@ -28,50 +29,51 @@ object GameRepositoryImpl: GameRepository  {
         }
     }
 
-    override fun generateQuestion(level: Level, countOfOptions: Int): Question =
-        generateQuestion(level, countOfOptions, Random.Default)
+    override fun generateQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question =
+        generateQuestion(level, countOfOptions, Random.Default, history)
 
     /** Controls only addition selection; answer options retain their existing implementation. */
-    internal fun generateQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+    internal fun generateQuestion(level: Level, countOfOptions: Int, random: Random, history: ArithmeticHistory? = null): Question {
+        validateHistory(history, level, Question.Operation.ADDITION)
         val maxSumValue = getGameSettings(level).maxSumValue
         validateRange(maxSumValue, countOfOptions)
 
-        val (first, second) = selectAdditionPair(level, random)
+        val (first, second) = selectAdditionPair(level, random) { (a, b) -> history?.permits(a, b, b) != false }
         return Question(first + second, first, generateOptions(maxSumValue, countOfOptions, second))
     }
 
-    private fun selectAdditionPair(level: Level, random: Random): Pair<Int, Int> {
+    private fun selectAdditionPair(level: Level, random: Random, accepts: (Pair<Int, Int>) -> Boolean): Pair<Int, Int> {
         val (zeroPercent, onePercent) = when (level) {
             Level.TEST -> 30 to 30
             Level.EASY -> 15 to 20
             Level.NORMAL -> 10 to 15
             Level.HARD -> 5 to 10
         }
-        val roll = random.nextInt(100)
-        val category = when {
-            roll < zeroPercent -> AdditionCategory.ZERO
-            roll < zeroPercent + onePercent -> AdditionCategory.ONE
-            else -> AdditionCategory.BASIC
-        }
-        return additionPairsByLevel.getValue(level).getValue(category).random(random)
+        val pools = additionPairsByLevel.getValue(level)
+        return selectPair(listOf(zeroPercent to pools.getValue(AdditionCategory.ZERO),
+            onePercent to pools.getValue(AdditionCategory.ONE),
+            (100 - zeroPercent - onePercent) to pools.getValue(AdditionCategory.BASIC)), random, accepts)
     }
 
-    override fun generateSubtractionQuestion(level: Level, countOfOptions: Int): Question =
-        generateSubtractionQuestion(level, countOfOptions, Random.Default)
+    override fun generateSubtractionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question =
+        generateSubtractionQuestion(level, countOfOptions, Random.Default, history)
 
-    internal fun generateSubtractionQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+    internal fun generateSubtractionQuestion(level: Level, countOfOptions: Int, random: Random, history: ArithmeticHistory? = null): Question {
+        validateHistory(history, level, Question.Operation.SUBTRACTION)
         val maxValue = getGameSettings(level).maxSumValue
         validateRange(maxValue, countOfOptions)
         // Bijection: addition (b, c) -> subtraction (a=b+c, b), with result c.
         // For nonnegative b/c, zero or one in a cannot introduce a new category:
         // a=0 implies b=c=0; a=1 implies a zero in b/c. ZERO keeps priority.
-        val (subtrahend, difference) = selectAdditionPair(level, random)
-        val minuend = subtrahend + difference
         val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND
         }
+        val (subtrahend, difference) = selectAdditionPair(level, random) { (b, c) ->
+            history?.permits(b + c, b, if (unknownPosition == Question.UnknownPosition.RESULT) c else b) != false
+        }
+        val minuend = subtrahend + difference
         val visibleNumber = if (unknownPosition == Question.UnknownPosition.RESULT) {
             subtrahend
         } else {
@@ -94,24 +96,25 @@ object GameRepositoryImpl: GameRepository  {
         }
     }
 
-    override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int): Question =
-        generateMultiplicationQuestion(level, countOfOptions, Random.Default)
+    override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question =
+        generateMultiplicationQuestion(level, countOfOptions, Random.Default, history)
 
-    internal fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+    internal fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, random: Random, history: ArithmeticHistory? = null): Question {
+        validateHistory(history, level, Question.Operation.MULTIPLICATION)
         val maxFactor = level.maxFactor
         val maxProduct = (maxFactor.toLong() * maxFactor.toLong()).also {
             require(it <= Int.MAX_VALUE)
         }.toInt()
         validateRange(maxProduct, countOfOptions)
-        val (first, second) = selectMultiplicationPair(level, random)
-        val product = (first.toLong() * second.toLong()).also {
-            require(it <= Int.MAX_VALUE)
-        }.toInt()
         val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND
         }
+        val (first, second) = selectMultiplicationPair(level, random) { (a, b) ->
+            history?.permits(a, b, if (unknownPosition == Question.UnknownPosition.RESULT) a * b else b) != false
+        }
+        val product = (first.toLong() * second.toLong()).also { require(it <= Int.MAX_VALUE) }.toInt()
         val rightAnswer = if (unknownPosition == Question.UnknownPosition.RESULT) product else second
         return Question(
             product, first, generateOptions(maxProduct, countOfOptions, rightAnswer),
@@ -120,7 +123,7 @@ object GameRepositoryImpl: GameRepository  {
     }
 
     // The same positive ordered pair represents factors or (divisor, quotient).
-    private fun selectMultiplicationPair(level: Level, random: Random): Pair<Int, Int> {
+    private fun selectMultiplicationPair(level: Level, random: Random, accepts: (Pair<Int, Int>) -> Boolean): Pair<Int, Int> {
         val onePercent = when (level) {
             Level.TEST -> 40
             Level.EASY -> 25
@@ -128,29 +131,52 @@ object GameRepositoryImpl: GameRepository  {
             Level.HARD -> 10
         }
         val (onePairs, basicPairs) = multiplicationPairsByLevel.getValue(level)
-        val pairs = if (random.nextInt(100) < onePercent) onePairs else basicPairs
-        return pairs.random(random)
+        return selectPair(listOf(onePercent to onePairs, (100 - onePercent) to basicPairs), random, accepts)
     }
 
-    override fun generateDivisionQuestion(level: Level, countOfOptions: Int): Question =
-        generateDivisionQuestion(level, countOfOptions, Random.Default)
+    override fun generateDivisionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?): Question =
+        generateDivisionQuestion(level, countOfOptions, Random.Default, history)
 
-    internal fun generateDivisionQuestion(level: Level, countOfOptions: Int, random: Random): Question {
+    internal fun generateDivisionQuestion(level: Level, countOfOptions: Int, random: Random, history: ArithmeticHistory? = null): Question {
+        validateHistory(history, level, Question.Operation.DIVISION)
         val maxDivisorAndQuotient = level.maxFactor
         val maxDividend = maxDivisorAndQuotient * maxDivisorAndQuotient
         validateRange(maxDividend, countOfOptions)
-        val (divisor, quotient) = selectMultiplicationPair(level, random)
-        val dividend = divisor * quotient
         val unknownPosition = if (random.nextBoolean()) {
             Question.UnknownPosition.RESULT
         } else {
             Question.UnknownPosition.SECOND_OPERAND
         }
+        val (divisor, quotient) = selectMultiplicationPair(level, random) { (b, c) ->
+            history?.permits(b, c, if (unknownPosition == Question.UnknownPosition.RESULT) c else b) != false
+        }
+        val dividend = divisor * quotient
         val rightAnswer = if (unknownPosition == Question.UnknownPosition.RESULT) quotient else divisor
         return Question(
             dividend, divisor, generateOptions(maxDividend, countOfOptions, rightAnswer),
             Question.Operation.DIVISION, unknownPosition, divisionQuotient = quotient
         )
+    }
+
+    private fun validateHistory(history: ArithmeticHistory?, level: Level, operation: Question.Operation) {
+        require(history == null || history.level == level && history.operation == operation)
+    }
+
+    /** Bounded catalogue scan; options are built only once after a permitted pair is selected. */
+    private fun selectPair(categories: List<Pair<Int, List<Pair<Int, Int>>>>, random: Random,
+                           accepts: (Pair<Int, Int>) -> Boolean): Pair<Int, Int> {
+        fun weightedIndex(pools: List<Pair<Int, List<Pair<Int, Int>>>>): Int {
+            var ticket = random.nextInt(pools.sumOf { it.first })
+            return pools.indices.first { index -> ticket -= pools[index].first; ticket < 0 }
+        }
+        val preferred = weightedIndex(categories)
+        val allowed = categories[preferred].second.filter(accepts)
+        if (allowed.isNotEmpty()) return allowed.random(random)
+        val alternatives = categories.filterIndexed { index, _ -> index != preferred }
+            .map { (weight, pairs) -> weight to pairs.filter(accepts) }.filter { it.second.isNotEmpty() }
+        check(alternatives.isNotEmpty()) { "Arithmetic generation conflict: no fact satisfies history and answer constraints" }
+        val fallback = if (alternatives.size == 1) alternatives.single() else alternatives[weightedIndex(alternatives)]
+        return fallback.second.random(random)
     }
 
     private fun validateRange(maxSumValue: Int, countOfOptions: Int) {

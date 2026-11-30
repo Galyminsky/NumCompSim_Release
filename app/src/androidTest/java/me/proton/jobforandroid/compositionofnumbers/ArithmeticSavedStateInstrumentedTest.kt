@@ -106,4 +106,91 @@ class ArithmeticSavedStateInstrumentedTest {
             assertTrue(requireNotNull(handle.get<Bundle>("arithmeticSession")).getBoolean("finished"))
         } finally { store.clear() }
     }
+
+    @Test fun presentedHistoryExcludesPrefetchAndDoesNotDuplicateAfterParcelRestore() = main {
+        var now = SystemClock.elapsedRealtime()
+        val stores = List(3) { ViewModelStore() }
+        try {
+            val handle = SavedStateHandle()
+            val first = owner(handle, stores[0]) { now }
+            val shown = requireNotNull(first.question.value)
+            assertEquals(1, requireNotNull(handle.get<Bundle>("arithmeticSession")).getIntArray("history")?.size)
+            assertTrue(first.markQuestionPresented(shown))
+            val once = requireNotNull(handle.get<Bundle>("arithmeticSession")).getIntArray("history")!!.copyOf()
+            assertTrue(first.markQuestionPresented(shown))
+            assertArrayEquals(once, requireNotNull(handle.get<Bundle>("arithmeticSession")).getIntArray("history"))
+            assertTrue(first.chooseAnswer(shown, shown.rightAnswer))
+            val pending = requireNotNull(first.question.value)
+            assertFalse(first.markQuestionPresented(pending))
+            assertArrayEquals(once, requireNotNull(handle.get<Bundle>("arithmeticSession")).getIntArray("history"))
+            val restoredHandle = copy(handle)
+            stores[0].clear()
+            val restored = owner(restoredHandle, stores[1]) { now }
+            assertFalse(restored.markQuestionPresented(requireNotNull(restored.question.value)))
+            now += 500
+            restored.clearFeedback()
+            assertTrue(restored.markQuestionPresented(requireNotNull(restored.question.value)))
+            val twice = requireNotNull(restoredHandle.get<Bundle>("arithmeticSession")).getIntArray("history")!!.copyOf()
+            assertEquals(7, twice.size)
+            val resumedHandle = copy(restoredHandle)
+            stores[1].clear()
+            val resumed = owner(resumedHandle, stores[2]) { now }
+            assertTrue(resumed.markQuestionPresented(requireNotNull(resumed.question.value)))
+            assertArrayEquals(twice, requireNotNull(resumedHandle.get<Bundle>("arithmeticSession")).getIntArray("history"))
+        } finally { stores.forEach { it.clear() } }
+    }
+
+    @Test fun approvedLegacyMigrationKeepsKnownPresentedFeedbackAndNeverRegistersPendingEarly() = main {
+        var now = SystemClock.elapsedRealtime()
+        val stores = List(2) { ViewModelStore() }
+        try {
+            val handle = SavedStateHandle()
+            val first = owner(handle, stores[0]) { now }
+            val shown = requireNotNull(first.question.value)
+            assertTrue(first.chooseAnswer(shown, shown.rightAnswer))
+            val legacy = copy(handle)
+            requireNotNull(legacy.get<Bundle>("arithmeticSession")).apply {
+                putInt("version", 1)
+                remove("history")
+                remove("currentPresented")
+            }
+            stores[0].clear()
+            val restored = owner(legacy, stores[1]) { now }
+            val migrated = requireNotNull(legacy.get<Bundle>("arithmeticSession"))
+            assertEquals(2, migrated.getInt("version"))
+            assertEquals(4, migrated.getIntArray("history")?.size)
+            assertFalse(migrated.getBoolean("currentPresented"))
+            assertEquals(shown, restored.feedbackQuestion)
+            now += 500
+            restored.clearFeedback()
+            assertTrue(restored.markQuestionPresented(requireNotNull(restored.question.value)))
+            assertEquals(7, requireNotNull(legacy.get<Bundle>("arithmeticSession")).getIntArray("history")?.size)
+        } finally { stores.forEach { it.clear() } }
+    }
+
+    @Test fun approvedLegacyMigrationKeepsVisibleCurrentQuestionWithoutReregisteringIt() = main {
+        val now = SystemClock.elapsedRealtime()
+        val stores = List(2) { ViewModelStore() }
+        try {
+            val handle = SavedStateHandle()
+            val first = owner(handle, stores[0]) { now }
+            val shown = requireNotNull(first.question.value)
+            assertTrue(first.markQuestionPresented(shown))
+            val legacy = copy(handle)
+            requireNotNull(legacy.get<Bundle>("arithmeticSession")).apply {
+                putInt("version", 1)
+                remove("history")
+                remove("currentPresented")
+            }
+            stores[0].clear()
+            val restored = owner(legacy, stores[1]) { now }
+            assertEquals(shown, restored.question.value)
+            val migrated = requireNotNull(legacy.get<Bundle>("arithmeticSession"))
+            val once = requireNotNull(migrated.getIntArray("history")).copyOf()
+            assertEquals(4, once.size)
+            assertTrue(migrated.getBoolean("currentPresented"))
+            assertTrue(restored.markQuestionPresented(requireNotNull(restored.question.value)))
+            assertArrayEquals(once, requireNotNull(legacy.get<Bundle>("arithmeticSession")).getIntArray("history"))
+        } finally { stores.forEach { it.clear() } }
+    }
 }

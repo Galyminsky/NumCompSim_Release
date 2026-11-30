@@ -48,7 +48,7 @@ class GameFragment : Fragment() {
         }
         viewModel.clearFeedback()
         _binding?.let { gameBinding ->
-            gameBinding.displayedQuestion = queuedQuestion ?: viewModel.question.value
+            displayQuestion(queuedQuestion ?: viewModel.question.value)
             gameBinding.feedbackVisible = false
             gameBinding.selectedOptionIndex = -1
             answerViews().forEach { it.scaleX = 1f; it.scaleY = 1f }
@@ -87,7 +87,7 @@ class GameFragment : Fragment() {
                 getString(R.string.ncs_v2_level_range, 0, viewModel.maxSumValue)
             }
         )
-        binding.displayedQuestion = viewModel.question.value
+        displayQuestion(viewModel.question.value)
         binding.selectedOptionIndex = -1
         binding.feedbackVisible = false
         binding.feedbackCorrect = false
@@ -158,7 +158,7 @@ class GameFragment : Fragment() {
         if (feedback != null && viewModel.feedbackRemainingMs > 0L) {
             showingFeedback = true
             queuedQuestion = viewModel.question.value
-            binding.displayedQuestion = feedback
+            displayQuestion(feedback)
             binding.selectedOptionIndex = viewModel.selectedOptionIndex
             binding.feedbackCorrect = feedback.options[viewModel.selectedOptionIndex] == feedback.rightAnswer
             binding.feedbackVisible = true
@@ -167,7 +167,7 @@ class GameFragment : Fragment() {
             viewModel.clearFeedback()
             showingFeedback = false
             queuedQuestion = null
-            binding.displayedQuestion = viewModel.question.value
+            displayQuestion(viewModel.question.value)
             binding.selectedOptionIndex = -1
             binding.feedbackVisible = false
         }
@@ -186,13 +186,20 @@ class GameFragment : Fragment() {
             if (showingFeedback) {
                 queuedQuestion = question
             } else {
-                binding.displayedQuestion = question
+                displayQuestion(question)
             }
         }
         viewModel.gameResult.observe(viewLifecycleOwner) {
             binding.root.removeCallbacks(showNextQuestion)
             answerViews().forEach { answer -> answer.animate().cancel() }
             launchGameFinishedFragment(it)
+        }
+    }
+
+    private fun displayQuestion(question: Question?) {
+        binding.displayedQuestion = question
+        if (question != null && viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            viewModel.markQuestionPresented(question)
         }
     }
 
