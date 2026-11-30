@@ -4,6 +4,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonOper
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonQuestion
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import kotlin.random.Random
 
 enum class ComparisonOperationGroup { ARITHMETIC, TABULAR, MIXED }
@@ -55,19 +56,47 @@ object ComparisonOperationPlanner {
         val rounds = groups.first().size
         check(groups.all { it.size == rounds })
 
-        val ordered = ArrayList<ComparisonQuestion>(questions.size)
-        var previousGroup = -1
-        repeat(rounds) { round ->
-            val groupOrder = groups.indices.shuffled(random).toMutableList()
-            if (groupOrder.first() == previousGroup) {
-                val replacement = groupOrder.indexOfFirst { it != previousGroup }
-                val first = groupOrder[0]
-                groupOrder[0] = groupOrder[replacement]
-                groupOrder[replacement] = first
-            }
-            for (groupIndex in groupOrder) ordered.add(groups[groupIndex][round])
-            previousGroup = groupOrder.last()
+        val signCount = ComparisonSign.entries.size
+        val buckets = groups.flatMap { group ->
+            ComparisonSign.entries.map { sign -> group.filter { it.correctSign == sign } }
         }
-        return ordered
+        val remaining = IntArray(buckets.size) { buckets[it].size }
+        val remainingSigns = IntArray(signCount) { sign -> questions.count { it.correctSign.ordinal == sign } }
+        val choices = List(questions.size) { buckets.indices.shuffled(random) }
+        val orderedBuckets = ArrayList<Int>(questions.size)
+        val failed = HashSet<List<Int>>()
+        val allGroups = (1 shl groups.size) - 1
+
+        // Exact finite search over group/sign counts, not retries of whole permutations.
+        // Every step consumes one question; failed states are never explored twice.
+        fun append(usedGroups: Int, previousGroup: Int, lastSign: Int, run: Int): Boolean {
+            if (orderedBuckets.size == questions.size) return true
+            val mask = if (usedGroups == allGroups) 0 else usedGroups
+            val state = remaining.toList() + listOf(mask, previousGroup, lastSign, run)
+            if (state in failed) return false
+            for (bucket in choices[orderedBuckets.size]) {
+                val group = bucket / signCount
+                val sign = bucket % signCount
+                val nextRun = if (sign == lastSign) run + 1 else 1
+                if (remaining[bucket] == 0 || (mask and (1 shl group)) != 0 ||
+                    group == previousGroup || nextRun > 3) continue
+                remaining[bucket]--
+                remainingSigns[sign]--
+                if (ComparisonSignPlanner.canComplete(remainingSigns, sign, nextRun)) {
+                    orderedBuckets.add(bucket)
+                    if (append(mask or (1 shl group), group, sign, nextRun)) return true
+                    orderedBuckets.removeAt(orderedBuckets.lastIndex)
+                }
+                remaining[bucket]++
+                remainingSigns[sign]++
+            }
+            failed.add(state)
+            return false
+        }
+        check(ComparisonSignPlanner.canComplete(remainingSigns, -1, 0) && append(0, -1, -1, 0)) {
+            "Cannot satisfy comparison sign runs and operation-group ordering together"
+        }
+        val consumed = IntArray(buckets.size)
+        return orderedBuckets.map { bucket -> buckets[bucket][consumed[bucket]++] }
     }
 }

@@ -4,6 +4,7 @@ import me.proton.jobforandroid.compositionofnumbers.data.ComparisonSessionDataSo
 import me.proton.jobforandroid.compositionofnumbers.data.GameRepositoryImpl
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.*
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.*
+import me.proton.jobforandroid.compositionofnumbers.domain.repository.GameRepository
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
@@ -15,7 +16,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.random.Random
 
-/** Opt-in observational baseline. No quotas, production changes, Android runtime or new dependencies. */
+/** Opt-in AFTER audit. Baseline is read-only; no production changes or new dependencies. */
 class GenerationAuditTest {
     @Test
     fun auditExistingGenerationScenarios() {
@@ -24,8 +25,8 @@ class GenerationAuditTest {
         val audit = GenerationAudit()
         audit.collect()
         audit.writeReports()
-        check(audit.issueCount() == 0L) {
-            "Generation audit found ${audit.issueCount()} violations/failures; see ${audit.outputDirectory}"
+        check(audit.passed()) {
+            "Generation audit found ${audit.issueCount()} invariant/failure events or failed comparison targets; see ${audit.outputDirectory}"
         }
     }
 }
@@ -36,10 +37,12 @@ private const val WINDOW = 30
 
 private val methodology = listOf(
     "Only AUDIT_RUN=1 enables this test. AUDIT_OUT overrides the output directory; relative paths resolve from the Gradle test working directory.",
-    "Default output is diagnostics/audit_baseline under the project root located using settings.gradle and app/build.gradle.",
+    "Default output is diagnostics/audit_after. audit_baseline.json and audit_report.md are read-only inputs; output inside audit_baseline is rejected.",
     "Arithmetic: 20,000 generation attempts for each operation/level/run, two independent Random.Default runs. Production does not accept a seed: exact reproduction is unavailable.",
     "Comparison/fractions/equations: 2,000 session attempts per level/run. Run 1 seeds 1..2000; independent run 2 seeds 2001..4000. No seed or quota is injected into production internals.",
-    "Arithmetic uses GenerateQuestionUseCase as GameViewModel does. Timed human-paced sessions cannot be reproduced: consecutive windows of 30 attempts, with a final window of 20. Failed attempts reduce the observed window size.",
+    "Arithmetic uses GenerateQuestionUseCase, real repository overloads and session-owned ArithmeticHistory. The history resets per statistical window, NOT per reproduced timed game: windows of 30 attempts, final window 20. Only observed questions are recorded as presented. Failed attempts reduce window size.",
+    "A test-only repository delegate observes the first nextInt(100) through a Random.Default-delegating wrapper; it does not force draws or clone generation. Primary category per attempt and per presented question are separate from final presented category. Approved quotas are assessed against presented categories (+/-2 percentage points), even if category exhaustion explains a deviation.",
+    "Arithmetic instrumentation and history change timing costs versus BEFORE; timing deltas are descriptive, not performance PASS/FAIL gates. Internal Random overloads already exist; no seed is introduced for arithmetic or options.",
     "Equations use EquationGameSession.start/answer/nextQuestion (real six-question history), in 30-question windows. They are NOT actual timed sessions; no human response-time model is invented.",
     "Comparison uses ComparisonSessionDataSource and consumes the entire real finite ComparisonGameSession. Fractions use FractionSessionGenerator and FractionGameSession with correct answers and synthetic 500ms feedback. These are complete generated sets, not observed human timed trajectories.",
     "Timing is System.nanoTime wall time around production generation only, excluding audit metrics, mathematical oracles and file IO. Arithmetic: one call. Comparison/fractions: full set. Equations: each start/next call plus sum per window. No warm-up is discarded; percentiles use nearest rank; environment/JIT/GC/order affect results.",
@@ -60,8 +63,11 @@ private val methodology = listOf(
 private class GenerationAudit {
     private val groups = mutableListOf<AuditGroup>()
     private val arithmeticFacts = mutableMapOf<String, MutableSet<String>>()
-    val outputDirectory: File = System.getenv("AUDIT_OUT")?.takeIf { it.isNotBlank() }?.let(::File)
-        ?: File(projectRoot(), "diagnostics/audit_baseline")
+    private val comparison = AuditAfterComparison(projectRoot())
+    private var comparisonPassed = false
+    val outputDirectory: File = (System.getenv("AUDIT_OUT")?.takeIf { it.isNotBlank() }?.let(::File)
+        ?: File(projectRoot(), "diagnostics/audit_after")).canonicalFile.also { comparison.requireSafeOutput(it) }
+    fun passed() = issueCount() == 0L && comparisonPassed
 
     fun collect() {
         for (run in 1..2) for (level in Level.values()) for (operation in Question.Operation.values()) {
@@ -82,8 +88,17 @@ private class GenerationAudit {
 
     private fun arithmetic(run: Int, level: Level, operation: Question.Operation) {
         val g = group("arithmetic", level.name, operation.name, run, ARITHMETIC_COUNT, "window_30_last_20")
-        val generator = GenerateQuestionUseCase(GameRepositoryImpl)
+        val random = AuditArithmeticRandom()
+        val generator = GenerateQuestionUseCase(AuditArithmeticRepository(random))
+        var history = ArithmeticHistory(level, operation)
+        val expectedDepth = when (level) { Level.TEST -> 2; Level.EASY -> 3; Level.NORMAL, Level.HARD -> 4 }
+        val presented = ArrayList<Question>()
         val pool = arithmeticFacts.getOrPut(level.name) { HashSet() }
+        val categories = if (operation == Question.Operation.ADDITION || operation == Question.Operation.SUBTRACTION)
+            listOf("ZERO", "ONE", "BASIC") else listOf("ONE", "BASIC")
+        categories.forEach { category ->
+            listOf("category.initial_per_attempt", "category.initial_per_presented", "category.presented").forEach { g.zero(it, category) }
+        }
         (1..6).forEach { g.zero("options.correct_position", it.toString()) }
         if (operation == Question.Operation.MULTIPLICATION || operation == Question.Operation.DIVISION) {
             for (row in 1..level.maxFactor) for (column in 1..level.maxFactor) {
@@ -92,17 +107,46 @@ private class GenerationAudit {
             }
         }
         repeat(ARITHMETIC_COUNT) { index ->
-            if (index % WINDOW == 0) g.startSession()
+            if (index % WINDOW == 0) {
+                g.startSession()
+                history = ArithmeticHistory(level, operation)
+                presented.clear()
+            }
+            random.initialRoll = null
             g.attemptedQuestions++
             val q = g.generate("question_ns", "attempt=${index + 1}") {
                 when (operation) {
-                    Question.Operation.ADDITION -> generator(level)
-                    Question.Operation.SUBTRACTION -> generator.generateSubtraction(level)
-                    Question.Operation.MULTIPLICATION -> generator.generateMultiplication(level)
-                    Question.Operation.DIVISION -> generator.generateDivision(level)
+                    Question.Operation.ADDITION -> generator(level, history)
+                    Question.Operation.SUBTRACTION -> generator.generateSubtraction(level, history)
+                    Question.Operation.MULTIPLICATION -> generator.generateMultiplication(level, history)
+                    Question.Operation.DIVISION -> generator.generateDivision(level, history)
                 }
             }
+            val primary = random.initialRoll?.let { auditPrimaryCategory(level, operation, it) }
+            g.hist("category.primary_draw_observed_per_attempt", primary != null)
+            if (primary != null) g.hist("category.initial_per_attempt", primary)
             if (q != null) g.observe("attempt=${index + 1}") {
+                val actual = auditArithmeticCategory(operation, q.firstOperand, q.secondOperand, q.result)
+                g.verify(primary != null, "category_instrumentation", "primary draw was not observed")
+                if (primary != null) {
+                    g.hist("category.initial_per_presented", primary)
+                    g.hist("category.switched", primary != actual)
+                    g.hist("category.transition.$primary", actual)
+                    if (primary != actual) g.verify(!auditHasAllowedCategory(level, operation, primary, q.unknownPosition, history),
+                        "category_fallback", "switched from a non-exhausted category $primary")
+                }
+                g.hist("category.presented", actual)
+                g.hist("history.depth", history.depth)
+                g.verify(history.depth == expectedDepth, "history_depth_configuration", "depth=${history.depth}, expected=$expectedDepth")
+                g.verify(history.size == minOf(presented.size, expectedDepth), "history_registration", "history size before presentation")
+                val permitted = history.permits(q)
+                g.verify(permitted, "arithmetic_history", "production history rejected presented question")
+                g.verify(presented.takeLast(expectedDepth).none { auditArithmeticFact(it) == auditArithmeticFact(q) },
+                    "arithmetic_fact_history", "repeated mathematical fact")
+                g.verify(presented.size < 2 || !presented.takeLast(2).all { it.rightAnswer == q.rightAnswer },
+                    "arithmetic_answer_series", "third identical answer")
+                if (permitted) history.recordPresented(q)
+                presented.add(q)
                 val a = q.firstOperand.toLong()
                 val b = q.secondOperand.toLong()
                 val result = q.result.toLong()
@@ -175,6 +219,7 @@ private class GenerationAudit {
                 ComparisonSessionDataSource().generateQuestions(level, Random(seed))
             }
             if (questions != null) g.observe("seed=$seed") {
+                auditComparisonSet(g, level, questions)
                 val session = ComparisonGameSession(questions)
                 while (session.state != ComparisonGameSession.State.FINISHED) {
                     val q = requireNotNull(session.currentQuestion)
@@ -320,6 +365,7 @@ private class GenerationAudit {
                 EquationGameSession.start(level, Random(seed)).getOrThrow()
             }
             if (session != null) g.observe("seed=$seed") {
+                val history = ArrayList<Equation>(6)
                 for (position in 0 until WINDOW) {
                     val q = requireNotNull(session.currentQuestion)
                     g.attemptedQuestions++; g.questions++
@@ -333,10 +379,24 @@ private class GenerationAudit {
                     g.verify(independentSolutions.size == 1, "mathematics", "${q.template} solutions=$independentSolutions")
                     g.verify(productionSolutions == independentSolutions, "mathematics", "${q.template} oracle disagreement")
                     g.verify(EquationValidator.isValid(q), "mathematics", "${q.template} invalid equation")
+                    g.verify(EquationValidator.isValid(q, history), "equation_history", "${q.template} violates production history")
+                    val canonical = auditEquationCanonical(q)
+                    g.verify(history.none { auditEquationCanonical(it) == canonical }, "equation_exact_history", "canonical repeat in last six")
+                    val currentShape = "${ast(q.left, true)}=${ast(q.right, true)}"
+                    g.verify(history.size < 2 || !history.takeLast(2).all {
+                        "${ast(it.left, true)}=${ast(it.right, true)}" == currentShape
+                    }, "equation_structure_series", "third identical structure")
+                    history.add(q)
+                    if (history.size > 6) history.removeAt(0)
                     val x = independentSolutions.singleOrNull() ?: productionSolutions.singleOrNull()
                     val exact = "${ast(q.left, false)}=${ast(q.right, false)}"
                     val structure = "${ast(q.left, true)}=${ast(q.right, true)}"
                     g.hist("template", q.template)
+                    if (level == EquationLevel.EASY) {
+                        val group = if (q.template in EquationTemplate.X_PLUS_A..EquationTemplate.SUBTRACT_RESULT) "ARITHMETIC" else "TABULAR"
+                        g.hist("template.group", group)
+                        g.hist("template.within_$group", q.template)
+                    }
                     g.hist("structure", structure)
                     val paths = unknownPaths(q.left, "left") + unknownPaths(q.right, "right")
                     g.hist("unknown.paths", paths.joinToString("|"))
@@ -386,17 +446,18 @@ private class GenerationAudit {
     fun writeReports() {
         check(outputDirectory.isDirectory || outputDirectory.mkdirs()) { "Cannot create $outputDirectory" }
         val metadata = linkedMapOf<String, Any?>(
-            "schemaVersion" to 1, "createdAtUtc" to Instant.now().toString(),
+            "schemaVersion" to 2, "createdAtUtc" to Instant.now().toString(),
             "javaVersion" to System.getProperty("java.version"), "javaVm" to System.getProperty("java.vm.name"),
             "os" to "${System.getProperty("os.name")} ${System.getProperty("os.arch")}",
             "availableProcessors" to Runtime.getRuntime().availableProcessors(),
             "maxHeapBytes" to Runtime.getRuntime().maxMemory(), "outputDirectory" to outputDirectory.absolutePath,
             "methodology" to methodology, "issueCount" to issueCount(),
-            "groups" to groups.map { it.json() }, "runDifferences" to differences()
+            "groups" to groups.map { it.json() }, "runDifferences" to differences(),
+            "expectedTotalQuestions" to 1_840_000, "observedTotalQuestions" to groups.sumOf { it.questions },
+            "baselineInputs" to comparison.inputMetadata()
         )
-        File(outputDirectory, "audit_baseline.json").bufferedWriter(Charsets.UTF_8).use { writeJson(it, metadata) }
-        File(outputDirectory, "audit_report.md").bufferedWriter(Charsets.UTF_8).use { out ->
-            out.append("# Generation baseline\n\nGenerated UTC: ${metadata["createdAtUtc"]}\n\n")
+        File(outputDirectory, "audit_report_after.md").bufferedWriter(Charsets.UTF_8).use { out ->
+            out.append("# Generation AFTER\n\nGenerated UTC: ${metadata["createdAtUtc"]}\n\n")
             out.append("## Methodology and limitations\n\n")
             methodology.forEach { out.append("- $it\n") }
             out.append("\nEnvironment: ${metadata["os"]}; ${metadata["javaVm"]} ${metadata["javaVersion"]}; ")
@@ -434,6 +495,13 @@ private class GenerationAudit {
                 }
             }
         }
+        val result = comparison.writeDiff(metadata, outputDirectory)
+        comparisonPassed = result.passed
+        metadata["comparisonSummary"] = result.json
+        File(outputDirectory, "audit_after.json").bufferedWriter(Charsets.UTF_8).use { writeJson(it, metadata) }
+        File(outputDirectory, "audit_report_after.md").appendText("\n## AS-IS / TO-BE conclusion\n\n" +
+            "${result.json["trainerConclusions"]}\n\nFull BEFORE/AFTER values, all strict violations, statistical failures, new metrics and limitations: [audit_diff.md](audit_diff.md).\n")
+        comparison.verifyInputsUnchanged()
     }
 
     private fun differences(): List<Map<String, Any?>> = groups.groupBy { it.key() }.map { (key, pair) ->
@@ -608,6 +676,134 @@ private class AuditGroup(val kind: String, val level: String, val operation: Str
             bins.forEach { (value, count) -> out.append("| ${cell(value)} | $count | ${percent(count, n)} |\n") }
         }
     }
+}
+
+/** Delegation observes production randomness; it supplies no seed or preferred category. */
+private class AuditArithmeticRandom : Random() {
+    var initialRoll: Int? = null
+    override fun nextBits(bitCount: Int) = Random.Default.nextBits(bitCount)
+    override fun nextInt(until: Int): Int = Random.Default.nextInt(until).also {
+        if (initialRoll == null) { check(until == 100); initialRoll = it }
+    }
+}
+
+private class AuditArithmeticRepository(private val random: AuditArithmeticRandom) : GameRepository by GameRepositoryImpl {
+    override fun generateQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?) =
+        GameRepositoryImpl.generateQuestion(level, countOfOptions, random, history)
+    override fun generateSubtractionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?) =
+        GameRepositoryImpl.generateSubtractionQuestion(level, countOfOptions, random, history)
+    override fun generateMultiplicationQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?) =
+        GameRepositoryImpl.generateMultiplicationQuestion(level, countOfOptions, random, history)
+    override fun generateDivisionQuestion(level: Level, countOfOptions: Int, history: ArithmeticHistory?) =
+        GameRepositoryImpl.generateDivisionQuestion(level, countOfOptions, random, history)
+}
+
+private fun auditPrimaryCategory(level: Level, operation: Question.Operation, roll: Int): String {
+    if (operation == Question.Operation.MULTIPLICATION || operation == Question.Operation.DIVISION) {
+        val one = when (level) { Level.TEST -> 40; Level.EASY -> 25; Level.NORMAL -> 15; Level.HARD -> 10 }
+        return if (roll < one) "ONE" else "BASIC"
+    }
+    val (zero, one) = when (level) {
+        Level.TEST -> 30 to 30; Level.EASY -> 15 to 20; Level.NORMAL -> 10 to 15; Level.HARD -> 5 to 10
+    }
+    return if (roll < zero) "ZERO" else if (roll < zero + one) "ONE" else "BASIC"
+}
+
+private fun auditArithmeticCategory(operation: Question.Operation, a: Int, b: Int, result: Int): String {
+    val values = when (operation) {
+        Question.Operation.ADDITION, Question.Operation.MULTIPLICATION -> listOf(a, b)
+        Question.Operation.SUBTRACTION -> listOf(a, b, result)
+        Question.Operation.DIVISION -> listOf(b, result)
+    }
+    return if (0 in values) "ZERO" else if (1 in values) "ONE" else "BASIC"
+}
+
+private fun auditArithmeticFact(q: Question): String = when (q.operation) {
+    Question.Operation.ADDITION, Question.Operation.MULTIPLICATION ->
+        "${minOf(q.firstOperand, q.secondOperand)}:${maxOf(q.firstOperand, q.secondOperand)}"
+    Question.Operation.SUBTRACTION -> "${q.firstOperand}:${q.secondOperand}"
+    Question.Operation.DIVISION -> "${q.secondOperand}:${q.result}"
+}
+
+/** Exhaustion oracle over allowed mathematical pairs, not another question generator. */
+private fun auditHasAllowedCategory(level: Level, operation: Question.Operation, category: String,
+                                    position: Question.UnknownPosition, history: ArithmeticHistory): Boolean {
+    val elementary = operation == Question.Operation.ADDITION || operation == Question.Operation.SUBTRACTION
+    val maximum = if (elementary) GameRepositoryImpl.getGameSettings(level).maxSumValue else level.maxFactor
+    for (first in (if (elementary) 0 else 1)..maximum) for (second in (if (elementary) 0 else 1)..maximum) {
+        val a: Int; val b: Int; val result: Int
+        when (operation) {
+            Question.Operation.ADDITION -> { if (first + second > maximum) continue; a = first; b = second; result = a + b }
+            Question.Operation.SUBTRACTION -> { if (second > first) continue; a = first; b = second; result = a - b }
+            Question.Operation.MULTIPLICATION -> { a = first; b = second; result = a * b }
+            Question.Operation.DIVISION -> { a = first * second; b = first; result = second }
+        }
+        if (auditArithmeticCategory(operation, a, b, result) != category) continue
+        val answer = if (position == Question.UnknownPosition.RESULT) result else b
+        if (history.permits(if (operation == Question.Operation.DIVISION) b else a,
+                if (operation == Question.Operation.DIVISION) result else b, answer)) return true
+    }
+    return false
+}
+
+private fun auditComparisonSet(g: AuditGroup, level: ComparisonLevel, questions: List<ComparisonQuestion>) {
+    val size = when (level) { ComparisonLevel.TEST -> 24; ComparisonLevel.EASY -> 45; ComparisonLevel.NORMAL -> 36; ComparisonLevel.HARD -> 30 }
+    val less = questions.count { it.correctSign == ComparisonSign.LESS }
+    val equal = questions.count { it.correctSign == ComparisonSign.EQUAL }
+    val greater = questions.count { it.correctSign == ComparisonSign.GREATER }
+    val counts = Triple(less, equal, greater)
+    g.verify(questions.size == size && questions.all { it.level == level }, "comparison_size", "size/level mismatch")
+    g.verify(when (level) {
+        ComparisonLevel.TEST -> counts == Triple(10, 3, 11) || counts == Triple(11, 3, 10)
+        ComparisonLevel.EASY -> counts == Triple(20, 5, 20)
+        ComparisonLevel.NORMAL -> counts == Triple(12, 12, 12)
+        ComparisonLevel.HARD -> counts == Triple(10, 10, 10)
+    }, "comparison_sign_quotas", "sign counts=$counts")
+    g.verify(questions.windowed(4).none { run -> run.all { it.correctSign == run.first().correctSign } },
+        "comparison_sign_series", "series exceeds 3")
+    g.verify(questions.map(ComparisonCanonicalKey::of).toSet().size == size, "comparison_uniqueness", "canonical duplicates")
+    if (level == ComparisonLevel.TEST) return
+    val distances = ComparisonDistance.entries.map { category -> questions.count { ComparisonDistanceClassifier.classify(it) == category } }
+    val close = distances[ComparisonDistance.CLOSE.ordinal]; val medium = distances[ComparisonDistance.MEDIUM.ordinal]
+    val far = distances[ComparisonDistance.FAR.ordinal]
+    g.verify(when (level) {
+        ComparisonLevel.EASY -> close == 12 && medium == 14 && far == 14
+        ComparisonLevel.NORMAL -> close == 7 && setOf(medium, far) == setOf(8, 9)
+        ComparisonLevel.HARD -> close == 6 && medium == 7 && far == 7
+        else -> false
+    }, "comparison_distance_quotas", "distances=$distances")
+    if (level == ComparisonLevel.EASY) return
+    val expressions = questions.flatMap { listOf(it.left, it.right).filterIsInstance<ComparisonSide.Expression>() }
+    val complex = expressions.count { ComparisonDifficultyClassifier.classify(level, it) == ComparisonDifficulty.COMPLEX }
+    g.verify(expressions.size == (if (level == ComparisonLevel.NORMAL) 36 else 60) &&
+        complex == (if (level == ComparisonLevel.NORMAL) 22 else 42), "comparison_difficulty_quotas", "complex=$complex/${expressions.size}")
+    val groups = questions.map { q ->
+        val e = listOf(q.left, q.right).filterIsInstance<ComparisonSide.Expression>()
+        if (level == ComparisonLevel.NORMAL) e.single().operation.name else {
+            g.hist("hard.identical_expressions", q.left == q.right)
+            g.verify(q.left != q.right, "comparison_identical_expressions", "identical HARD sides")
+            when (e.count { it.operation == ComparisonOperation.ADDITION || it.operation == ComparisonOperation.SUBTRACTION }) {
+                2 -> "ARITHMETIC"; 0 -> "TABULAR"; else -> "MIXED"
+            }
+        }
+    }
+    val count = if (level == ComparisonLevel.NORMAL) 4 else 3
+    g.verify(groups.chunked(count).all { it.size == count && it.toSet().size == count } &&
+        groups.zipWithNext().none { (a, b) -> a == b }, "comparison_operation_order", "operation rounds/adjacency")
+}
+
+private fun auditEquationCanonical(q: Equation): String {
+    fun part(e: EquationExpression): String = when (e) {
+        is EquationExpression.Number -> "n${e.value};"
+        EquationExpression.X -> "x"
+        is EquationExpression.Group -> part(e.expression)
+        is EquationExpression.Binary -> {
+            val children = listOf(part(e.left), part(e.right))
+            val ordered = if (e.operation == EquationExpression.Operation.ADD || e.operation == EquationExpression.Operation.MULTIPLY) children.sorted() else children
+            "${e.operation}(${ordered.joinToString(",")})"
+        }
+    }
+    return listOf(part(q.left), part(q.right)).sorted().joinToString("=")
 }
 
 private fun integerOperation(operation: String, a: Long, b: Long): Long? = when (operation) {

@@ -17,7 +17,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.math.abs
 import kotlin.random.Random
 
-/** Expectations below are copied from NUMCOMPSIM_COMPARE_SPEC.md, not from production validators. */
+/** Independent expectations from NUMCOMPSIM_COMPARE_SPEC.md and stage 06.1 sign/distance quotas. */
 class ComparisonIndependentGenerationAuditTest {
     private enum class Severity { HARD, SOFT }
     private class Violation(val severity: Severity, message: String) : AssertionError(message)
@@ -29,12 +29,12 @@ class ComparisonIndependentGenerationAuditTest {
         }
     }
 
-    @Test fun testLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.TEST, 24, 8)
-    @Test fun easyLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.EASY, 45, 15)
-    @Test fun normalLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.NORMAL, 36, 12)
-    @Test fun hardLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.HARD, 30, 10)
+    @Test fun testLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.TEST, 24)
+    @Test fun easyLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.EASY, 45)
+    @Test fun normalLevelAcrossOneThousandSeeds() = audit(ComparisonLevel.NORMAL, 36)
+    @Test fun hardLevelAcrossTwoThousandSeeds() = audit(ComparisonLevel.HARD, 30, 2000)
 
-    private fun audit(level: ComparisonLevel, size: Int, signsPerKind: Int) {
+    private fun audit(level: ComparisonLevel, size: Int, seedCount: Int = 1000) {
         val executor = Executors.newSingleThreadExecutor { task ->
             Thread(task, "comparison-audit-$level").apply { isDaemon = true }
         }
@@ -43,7 +43,7 @@ class ComparisonIndependentGenerationAuditTest {
         val signOrders = HashSet<List<ComparisonSign>>()
         val operationOrders = HashSet<List<String>>()
         try {
-            for (seed in 0 until 1000) {
+            for (seed in 0 until seedCount) {
                 val context = Context(level, seed) { message ->
                     if (firstSoft == null) firstSoft = message
                 }
@@ -61,7 +61,7 @@ class ComparisonIndependentGenerationAuditTest {
                     continue
                 }
                 try {
-                    validateHard(context, questions, size, signsPerKind)
+                    validateHard(context, questions, size)
                 } catch (failure: Violation) {
                     if (firstHard == null) firstHard = failure.message
                     continue
@@ -75,13 +75,13 @@ class ComparisonIndependentGenerationAuditTest {
         }
         // Sign randomisation is mandatory, unlike the relaxable operation/distance preferences.
         if (firstHard == null && signOrders.size < 2) firstHard =
-            "level=$level seed=0..999 index=-1 rule=sign order is identical across all seeds"
+            "level=$level seed=0..${seedCount - 1} index=-1 rule=sign order is identical across all seeds"
         if (firstHard == null && signOrders.isNotEmpty() &&
             signOrders.all { order -> order.indices.all { index -> order[index] == order[index % 3] } })
-            firstHard = "level=$level seed=0..999 index=-1 rule=every sign order is a fixed three-sign cycle"
+            firstHard = "level=$level seed=0..${seedCount - 1} index=-1 rule=every sign order is a fixed three-sign cycle"
         if (firstHard == null && firstSoft == null && level >= ComparisonLevel.NORMAL &&
             operationOrders.size < 2) firstSoft =
-            "level=$level seed=0..999 index=-1 rule=operation order is identical across all seeds"
+            "level=$level seed=0..${seedCount - 1} index=-1 rule=operation order is identical across all seeds"
         reportFindings(firstHard, firstSoft)
     }
 
@@ -116,7 +116,7 @@ class ComparisonIndependentGenerationAuditTest {
         assertEquals(listOf("SOFT: distance quotas"), messages)
     }
 
-    private fun validateHard(c: Context, questions: List<ComparisonQuestion>, size: Int, perSign: Int) {
+    private fun validateHard(c: Context, questions: List<ComparisonQuestion>, size: Int) {
         c.require(questions.size == size, -1, "session size expected=$size actual=${questions.size}")
         val signs = mutableMapOf<ComparisonSign, Int>()
         val operations = mutableMapOf<ComparisonOperation, Int>()
@@ -177,6 +177,8 @@ class ComparisonIndependentGenerationAuditTest {
                         question.right is ComparisonSide.Expression, index, "HARD expression/expression")
                     val a = question.left as ComparisonSide.Expression
                     val b = question.right as ComparisonSide.Expression
+                    c.require(a.operation != b.operation || a.firstOperand != b.firstOperand ||
+                        a.secondOperand != b.secondOperand, index, "HARD identical expressions on both sides")
                     val arithmeticA = isArithmetic(a.operation)
                     val arithmeticB = isArithmetic(b.operation)
                     val group = when {
@@ -214,8 +216,21 @@ class ComparisonIndependentGenerationAuditTest {
                 }
             }
         }
-        for (sign in ComparisonSign.entries) c.require(signs[sign] == perSign, -1,
-            "sign quota $sign expected=$perSign actual=${signs[sign] ?: 0}")
+        val expected = when (c.level) {
+            ComparisonLevel.TEST -> Triple(10..11, 3, 21)
+            ComparisonLevel.EASY -> Triple(20..20, 5, 40)
+            ComparisonLevel.NORMAL -> Triple(12..12, 12, 24)
+            ComparisonLevel.HARD -> Triple(10..10, 10, 20)
+        }
+        val less = signs[ComparisonSign.LESS] ?: 0
+        val equal = signs[ComparisonSign.EQUAL] ?: 0
+        val greater = signs[ComparisonSign.GREATER] ?: 0
+        c.require(less in expected.first && equal == expected.second && less + greater == expected.third,
+            -1, "sign quotas actual=($less,$equal,$greater) expected=$expected")
+        for (index in 3 until questions.size) c.require(
+            (index - 3 until index).any { questions[it].correctSign != questions[index].correctSign },
+            index, "final sign series exceeds 3"
+        )
         if (c.level == ComparisonLevel.NORMAL) {
             c.require(complexComputations == 22, -1,
                 "NORMAL complexity quota 22/36 actual=$complexComputations")
@@ -230,7 +245,7 @@ class ComparisonIndependentGenerationAuditTest {
         }
         val expectedDistances = when (c.level) {
             ComparisonLevel.TEST -> null
-            ComparisonLevel.EASY -> Triple(9, setOf(10, 11), setOf(10, 11))
+            ComparisonLevel.EASY -> Triple(12, setOf(14), setOf(14))
             ComparisonLevel.NORMAL -> Triple(7, setOf(8, 9), setOf(8, 9))
             ComparisonLevel.HARD -> Triple(6, setOf(7), setOf(7))
         }
@@ -239,7 +254,7 @@ class ComparisonIndependentGenerationAuditTest {
                 distances[1] in expectedDistances.second &&
                 distances[2] in expectedDistances.third &&
                 abs(distances[1] - distances[2]) <= 1 &&
-                distances.sum() == size - perSign,
+                distances.sum() == size - expected.second,
             -1, "distance quotas actual=${distances.toList()}", Severity.SOFT
         )
     }

@@ -1,6 +1,9 @@
 package me.proton.jobforandroid.compositionofnumbers.domain.usecases
 
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Equation
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression.Binary
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression.Group
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression.Number
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression.X
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
@@ -30,14 +33,42 @@ object EquationGenerator {
         }
         require(template == null || template in templates) { "Template does not belong to $level" }
         val history = previous.takeLast(6)
+        // TEST retains its original per-attempt template draw and Random consumption.
+        val selectedTemplate = template ?: if (level == EquationLevel.TEST) null else
+            selectTemplate(level, templates, history, random)
         repeat(maxAttempts) {
-            val selected = template ?: templates.random(random)
+            val selected = selectedTemplate ?: templates.random(random)
             val x = random.nextInt(if (level == EquationLevel.TEST) 21 else 101)
             val candidate = candidate(level, selected, x, random) ?: return@repeat
             // This is the only acceptance gate, including uniqueness and both history rules.
             if (EquationValidator.isValid(candidate, history)) return candidate
         }
-        throw IllegalStateException("No valid $level equation found in $maxAttempts attempts (template=$template)")
+        throw IllegalStateException("No valid $level equation found in $maxAttempts attempts (template=$selectedTemplate)")
+    }
+
+    private fun selectTemplate(level: EquationLevel, templates: List<EquationTemplate>,
+                               history: List<Equation>, random: Random): EquationTemplate {
+        val lastTwo = history.takeLast(2)
+        val eligible = if (lastTwo.size < 2) templates else templates.filter { t ->
+            val pattern = t.equation(level, 0, 0, 0)
+            !lastTwo.all { sameStructure(it.left, pattern.left) && sameStructure(it.right, pattern.right) }
+        }
+        val pool = if (level == EquationLevel.EASY) {
+            if (random.nextInt(100) < 70) eligible.filter { it in X_PLUS_A..SUBTRACT_RESULT }
+            else eligible.filter { it in X_TIMES_A..DIVIDE_RESULT }
+        } else eligible
+        check(pool.isNotEmpty()) { "No $level template satisfies the structure history" }
+        return pool.random(random)
+    }
+
+    // Exact structural comparison for template eligibility: numbers disappear, order and groups remain.
+    // Mathematical acceptance and the six-question history still belong solely to EquationValidator.
+    private fun sameStructure(actual: EquationExpression, pattern: EquationExpression): Boolean = when (pattern) {
+        is Number -> actual is Number
+        X -> actual === X
+        is Group -> actual is Group && sameStructure(actual.expression, pattern.expression)
+        is Binary -> actual is Binary && actual.operation == pattern.operation &&
+            sameStructure(actual.left, pattern.left) && sameStructure(actual.right, pattern.right)
     }
 
     private fun candidate(level: EquationLevel, t: EquationTemplate, x: Int, random: Random): Equation? {
