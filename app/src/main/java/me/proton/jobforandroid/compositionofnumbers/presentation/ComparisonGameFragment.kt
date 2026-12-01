@@ -323,13 +323,25 @@ class ComparisonGameFragment : Fragment() {
             R.string.ncs_v2_comparison_statistics_format, answered, correct
         )
         renderProgress(gameSession)
+        if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) {
+            binding.ncsV2ComparisonGameTimeLabel.setText(R.string.ncs_v2_arithmetic_completed)
+            binding.ncsV2ComparisonGameTimeValue.text = getString(
+                R.string.equations_result_count,
+                gameSession.answeredCount,
+                ComparisonSessionSettings.forLevel(gameSession.level).answerLimit(gameSession.sessionMode)
+            )
+        }
     }
 
     private fun renderProgress(gameSession: ComparisonGameSession) {
         val gameBinding = binding
         val track = gameBinding.ncsV2ComparisonProgressTrack
         val fill = gameBinding.ncsV2ComparisonProgressFill
-        val total = requireNotNull(questions).size
+        val total = if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) {
+            ComparisonSessionSettings.forLevel(gameSession.level).answerLimit(gameSession.sessionMode)
+        } else {
+            requireNotNull(questions).size
+        }
         val answered = gameSession.answeredCount
         fill.layoutParams = fill.layoutParams.apply {
             width = track.width * answered / total

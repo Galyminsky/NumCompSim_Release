@@ -4,18 +4,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ToggleButton
 import androidx.annotation.IdRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2MainHubBinding
 
 class MainHubFragment : Fragment() {
     private var _binding: NcsV2MainHubBinding? = null
     private val binding get() = _binding!!
     private var sounds: UiSoundPool? = null
+    private val settings by lazy { AppSettingsStore(requireContext()) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -29,6 +32,8 @@ class MainHubFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         bindExistingLogoNavigation(view, R.id.mainHubFragment)
+        // Reuse the same native elevation as the existing hub cards.
+        view.findViewById<View>(R.id.ncs_v2_hub_timer_card).elevation = binding.ncsV2HubArithmeticCard.elevation
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2HubArithmeticCard.setOnClickListener {
             val navController = findNavController()
@@ -60,7 +65,18 @@ class MainHubFragment : Fragment() {
         }
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // Preferences own the mode, including after Android restores the view hierarchy.
+        val timerToggle = binding.root.findViewById<ToggleButton>(R.id.ncs_v2_timer_toggle)
+        timerToggle.isChecked = settings.isTimerEnabled()
+        timerToggle.setOnCheckedChangeListener { _, enabled ->
+            settings.setTimerEnabled(enabled)
+        }
+    }
+
     override fun onDestroyView() {
+        binding.root.findViewById<ToggleButton>(R.id.ncs_v2_timer_toggle).setOnCheckedChangeListener(null)
         sounds?.release()
         sounds = null
         super.onDestroyView()

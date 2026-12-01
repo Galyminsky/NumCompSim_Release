@@ -172,11 +172,23 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             getString(R.string.equations_statistics, model.answeredCount, model.correctCount)
         root.findViewById<TextView>(R.id.equations_goal).text =
             getString(R.string.equations_goal, model.settings.minimumAnswers, model.settings.accuracyPercent)
-        val seconds = (remaining + 999) / 1000
-        root.findViewById<TextView>(R.id.equations_time).text = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
-        val duration = model.settings.durationSeconds * 1000L
-        root.findViewById<ProgressBar>(R.id.equations_time_progress).progress =
-            ((duration - remaining).coerceIn(0L, duration) * 1000 / duration).toInt()
+        if (model.sessionMode == EquationSessionMode.UNTIMED) {
+            val questionCount = model.settings.untimedQuestionCount
+            val completedLabel = getString(R.string.ncs_v2_arithmetic_completed)
+            root.findViewById<TextView>(R.id.equations_time_label).text = completedLabel
+            root.findViewById<TextView>(R.id.equations_time).text =
+                getString(R.string.equations_result_count, model.answeredCount, questionCount)
+            root.findViewById<ProgressBar>(R.id.equations_time_progress).apply {
+                progress = model.answeredCount * max / questionCount
+                contentDescription = completedLabel
+            }
+        } else {
+            val seconds = (remaining + 999) / 1000
+            root.findViewById<TextView>(R.id.equations_time).text = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
+            val duration = model.settings.durationSeconds * 1000L
+            root.findViewById<ProgressBar>(R.id.equations_time_progress).progress =
+                ((duration - remaining).coerceIn(0L, duration) * 1000 / duration).toInt()
+        }
         root.findViewById<TextView>(R.id.equations_feedback).apply {
             visibility = if (model.state == EquationGameSession.State.FINISHED && !answered && model.errorMessage == null)
                 View.INVISIBLE else View.VISIBLE

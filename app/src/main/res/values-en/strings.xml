@@ -569,4 +569,17 @@
     <string name="ncs_v2_about_version">Version %1$s</string>
     <string name="ncs_v2_logo_return_to_hub">Return to the main hub</string>
     <string name="ncs_v2_logo_open_welcome">Open the welcome screen</string>
+    <string name="ncs_v2_timer_toggle_title">Timed mode</string>
+    <string name="ncs_v2_timer_toggle_subtitle">Solve problems against the clock</string>
+    <string name="ncs_v2_arithmetic_completed">Completed</string>
+    <string name="ncs_v2_arithmetic_untimed_goal">≥%1$d of %2$d correct</string>
+    <string name="ncs_v2_arithmetic_untimed_goal_from_dan">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="ncs_v2_comparison_untimed_goal_from_den">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="ncs_v2_comparison_untimed_goal_from_nan">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="equations_rules_intro_normal_untimed">Solve it step by step.</string>
+    <string name="equations_rules_intro_hard_untimed">More challenging equations.</string>
+    <string name="ncs_v2_arithmetic_result_untimed_success_description">You reached the goal.\nGreat work!</string>
+    <string name="ncs_v2_arithmetic_result_untimed_failure_description">Try again.\nGoal: %1$s.</string>
+    <string name="ncs_v2_arithmetic_result_untimed_count_target">Goal: %1$d</string>
+    <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Goal: %1$d%%</string>
 </resources>

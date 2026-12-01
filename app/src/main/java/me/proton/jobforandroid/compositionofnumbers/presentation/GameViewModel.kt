@@ -45,6 +45,11 @@ class GameViewModel(
     private val _correctAnswers = MutableLiveData<Int>()
     val correctAnswers: LiveData<Int>
         get() = _correctAnswers
+    private val _answeredQuestions = MutableLiveData<Int>()
+    val answeredQuestions: LiveData<Int>
+        get() = _answeredQuestions
+    val untimedQuestionCount: Int
+        get() = gameSettings.untimedQuestionCount
     val requiredAnswers: Int
         get() = gameSettings.minCountOfRightAnswers
     val maxSumValue: Int
@@ -157,6 +162,7 @@ class GameViewModel(
 
     private fun updateProgress() {
         val percent = calculatePercentOfRightAnswers(countOfRightAnswers, countOfQuestions)
+        _answeredQuestions.value = countOfQuestions
         _correctAnswers.value = countOfRightAnswers
         _enoughCount.value = countOfRightAnswers >= gameSettings.minCountOfRightAnswers
         _enoughPercent.value = percent >= gameSettings.minPercentOfRightAnswers

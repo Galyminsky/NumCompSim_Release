@@ -6,8 +6,10 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.data.EquationProgressStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LevelItemBinding
 
 class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
@@ -45,6 +47,7 @@ class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
     private fun renderLevels() {
         val root = view ?: return
         val store = EquationProgressStore(requireContext())
+        val timerEnabled = AppSettingsStore(requireContext()).isTimerEnabled()
         if (!store.isUnlocked(selectedLevel)) selectedLevel = EquationLevel.TEST
         val rows = listOf(
             Triple(EquationLevel.TEST, R.id.equations_level_test, R.string.equations_test_detail),
@@ -58,13 +61,14 @@ class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
             val row = root.findViewById<View>(id)
             val unlocked = store.isUnlocked(level)
             val selected = unlocked && selectedLevel == level
+            val detailText = if (timerEnabled) getString(detail) else equationsUntimedGoal(level)
             row.isEnabled = unlocked
             row.isClickable = unlocked
             row.isFocusable = unlocked
             row.alpha = if (unlocked) 1f else 0.72f
             requireNotNull(DataBindingUtil.bind<NcsV2LevelItemBinding>(row)).apply {
                 title = getString(labels[index])
-                description = getString(detail)
+                description = detailText
                 marker = listOf("≈", "•", "••", "•••")[index]
                 showDescription = true
                 enabled = unlocked
@@ -73,7 +77,7 @@ class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
                 executePendingBindings()
             }
             row.contentDescription = getString(R.string.equations_level_description, getString(labels[index]),
-                getString(detail), getString(if (!unlocked) R.string.equations_locked else
+                detailText, getString(if (!unlocked) R.string.equations_locked else
                     if (selected) R.string.equations_selected else R.string.equations_available))
             row.setOnClickListener(if (!unlocked) null else View.OnClickListener {
                 if (EquationProgressStore(requireContext()).isUnlocked(level)) {
@@ -102,4 +106,12 @@ class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
         sounds = null
         super.onDestroyView()
     }
+}
+
+/** Shared UI projection for level descriptions and the existing rules requirement field. */
+internal fun Fragment.equationsUntimedGoal(level: EquationLevel): String {
+    val settings = EquationGameSession.settingsFor(level)
+    val total = settings.untimedQuestionCount
+    val minimumCorrect = (total * settings.accuracyPercent + 99) / 100
+    return getString(R.string.ncs_v2_arithmetic_untimed_goal, minimumCorrect, total)
 }

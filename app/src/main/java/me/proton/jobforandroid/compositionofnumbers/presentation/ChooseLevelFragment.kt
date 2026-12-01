@@ -17,6 +17,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LevelSelectionBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
@@ -66,15 +67,16 @@ class ChooseLevelFragment : Fragment() {
         val savedLevel: Level? = findNavController().currentBackStackEntry
             ?.savedStateHandle?.get(SELECTED_LEVEL_KEY)
         selectedLevel = savedLevel
+        val timerEnabled = AppSettingsStore(requireContext()).isTimerEnabled()
 
         with(binding) {
             selectedLevel = this@ChooseLevelFragment.selectedLevel
-            testRange = levelRange(Level.TEST)
-            showTestRange = args.operation == Question.Operation.MULTIPLICATION.name ||
+            testRange = levelDescription(Level.TEST, timerEnabled)
+            showTestRange = !timerEnabled || args.operation == Question.Operation.MULTIPLICATION.name ||
                 args.operation == Question.Operation.DIVISION.name
-            easyRange = levelRange(Level.EASY)
-            normalRange = levelRange(Level.NORMAL)
-            hardRange = levelRange(Level.HARD)
+            easyRange = levelDescription(Level.EASY, timerEnabled)
+            normalRange = levelDescription(Level.NORMAL, timerEnabled)
+            hardRange = levelDescription(Level.HARD, timerEnabled)
 
             ncsV2TestLevelItem.root.setOnClickListener { selectLevel(Level.TEST) }
             ncsV2EasyLevelItem.root.setOnClickListener { selectLevel(Level.EASY) }
@@ -92,6 +94,19 @@ class ChooseLevelFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun levelDescription(level: Level, timerEnabled: Boolean): String {
+        if (timerEnabled) return levelRange(level)
+        val settings = getGameSettings(level)
+        // Of the configured totals, numbers ending in Kazakh "алты" take -дан;
+        // the others end in төрт/бес/үш and take -тен. Other locales alias both formats.
+        val goalRes = if (settings.untimedQuestionCount % 10 == 6) {
+            R.string.ncs_v2_arithmetic_untimed_goal_from_dan
+        } else {
+            R.string.ncs_v2_arithmetic_untimed_goal
+        }
+        return getString(goalRes, settings.minCountOfRightAnswers, settings.untimedQuestionCount)
     }
 
     private fun levelRange(level: Level): String =

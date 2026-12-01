@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
@@ -111,7 +112,11 @@ class FractionsGameFragment : Fragment() {
         set(BR.statistics, getString(R.string.fractions_statistics, state.correct, state.answered))
         set(BR.minimum, getString(R.string.fractions_minimum, state.settings.minimumAnswers))
         val seconds = (state.remainingMs + 999) / 1000
-        set(BR.time, getString(R.string.fractions_time, seconds / 60, seconds % 60))
+        set(BR.time, if (model.sessionMode == FractionSessionMode.UNTIMED) {
+            getString(R.string.equations_result_count, state.answered, state.settings.questionCount)
+        } else {
+            getString(R.string.fractions_time, seconds / 60, seconds % 60)
+        })
         set(BR.support, getString(supportText(exercise, feedback, state.lastAnswerCorrect == true)))
         set(BR.progress, state.answered * 100 / state.settings.questionCount)
         var left: Fraction? = null
@@ -172,6 +177,9 @@ class FractionsGameFragment : Fragment() {
             leaveGame()
         }
         screen.executePendingBindings()
+        if (model.sessionMode == FractionSessionMode.UNTIMED) {
+            screen.root.findViewById<TextView>(R.id.fractions_time_label).setText(R.string.ncs_v2_arithmetic_completed)
+        }
         // Rendering/serialization time must not be added to the 500 ms feedback interval.
         if (!initial) {
             state.nextUpdateElapsedMs?.let { nextUpdate ->

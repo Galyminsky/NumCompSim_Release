@@ -623,4 +623,17 @@
     <string name="equations_result_count_display">@string/equations_result_count</string>
     <string name="fractions_result_count_display">@string/fractions_result_count</string>
     <string name="ncs_v2_comparison_result_count_display">%1$d / %2$d</string>
+    <string name="ncs_v2_timer_toggle_title">На время</string>
+    <string name="ncs_v2_timer_toggle_subtitle">Решай задания на скорость</string>
+    <string name="ncs_v2_arithmetic_completed">Выполнено</string>
+    <string name="ncs_v2_arithmetic_untimed_goal">≥%1$d из %2$d верно</string>
+    <string name="ncs_v2_arithmetic_untimed_goal_from_dan">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="ncs_v2_comparison_untimed_goal_from_den">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="ncs_v2_comparison_untimed_goal_from_nan">@string/ncs_v2_arithmetic_untimed_goal</string>
+    <string name="equations_rules_intro_normal_untimed">@string/equations_rules_intro_normal</string>
+    <string name="equations_rules_intro_hard_untimed">@string/equations_rules_intro_hard</string>
+    <string name="ncs_v2_arithmetic_result_untimed_success_description">Цель достигнута.\nОтличная работа!</string>
+    <string name="ncs_v2_arithmetic_result_untimed_failure_description">Попробуй ещё раз.\nЦель: %1$s.</string>
+    <string name="ncs_v2_arithmetic_result_untimed_count_target">Цель: %1$d</string>
+    <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Цель: %1$d%%</string>
 </resources>

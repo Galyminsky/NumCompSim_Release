@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="76dp"
+    android:background="@drawable/ncs_v2_timer_toggle_card"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/ncs_v2_space_16">
+
+    <ImageView
+        android:id="@+id/ncs_v2_timer_toggle_icon"
+        android:layout_width="39dp"
+        android:layout_height="43dp"
+        android:layout_marginEnd="@dimen/ncs_v2_space_8"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/icon_timer"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginEnd="@dimen/ncs_v2_space_8"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/TextAppearance.NcsV2.ExtraBold"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/ncs_v2_timer_toggle"
+            android:text="@string/ncs_v2_timer_toggle_title"
+            android:textSize="@dimen/ncs_v2_text_18" />
+
+        <TextView
+            style="@style/TextAppearance.NcsV2.Intro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:lineSpacingMultiplier="1.0"
+            android:text="@string/ncs_v2_timer_toggle_subtitle"
+            android:textColor="@color/ncs_v2_primary"
+            android:textSize="@dimen/ncs_v2_text_12" />
+    </LinearLayout>
+
+    <!-- 48dp touch height; the background's 8dp vertical insets keep the visual 52 x 32dp.
+         Default ON for this standalone component; integration must apply AppSettingsStore state. -->
+    <ToggleButton
+        android:id="@+id/ncs_v2_timer_toggle"
+        style="@android:style/Widget.Button.Toggle"
+        android:layout_width="52dp"
+        android:layout_height="@dimen/ncs_v2_touch_target_min"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:padding="0dp"
+        android:background="@drawable/ncs_v2_timer_toggle"
+        android:backgroundTint="@null"
+        android:button="@null"
+        android:checked="true"
+        android:contentDescription="@string/ncs_v2_timer_toggle_title"
+        android:soundEffectsEnabled="false"
+        android:stateListAnimator="@null"
+        android:text=""
+        android:textOff=""
+        android:textOn="" />
+</LinearLayout>
