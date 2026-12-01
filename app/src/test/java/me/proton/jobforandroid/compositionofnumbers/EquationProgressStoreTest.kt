@@ -127,6 +127,58 @@ class EquationProgressStoreTest {
         assertEquals(unrelated.keys + key, disk.values.keys)
     }
 
+    @Test fun untimedCompletionRetriesFailedWritesWithoutDoubleAdvanceOrRollback() {
+        for ((level, next) in listOf(
+            EquationLevel.TEST to EquationLevel.EASY,
+            EquationLevel.EASY to EquationLevel.NORMAL,
+            EquationLevel.NORMAL to EquationLevel.HARD,
+            EquationLevel.HARD to EquationLevel.HARD)) {
+            val completed = EquationGameSession.start(level, Random(73),
+                sessionMode = me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationSessionMode.UNTIMED)
+                .getOrThrow()
+            repeat(5) { index ->
+                val question = requireNotNull(completed.currentQuestion)
+                val solution = EquationValidator.solutions(question).single()
+                assertTrue(completed.answer(question, solution + if (index < 4) 0 else 1))
+                if (index < 4) completed.nextQuestion(question).getOrThrow()
+                else assertTrue(completed.finishFeedback(question))
+            }
+            val result = requireNotNull(completed.result)
+            assertEquals(5, result.answeredCount)
+            assertEquals(4, result.correctCount)
+            assertTrue(result.isSuccess)
+            val disk = MemoryPreferences(mutableMapOf<String, Any?>(key to level.name))
+            val store = EquationProgressStore(disk.preferences())
+            disk.failCommit = true
+            val failed = store.recordCompletion(completed)
+            if (level == EquationLevel.HARD) {
+                assertEquals(EquationLevel.HARD, failed.getOrThrow())
+                assertEquals(0, disk.commits) // HARD needs no write, even when writes would fail.
+            } else {
+                assertTrue(failed.isFailure)
+                assertTrue(failed.exceptionOrNull() is IllegalStateException)
+                assertEquals(1, disk.commits)
+            }
+            assertEquals(level, store.highestUnlocked())
+            assertEquals(level.name, disk.values[key])
+            disk.failCommit = false
+            assertEquals(next, store.recordCompletion(completed).getOrThrow())
+            assertEquals(next, store.highestUnlocked())
+            assertEquals(next.name, disk.values[key])
+            val expectedCommits = if (level == EquationLevel.HARD) 0 else 2
+            assertEquals(expectedCommits, disk.commits)
+            val anotherStore = EquationProgressStore(disk.preferences())
+            assertEquals(next, anotherStore.recordCompletion(completed).getOrThrow())
+            assertEquals(expectedCommits, disk.commits)
+            // Model progress saved by a later attempt before this older result is redelivered.
+            disk.values[key] = EquationLevel.HARD.name
+            assertEquals(EquationLevel.HARD, anotherStore.recordCompletion(completed).getOrThrow())
+            assertEquals(EquationLevel.HARD, store.highestUnlocked())
+            assertEquals(expectedCommits, disk.commits)
+            assertEquals(result, completed.result)
+        }
+    }
+
     @Test fun diskWriteFailureIsReportedExplicitly() {
         val disk = MemoryPreferences()
         disk.failCommit = true

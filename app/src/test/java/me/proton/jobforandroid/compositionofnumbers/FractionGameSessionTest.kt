@@ -381,6 +381,146 @@ class FractionGameSessionTest {
         }
     }
 
+    @Test fun untimedFinalFeedbackReconstructionKeepsItsBoundaryAtEveryLevel() {
+        for ((level, count) in listOf(Level.TEST to 8, Level.EASY to 15,
+            Level.NORMAL to 12, Level.HARD to 10)) {
+            val original = start(level, FractionSessionMode.UNTIMED)
+            var now = 1_000L
+            repeat(count) { index ->
+                assertTrue(answer(original, now, index < count - 1))
+                if (index < count - 1) {
+                    now += 500
+                    original.advance(now)
+                }
+            }
+            val saved = original.snapshot()
+            val oldLast = requireNotNull(original.currentQuestion)
+            val reconstructed = saved.copy(
+                questions = saved.questions.map { rebuild(it) },
+                acceptedOptions = saved.acceptedOptions.toList())
+            assertTrue(oldLast !== reconstructed.questions.last())
+            val expected = FractionGameSession.Result(count, count - 1, true)
+            for (offset in listOf(499L, 500L, 501L)) {
+                val context = "$level feedback+$offset"
+                val restored = FractionGameSession.restore(reconstructed, now + offset)
+                assertEquals(context, FractionSessionMode.UNTIMED, restored.sessionMode)
+                assertEquals(context, count, restored.answeredCount)
+                assertEquals(context, count - 1, restored.correctCount)
+                assertEquals(context, 0L, restored.deadlineMs)
+                assertEquals(context, saved.acceptedOptions, restored.snapshot().acceptedOptions)
+                assertEquals(context, saved.questions.map { it.options },
+                    restored.snapshot().questions.map { it.options })
+                if (offset == 499L) {
+                    assertEquals(context, State.FEEDBACK, restored.state)
+                    assertSame(context, reconstructed.questions.last(), restored.currentQuestion)
+                    assertEquals(context, saved.feedbackEndMs, restored.feedbackEndMs)
+                    assertEquals(context, original.selectedAnswer, restored.selectedAnswer)
+                    assertEquals(context, false, restored.lastAnswerCorrect)
+                    assertNull(context, restored.result)
+                    assertFalse(context, restored.answer(oldLast, correctIndex(oldLast), now + offset))
+                    restored.advance(now + 500)
+                }
+                assertEquals(context, State.FINISHED, restored.state)
+                assertEquals(context, expected, restored.result)
+                assertNull(context, restored.currentQuestion)
+                assertNull(context, restored.feedbackEndMs)
+                val finished = restored.snapshot()
+                val later = now + maxOf(offset, 500L) + 1_000
+                assertFalse(context, restored.answer(oldLast, correctIndex(oldLast), later))
+                restored.advance(later + 1)
+                assertEquals(context, finished, restored.snapshot())
+                assertEquals(context, expected, restored.result)
+                val finalOwner = FractionGameSession.restore(finished, later + 1)
+                assertEquals(context, expected, finalOwner.result)
+                assertNull(context, finalOwner.currentQuestion)
+                assertEquals(context, saved, original.snapshot())
+            }
+        }
+    }
+
+    @Test fun untimedMalformedPhaseSnapshotsAreRejectedWithoutChangingTheSource() {
+        for ((level, count) in listOf(Level.TEST to 8, Level.EASY to 15,
+            Level.NORMAL to 12, Level.HARD to 10)) {
+            val original = start(level, FractionSessionMode.UNTIMED)
+            assertTrue(answer(original, 1_000))
+            val saved = original.snapshot()
+            val displayed = original.currentQuestion
+            val invalid = listOf(
+                saved.copy(acceptedOptions = saved.questions.map(::correctIndex),
+                    state = State.QUESTION, feedbackEndMs = null),
+                saved.copy(feedbackEndMs = null),
+                saved.copy(state = State.FINISHED, feedbackEndMs = null))
+            assertEquals(count, saved.questions.size)
+            for ((index, bad) in invalid.withIndex()) {
+                assertThrows("$level malformed phase $index", IllegalArgumentException::class.java) {
+                    FractionGameSession.restore(bad, 1_000)
+                }
+                assertEquals(saved, original.snapshot())
+                assertEquals(State.FEEDBACK, original.state)
+                assertSame(displayed, original.currentQuestion)
+                assertEquals(1, original.answeredCount)
+                assertEquals(1, original.correctCount)
+                assertNull(original.result)
+            }
+        }
+    }
+
+    @Test fun settingsMatchLiteralTimedAndUntimedTablesAtEveryLevel() {
+        val cases = listOf(
+            Level.TEST to FractionGameSession.Settings(8, 30_000L, 5, 60),
+            Level.EASY to FractionGameSession.Settings(15, 90_000L, 10, 70),
+            Level.NORMAL to FractionGameSession.Settings(12, 120_000L, 8, 75),
+            Level.HARD to FractionGameSession.Settings(10, 180_000L, 6, 80))
+        for ((level, expected) in cases) {
+            assertEquals(level.name, expected, FractionGameSession.settingsFor(level))
+        }
+    }
+
+    @Test fun untimedResultsCoverEveryCorrectCountAtEveryLevel() {
+        // Approved fixed-set lengths and passing counts, independent of production settings.
+        val cases = listOf(
+            Triple(Level.TEST, 8, 5),
+            Triple(Level.EASY, 15, 11),
+            Triple(Level.NORMAL, 12, 9),
+            Triple(Level.HARD, 10, 8)
+        )
+        for ((level, count, passingCorrect) in cases) {
+            val generated = questions(level)
+            for (correctCount in 0..count) {
+                val context = "$level C=$correctCount/$count"
+                val session = FractionGameSession.start(level, generated, 1_000, FractionSessionMode.UNTIMED)
+                var now = 1_000L
+                repeat(count) { index ->
+                    assertEquals(context, State.QUESTION, session.state)
+                    assertNull(context, session.result)
+                    val question = requireNotNull(session.currentQuestion)
+                    val correct = index < correctCount
+                    assertTrue(context, answer(session, now, correct))
+                    assertEquals(context, index + 1, session.answeredCount)
+                    assertEquals(context, minOf(index + 1, correctCount), session.correctCount)
+                    assertEquals(context, correct, session.lastAnswerCorrect)
+                    assertEquals(context, State.FEEDBACK, session.state)
+                    assertSame(context, question, session.currentQuestion)
+                    assertNull(context, session.result)
+                    if (index == count - 1) {
+                        session.advance(now + 499)
+                        assertEquals(context, State.FEEDBACK, session.state)
+                        assertNull(context, session.result)
+                    }
+                    now += 500
+                    session.advance(now)
+                    assertEquals(context, if (index == count - 1) State.FINISHED else State.QUESTION,
+                        session.state)
+                }
+                val result = requireNotNull(session.result)
+                assertEquals(context, count, result.answeredCount)
+                assertEquals(context, correctCount, result.correctCount)
+                assertEquals(context, correctCount >= passingCorrect, result.isSuccess)
+                assertNull(context, session.currentQuestion)
+            }
+        }
+    }
+
     @Test fun untimedFullSetsRespectExistingSuccessBoundaries() {
         for ((level, passingCorrect) in listOf(
             Level.TEST to 5, Level.EASY to 11, Level.NORMAL to 9, Level.HARD to 8
