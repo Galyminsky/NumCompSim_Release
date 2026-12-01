@@ -139,6 +139,7 @@
                     android:fontFamily="@font/ncs_v2_nunito_sans_semibold"
                     android:gravity="center"
                     android:includeFontPadding="false"
+                    android:id="@+id/ncs_v2_result_success_description"
                     android:text="@string/ncs_v2_result_success_description"
                     android:textColor="@color/ncs_v2_primary"
                     android:textSize="@dimen/ncs_v2_text_17"

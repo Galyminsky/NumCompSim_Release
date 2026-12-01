@@ -21,6 +21,7 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
         super.onViewCreated(view, savedInstanceState)
         navigating = false
         val args = requireArguments()
+        val timerEnabled = args.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         val level = EquationLevel.valueOf(requireNotNull(args.getString("level")))
         val result = EquationGameSession.Result(level, args.getInt("answeredCount"), args.getInt("correctCount"))
         val settings = EquationGameSession.settingsFor(level)
@@ -38,8 +39,11 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
             if (success) R.string.equations_result_success else R.string.equations_result_failure)
         val newlyUnlocked = EquationLevel.values().firstOrNull { it.name == args.getString("newlyUnlocked") }
         val summary = if (success) {
-            getString(R.string.equations_result_success_summary, percent, result.answeredCount) +
+            (if (timerEnabled) getString(R.string.equations_result_success_summary, percent, result.answeredCount)
+                else getString(R.string.ncs_v2_arithmetic_result_untimed_success_description)) +
                 if (newlyUnlocked != null) "\n" + getString(R.string.equations_result_unlocked, getString(levelLabel(newlyUnlocked))) else ""
+        } else if (!timerEnabled) {
+            getString(R.string.ncs_v2_arithmetic_result_untimed_failure_description, equationsUntimedGoal(level))
         } else getString(when {
             !minimumMet && !accuracyMet -> R.string.equations_result_both_missing
             !minimumMet -> R.string.equations_result_count_missing
@@ -61,7 +65,9 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
             if (minimumMet) R.string.equations_result_minimum_with_correct else R.string.equations_result_minimum,
             settings.minimumAnswers, getString(if (minimumMet)
                 R.string.equations_minimum_met_status else R.string.fractions_goal_missed), result.correctCount)
-        view.findViewById<TextView>(R.id.equations_result_accuracy_status).text = getString(
+        view.findViewById<TextView>(R.id.equations_result_accuracy_status).text = if (!timerEnabled && !accuracyMet) {
+            getString(R.string.ncs_v2_arithmetic_result_untimed_accuracy_target, settings.accuracyPercent)
+        } else getString(
             R.string.equations_result_accuracy_status, settings.accuracyPercent, getString(if (accuracyMet)
                 R.string.fractions_goal_reached else R.string.fractions_goal_missed))
         for ((id, reached) in listOf(R.id.equations_result_count_indicator to minimumMet,

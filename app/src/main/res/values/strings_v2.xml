@@ -452,4 +452,8 @@
     <string name="ncs_v2_subtraction_rule_instruction_marker">@string/ncs_v2_math_question_mark</string>
     <string name="ncs_v2_subtraction_rule_instruction_prefix">@string/ncs_v2_addends_instead</string>
     <string name="ncs_v2_subtraction_rule_instruction_suffix">@string/ncs_v2_addends_choose_correct</string>
+    <string name="ncs_v2_arithmetic_result_untimed_success_description">Цель достигнута.\nОтличная работа!</string>
+    <string name="ncs_v2_arithmetic_result_untimed_failure_description">Попробуй ещё раз.\nЦель: %1$s.</string>
+    <string name="ncs_v2_arithmetic_result_untimed_count_target">Цель: %1$d</string>
+    <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Цель: %1$d%%</string>
 </resources>

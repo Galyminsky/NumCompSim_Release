@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -13,6 +14,7 @@ import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ResultFailu
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ResultSuccessBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.GameResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Level
+import me.proton.jobforandroid.compositionofnumbers.domain.usecases.GetGameSettingsUseCase
 
 internal enum class ArithmeticFailureReason { COUNT, ACCURACY, BOTH }
 
@@ -54,6 +56,7 @@ class GameFinishedFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val result = args.gameResult
+        val timerEnabled = requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         sounds = UiSoundPool(
             requireContext(), R.raw.key_press,
             if (result.winner) R.raw.game_win else R.raw.game_lose
@@ -65,6 +68,11 @@ class GameFinishedFragment : Fragment() {
             sounds?.play(if (result.winner) R.raw.game_win else R.raw.game_lose)
         }
         successBinding?.apply {
+            if (!timerEnabled) {
+                root.findViewById<TextView>(R.id.ncs_v2_result_success_description).setText(
+                    R.string.ncs_v2_arithmetic_result_untimed_success_description
+                )
+            }
             ncsV2ResultPlayAgainButton.installButtonPressAnimation()
             ncsV2ResultChooseLevelButton.installButtonPressAnimation()
             gameResult = result
@@ -88,7 +96,16 @@ class GameFinishedFragment : Fragment() {
             )
             val hasCountGoal = result.countOfRightAnswers >= requiredCount
             val hasAccuracyGoal = accuracy >= requiredAccuracy
-            failureDescription = when (arithmeticFailureReason(result)) {
+            failureDescription = if (!timerEnabled) {
+                val settings = GetGameSettingsUseCase((requireActivity() as MainActivity).gameRepository)(args.level)
+                val goalRes = if (settings.untimedQuestionCount % 10 == 6) {
+                    R.string.ncs_v2_arithmetic_untimed_goal_from_dan
+                } else {
+                    R.string.ncs_v2_arithmetic_untimed_goal
+                }
+                val goal = getString(goalRes, settings.minCountOfRightAnswers, settings.untimedQuestionCount)
+                getString(R.string.ncs_v2_arithmetic_result_untimed_failure_description, goal)
+            } else when (arithmeticFailureReason(result)) {
                 ArithmeticFailureReason.COUNT -> getString(
                     if (accuracy == 100) R.string.ncs_v2_result_failure_count_perfect_description
                     else R.string.ncs_v2_result_failure_count_description,
@@ -110,6 +127,8 @@ class GameFinishedFragment : Fragment() {
             accuracyAchieved = hasAccuracyGoal
             countTargetText = if (hasCountGoal) {
                 getString(R.string.ncs_v2_required_reached, requiredCount)
+            } else if (!timerEnabled) {
+                getString(R.string.ncs_v2_arithmetic_result_untimed_count_target, requiredCount)
             } else {
                 getString(
                     R.string.ncs_v2_required_missing,
@@ -119,6 +138,8 @@ class GameFinishedFragment : Fragment() {
             }
             accuracyTargetText = if (hasAccuracyGoal) {
                 getString(R.string.ncs_v2_accuracy_required_reached, requiredAccuracy)
+            } else if (!timerEnabled) {
+                getString(R.string.ncs_v2_arithmetic_result_untimed_accuracy_target, requiredAccuracy)
             } else {
                 getString(
                     R.string.ncs_v2_accuracy_required_missing,

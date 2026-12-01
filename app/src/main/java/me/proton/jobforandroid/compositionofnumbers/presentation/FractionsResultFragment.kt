@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
@@ -22,6 +23,7 @@ class FractionsResultFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val args = FractionsResultFragmentArgs.fromBundle(requireArguments())
+        val timerEnabled = requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         val resultSound = if (args.success) R.raw.game_win else R.raw.game_lose
         sounds = UiSoundPool(requireContext(), R.raw.key_press, resultSound)
         resultSoundTriggered = resultSoundTriggered ||
@@ -50,14 +52,26 @@ class FractionsResultFragment : Fragment() {
         screen.setVariable(BR.countStatus, getString(if (args.minimumReached)
             R.string.fractions_result_minimum_with_correct else R.string.fractions_count_status, settings.minimumAnswers,
             getString(if (args.minimumReached) R.string.fractions_goal_reached else R.string.fractions_goal_missed), args.correctCount))
-        screen.setVariable(BR.accuracyStatus, getString(R.string.fractions_accuracy_status, settings.accuracyPercent,
+        screen.setVariable(BR.accuracyStatus, if (!timerEnabled && !args.accuracyReached) {
+            getString(R.string.ncs_v2_arithmetic_result_untimed_accuracy_target, settings.accuracyPercent)
+        } else getString(R.string.fractions_accuracy_status, settings.accuracyPercent,
             getString(if (args.accuracyReached) R.string.fractions_goal_reached else R.string.fractions_goal_missed)))
-        screen.setVariable(BR.summary, getString(when {
+        val summary = if (!timerEnabled) {
+            if (args.success) {
+                getString(R.string.ncs_v2_arithmetic_result_untimed_success_description)
+            } else {
+                getString(R.string.ncs_v2_arithmetic_result_untimed_failure_description, fractionsUntimedGoal(args.level))
+            }
+        } else getString(when {
             args.success -> R.string.fractions_success_summary
             !args.minimumReached && !args.accuracyReached -> R.string.fractions_failure_both
             !args.minimumReached -> R.string.fractions_failure_count
             else -> R.string.fractions_failure_accuracy_summary
-        }, args.answeredCount, settings.accuracyPercent))
+        }, args.answeredCount, settings.accuracyPercent)
+        screen.setVariable(BR.summary, summary)
+        if (!timerEnabled && args.success) {
+            screen.root.findViewById<TextView>(R.id.fractions_result_success_summary).text = summary
+        }
         screen.root.findViewById<View>(R.id.fractions_repeat).setOnClickListener {
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.fractionsResultFragment) {
