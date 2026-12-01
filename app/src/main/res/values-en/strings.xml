@@ -582,4 +582,6 @@
     <string name="ncs_v2_arithmetic_result_untimed_failure_description">Try again.\nGoal: %1$s.</string>
     <string name="ncs_v2_arithmetic_result_untimed_count_target">Goal: %1$d</string>
     <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Goal: %1$d%%</string>
+    <string name="ncs_v2_sound_on_description">Sound is on. Turn sound off</string>
+    <string name="ncs_v2_sound_off_description">Sound is off. Turn sound on</string>
 </resources>

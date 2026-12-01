@@ -136,4 +136,6 @@
     <string name="ncs_v2_comparison_untimed_goal_from_nan">@string/ncs_v2_arithmetic_untimed_goal</string>
     <string name="equations_rules_intro_normal_untimed">@string/equations_rules_intro_normal</string>
     <string name="equations_rules_intro_hard_untimed">@string/equations_rules_intro_hard</string>
+    <string name="ncs_v2_sound_on_description">Звук включён. Выключить звук</string>
+    <string name="ncs_v2_sound_off_description">Звук выключен. Включить звук</string>
 </resources>

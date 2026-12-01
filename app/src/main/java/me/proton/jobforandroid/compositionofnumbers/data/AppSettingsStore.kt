@@ -14,6 +14,11 @@ class AppSettingsStore(private val preferences: SharedPreferences) {
     fun setTimerEnabled(enabled: Boolean): Boolean =
         preferences.edit().putBoolean(TIMER_ENABLED_ARGUMENT, enabled).commit()
 
+    fun isSoundEnabled(): Boolean = preferences.getBoolean(SOUND_ENABLED, true)
+
+    fun setSoundEnabled(enabled: Boolean): Boolean =
+        preferences.edit().putBoolean(SOUND_ENABLED, enabled).commit()
+
     fun hasExplicitLanguageChoice(): Boolean =
         preferences.getBoolean(EXPLICIT_LANGUAGE_CHOICE, false)
 
@@ -23,6 +28,7 @@ class AppSettingsStore(private val preferences: SharedPreferences) {
 
     companion object {
         const val TIMER_ENABLED_ARGUMENT = "timerEnabled"
+        private const val SOUND_ENABLED = "sound_enabled"
         private const val EXPLICIT_LANGUAGE_CHOICE = "explicit_language_choice"
     }
 }

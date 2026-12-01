@@ -636,4 +636,6 @@
     <string name="ncs_v2_arithmetic_result_untimed_failure_description">Попробуй ещё раз.\nЦель: %1$s.</string>
     <string name="ncs_v2_arithmetic_result_untimed_count_target">Цель: %1$d</string>
     <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Цель: %1$d%%</string>
+    <string name="ncs_v2_sound_on_description">Звук включён. Выключить звук</string>
+    <string name="ncs_v2_sound_off_description">Звук выключен. Включить звук</string>
 </resources>

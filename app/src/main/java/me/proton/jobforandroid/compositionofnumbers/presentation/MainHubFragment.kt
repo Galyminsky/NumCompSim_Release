@@ -31,7 +31,7 @@ class MainHubFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        bindExistingLogoNavigation(view, R.id.mainHubFragment)
+        bindExistingLogoNavigation(view, R.id.mainHubFragment) { sounds?.play(R.raw.key_press) }
         // Reuse the same native elevation as the existing hub cards.
         view.findViewById<View>(R.id.ncs_v2_hub_timer_card).elevation = binding.ncsV2HubArithmeticCard.elevation
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
@@ -73,10 +73,14 @@ class MainHubFragment : Fragment() {
         timerToggle.setOnCheckedChangeListener { _, enabled ->
             settings.setTimerEnabled(enabled)
         }
+        timerToggle.setOnClickListener { sounds?.play(R.raw.key_press) }
     }
 
     override fun onDestroyView() {
-        binding.root.findViewById<ToggleButton>(R.id.ncs_v2_timer_toggle).setOnCheckedChangeListener(null)
+        binding.root.findViewById<ToggleButton>(R.id.ncs_v2_timer_toggle).apply {
+            setOnCheckedChangeListener(null)
+            setOnClickListener(null)
+        }
         sounds?.release()
         sounds = null
         super.onDestroyView()
@@ -85,7 +89,11 @@ class MainHubFragment : Fragment() {
 }
 
 /** Only existing logo images on explicitly bound, non-game screens participate. */
-internal fun Fragment.bindExistingLogoNavigation(root: View, @IdRes destinationId: Int) {
+internal fun Fragment.bindExistingLogoNavigation(
+    root: View,
+    @IdRes destinationId: Int,
+    onOpenWelcome: () -> Unit = {}
+) {
     val logo = root.findViewById<View>(R.id.ncs_v2_brand_logo)
     val owner = viewLifecycleOwner
     var navigationInProgress = false
@@ -104,6 +112,7 @@ internal fun Fragment.bindExistingLogoNavigation(root: View, @IdRes destinationI
         if (nav.currentDestination?.id != destinationId) return@setOnClickListener
         navigationInProgress = true
         if (destinationId == R.id.mainHubFragment) {
+            onOpenWelcome()
             nav.navigate(R.id.ncsV2WelcomeFragment, null, navOptions {
                 popUpTo(R.id.mainHubFragment) { inclusive = true }
                 launchSingleTop = true
