@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
@@ -23,7 +22,7 @@ class DivisionIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        bindExistingLogoNavigation(view, R.id.divisionIntroFragment)
+        bindExistingLogoNavigation(view, R.id.divisionIntroFragment) { sounds?.play(R.raw.key_press) }
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2ReadyButton.installButtonPressAnimation()
         binding.ncsV2ReadyButton.setOnClickListener {
@@ -32,7 +31,7 @@ class DivisionIntroFragment : Fragment() {
             sounds?.play(R.raw.key_press)
             navController.navigate(
                 R.id.action_divisionIntroFragment_to_chooseLevelFragment2,
-                bundleOf("operation" to Question.Operation.DIVISION.name)
+                Bundle().apply { putString("operation", Question.Operation.DIVISION.name) }
             )
         }
     }

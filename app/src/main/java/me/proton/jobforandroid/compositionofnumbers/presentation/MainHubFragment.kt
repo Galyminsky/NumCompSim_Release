@@ -92,7 +92,7 @@ class MainHubFragment : Fragment() {
 internal fun Fragment.bindExistingLogoNavigation(
     root: View,
     @IdRes destinationId: Int,
-    onOpenWelcome: () -> Unit = {}
+    onNavigate: () -> Unit = {}
 ) {
     val logo = root.findViewById<View>(R.id.ncs_v2_brand_logo)
     val owner = viewLifecycleOwner
@@ -111,8 +111,8 @@ internal fun Fragment.bindExistingLogoNavigation(
         val nav = findNavController()
         if (nav.currentDestination?.id != destinationId) return@setOnClickListener
         navigationInProgress = true
+        onNavigate()
         if (destinationId == R.id.mainHubFragment) {
-            onOpenWelcome()
             nav.navigate(R.id.ncsV2WelcomeFragment, null, navOptions {
                 popUpTo(R.id.mainHubFragment) { inclusive = true }
                 launchSingleTop = true

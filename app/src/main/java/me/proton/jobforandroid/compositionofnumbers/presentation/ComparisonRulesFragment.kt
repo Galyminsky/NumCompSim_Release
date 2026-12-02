@@ -25,7 +25,7 @@ class ComparisonRulesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        bindExistingLogoNavigation(view, R.id.comparisonRulesFragment)
+        bindExistingLogoNavigation(view, R.id.comparisonRulesFragment) { sounds?.play(R.raw.key_press) }
         sounds = UiSoundPool(requireContext(), R.raw.key_press)
         binding.ncsV2ComparisonRulesReadyButton.installButtonPressAnimation()
         binding.ncsV2ComparisonRulesReadyButton.setOnClickListener {

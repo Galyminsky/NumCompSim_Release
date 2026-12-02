@@ -9,6 +9,7 @@ import org.junit.Test
 class AppSettingsStoreTest {
     private class Disk {
         val values = HashMap<String, Boolean>()
+        var commitSucceeds = true
         val preferences: SharedPreferences = Proxy.newProxyInstance(SharedPreferences::class.java.classLoader,
             arrayOf(SharedPreferences::class.java)) { _, method, args ->
             when (method.name) {
@@ -19,7 +20,11 @@ class AppSettingsStoreTest {
                         arrayOf(SharedPreferences.Editor::class.java)) { self, edit, parameters ->
                         when (edit.name) {
                             "putBoolean" -> { pending[parameters!![0] as String] = parameters[1] as Boolean; self }
-                            "commit" -> { values.putAll(pending); true }
+                            "commit" -> {
+                                // SharedPreferences publishes memory before reporting the disk-write result.
+                                values.putAll(pending)
+                                commitSucceeds
+                            }
                             else -> error(edit.name)
                         }
                     }
@@ -48,5 +53,64 @@ class AppSettingsStoreTest {
         assertTrue(AppSettingsStore(disk.preferences).isTimerEnabled())
         assertTrue(AppSettingsStore(disk.preferences).hasExplicitLanguageChoice())
         assertEquals(setOf("timerEnabled", "explicit_language_choice"), disk.values.keys)
+    }
+
+    @Test fun soundDefaultsToEnabledWithoutWritingAPreference() {
+        val disk = Disk()
+        assertTrue(AppSettingsStore(disk.preferences).isSoundEnabled())
+        assertTrue(disk.values.isEmpty())
+    }
+
+    @Test fun soundIsSavedInItsOwnKeyAndRestoredAcrossStoreOwners() {
+        val disk = Disk()
+        val first = AppSettingsStore(disk.preferences)
+        assertTrue(first.setSoundEnabled(false))
+        assertEquals(mapOf("sound_enabled" to false), disk.values)
+        val restored = AppSettingsStore(disk.preferences)
+        assertFalse(restored.isSoundEnabled())
+        assertTrue(restored.setSoundEnabled(true))
+        assertTrue(AppSettingsStore(disk.preferences).isSoundEnabled())
+        assertEquals(mapOf("sound_enabled" to true), disk.values)
+    }
+
+    @Test fun soundTimerAndLanguageConfirmationRemainIndependent() {
+        val disk = Disk()
+        val settings = AppSettingsStore(disk.preferences)
+        assertTrue(settings.setSoundEnabled(false))
+        assertTrue(settings.isTimerEnabled())
+        assertFalse(settings.hasExplicitLanguageChoice())
+        assertTrue(settings.setTimerEnabled(false))
+        assertTrue(settings.confirmLanguageChoice())
+        val restored = AppSettingsStore(disk.preferences)
+        assertFalse(restored.isSoundEnabled())
+        assertFalse(restored.isTimerEnabled())
+        assertTrue(restored.hasExplicitLanguageChoice())
+        assertTrue(restored.setSoundEnabled(true))
+        assertFalse(restored.isTimerEnabled())
+        assertTrue(restored.hasExplicitLanguageChoice())
+        assertTrue(restored.setSoundEnabled(false))
+        assertTrue(restored.setTimerEnabled(true))
+        assertTrue(restored.confirmLanguageChoice())
+        val nextOwner = AppSettingsStore(disk.preferences)
+        assertFalse(nextOwner.isSoundEnabled())
+        assertTrue(nextOwner.isTimerEnabled())
+        assertTrue(nextOwner.hasExplicitLanguageChoice())
+        assertEquals(setOf("sound_enabled", "timerEnabled", "explicit_language_choice"), disk.values.keys)
+    }
+
+    @Test fun failedSoundCommitReturnsFalseWithoutRollingBackPreferencesMemory() {
+        val disk = Disk()
+        val settings = AppSettingsStore(disk.preferences)
+        assertTrue(settings.setTimerEnabled(false))
+        assertTrue(settings.confirmLanguageChoice())
+        assertTrue(settings.isSoundEnabled())
+        disk.commitSucceeds = false
+        assertFalse(settings.setSoundEnabled(false))
+        assertEquals(false, disk.values["sound_enabled"])
+        assertFalse(settings.isSoundEnabled())
+        val nextOwner = AppSettingsStore(disk.preferences)
+        assertFalse(nextOwner.isSoundEnabled())
+        assertFalse(nextOwner.isTimerEnabled())
+        assertTrue(nextOwner.hasExplicitLanguageChoice())
     }
 }

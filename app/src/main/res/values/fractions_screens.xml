@@ -11,7 +11,7 @@
     <string name="fractions_normal">Средний</string>
     <string name="fractions_hard">Тяжёлый</string>
     <string name="fractions_test_range">Рисунки · 30 с</string>
-    <string name="fractions_easy_range">Дроби 2–10 · 90 с</string>
+    <string name="fractions_easy_range">Знаменатели 2–10 · 90 с</string>
     <string name="fractions_normal_range">Действия · 120 с</string>
     <string name="fractions_hard_range">Сложные дроби · 180 с</string>
     <string name="fractions_test_title">Дроби:\nначинаем!</string>
@@ -158,20 +158,12 @@
         <item name="fractions_preview_numerator">4</item>
         <item name="fractions_preview_denominator">7</item>
     </style>
-    <style name="FractionsExample.SixEighths">
-        <item name="fractions_preview_numerator">6</item>
-        <item name="fractions_preview_denominator">8</item>
-    </style>
     <style name="FractionsExample.ThreeEighths">
         <item name="fractions_preview_numerator">3</item>
         <item name="fractions_preview_denominator">8</item>
     </style>
     <style name="FractionsExample.TwoThirds">
         <item name="fractions_preview_numerator">2</item>
-        <item name="fractions_preview_denominator">3</item>
-    </style>
-    <style name="FractionsExample.SevenThirds">
-        <item name="fractions_preview_numerator">7</item>
         <item name="fractions_preview_denominator">3</item>
     </style>
     <style name="FractionsExample.FiveFourths">
@@ -246,9 +238,6 @@
     </style>
     <style name="FractionsExample.EqualSelected" parent="FractionsExample.Equal">
         <item name="fractions_preview_answer_background">@drawable/ncs_v2_fraction_answer_highlighted</item>
-    </style>
-    <style name="FractionsExample.Wrong" parent="FractionsExample.Less">
-        <item name="fractions_preview_answer_background">@drawable/ncs_v2_answer_wrong</item>
     </style>
     <dimen name="fractions_sign_height">112dp</dimen>
     <attr name="fractions_preview_binary_visibility" format="integer"/>

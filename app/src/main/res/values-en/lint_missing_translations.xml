@@ -7,7 +7,7 @@
     <string name="equations_easy_detail">Four operations · 120 s</string>
     <string name="equations_normal_detail">Two steps · 180 s</string>
     <string name="equations_hard_detail">With parentheses · 300 s</string>
-    <string name="equations_unlock_hint">Beat this level to unlock the next one.</string>
+    <string name="equations_unlock_hint">Choose any level.</string>
     <string name="equations_watch_rules">See the rules  →</string>
     <string name="equations_locked">Locked</string>
     <string name="equations_selected">Selected</string>
@@ -72,7 +72,7 @@
     <string name="fractions_normal">Medium</string>
     <string name="fractions_hard">Hard</string>
     <string name="fractions_test_range">Pictures · 30 s</string>
-    <string name="fractions_easy_range">Fractions 2–10 · 90 s</string>
+    <string name="fractions_easy_range">Denominators 2–10 · 90 s</string>
     <string name="fractions_normal_range">Operations · 120 s</string>
     <string name="fractions_hard_range">Advanced fractions · 180 s</string>
     <string name="fractions_test_title">Fractions:\nlet\'s begin!</string>
