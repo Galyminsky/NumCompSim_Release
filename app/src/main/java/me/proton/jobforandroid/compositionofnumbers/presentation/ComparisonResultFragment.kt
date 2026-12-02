@@ -7,9 +7,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ComparisonResultBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonResult
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
 
 class ComparisonResultFragment : Fragment() {
@@ -31,6 +33,7 @@ class ComparisonResultFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val args = requireArguments()
+        val timerEnabled = args.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         val level = args.getSerializable("level") as ComparisonLevel
         val result = ComparisonResult(
             level,
@@ -59,7 +62,21 @@ class ComparisonResultFragment : Fragment() {
             ComparisonLevel.NORMAL -> R.string.ncs_v2_medium_level
             ComparisonLevel.HARD -> R.string.ncs_v2_hard_level
         })
-        binding.descriptionText = if (result.isSuccess) {
+        binding.descriptionText = if (!timerEnabled) {
+            if (result.isSuccess) {
+                getString(R.string.ncs_v2_arithmetic_result_untimed_success_description)
+            } else {
+                val total = settings.answerLimit(ComparisonSessionMode.UNTIMED)
+                val minimumCorrect = (total * settings.requiredAccuracyPercent + 99) / 100
+                val goalRes = when (total % 10) {
+                    2 -> R.string.ncs_v2_comparison_untimed_goal_from_den
+                    0 -> R.string.ncs_v2_comparison_untimed_goal_from_nan
+                    else -> R.string.ncs_v2_arithmetic_untimed_goal
+                }
+                val goal = getString(goalRes, minimumCorrect, total)
+                getString(R.string.ncs_v2_arithmetic_result_untimed_failure_description, goal)
+            }
+        } else if (result.isSuccess) {
             getString(R.string.ncs_v2_comparison_result_success_description)
         } else if (minimumAchieved) {
             // Existing result values only: this branch changes the displayed explanation.
@@ -91,6 +108,7 @@ class ComparisonResultFragment : Fragment() {
         )
         binding.accuracyStatusText = getString(
             if (accuracyAchieved) R.string.ncs_v2_comparison_result_accuracy_met_dynamic
+            else if (!timerEnabled) R.string.ncs_v2_arithmetic_result_untimed_accuracy_target
             else R.string.ncs_v2_comparison_result_accuracy_missing_dynamic,
             settings.requiredAccuracyPercent
         )
@@ -104,7 +122,10 @@ class ComparisonResultFragment : Fragment() {
             binding.ncsV2ComparisonResultChooseLevelButton.isEnabled = false
             navController.navigate(
                 R.id.action_comparisonResultFragment_to_comparisonGameFragment,
-                Bundle().apply { putSerializable("level", level) }
+                Bundle().apply {
+                    putSerializable("level", level)
+                    putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true))
+                }
             )
         }
         binding.ncsV2ComparisonResultChooseLevelButton.setOnClickListener {

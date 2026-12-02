@@ -6,6 +6,7 @@ import java.lang.reflect.Proxy
 import me.proton.jobforandroid.compositionofnumbers.data.EquationProgressStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationTemplate
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationValidator
 import me.proton.jobforandroid.compositionofnumbers.presentation.EquationsGameViewModel
@@ -123,7 +124,7 @@ class EquationsGameViewModelTest {
             val clock = Clock()
             val originalSaved = saved(level)
             val original = EquationsGameViewModel(originalSaved) { clock.now }
-            assertEquals(2, originalSaved.get<Int>("equationsVersion"))
+            assertEquals(3, originalSaved.get<Int>("equationsVersion"))
             repeat(8) { index ->
                 val question = requireNotNull(original.question)
                 enter(original, EquationValidator.solutions(question).single() + index % 2)
@@ -137,7 +138,7 @@ class EquationsGameViewModelTest {
             val restoredSaved = copied(originalSaved)
             val restored = EquationsGameViewModel(restoredSaved) { clock.now }
             assertNull(restored.errorMessage)
-            assertEquals(2, restoredSaved.get<Int>("equationsVersion"))
+            assertEquals(3, restoredSaved.get<Int>("equationsVersion"))
             assertEquals(original.question, restored.question)
             assertEquals(original.input, restored.input)
             assertEquals(original.answeredCount, restored.answeredCount)
@@ -348,5 +349,238 @@ class EquationsGameViewModelTest {
         assertEquals("3 × x + 5 = 26", formatEquation(EquationTemplate.NORMAL_1.equation(EquationLevel.NORMAL, 3, 5, 26)))
         assertEquals("3 × (x + 4) − 6 = 24", formatEquation(EquationTemplate.HARD_1.equation(EquationLevel.HARD, 3, 4, 24, 6)))
         assertEquals("(10 − 2) ÷ x + 1 = 5", formatEquation(EquationTemplate.HARD_8.equation(EquationLevel.HARD, 10, 2, 5, 1)))
+    }
+
+    @Test fun untimedLevelsIgnoreTimeAndFinishAtFiveOnlyAfterTheLastFeedback() {
+        for (level in EquationLevel.values()) for (correct in listOf(3, 4)) {
+            val clock = Clock()
+            val handle = saved(level)
+            val model = EquationsGameViewModel(handle, sessionMode = EquationSessionMode.UNTIMED) { clock.now }
+            assertNull(model.errorMessage)
+            assertEquals(5, model.settings.untimedQuestionCount)
+            assertEquals(80, model.settings.accuracyPercent)
+            repeat(model.settings.untimedQuestionCount) { index ->
+                clock.now += model.settings.durationSeconds * 1000L + 86_400_000L
+                assertEquals(0L, model.refresh()) // No remaining game time, yet input stays enabled.
+                assertEquals(EquationGameSession.State.QUESTION, model.state)
+                assertTrue(model.canEdit)
+                assertNull(model.result)
+                val question = requireNotNull(model.question)
+                enter(model, EquationValidator.solutions(question).single() + if (index < correct) 0 else 1)
+                assertTrue(model.submit(question))
+                assertEquals(index + 1, model.answeredCount)
+                assertEquals(EquationGameSession.State.ANSWERED, model.state)
+                assertNull(model.result)
+                assertFalse(model.resultReady)
+                assertFalse(model.submit(question))
+                clock.now += 499
+                model.refresh()
+                assertEquals(EquationGameSession.State.ANSWERED, model.state)
+                assertEquals(1L, model.feedbackRemainingMs)
+                assertNull(model.result)
+                assertSame(question, model.question)
+                clock.now++
+                model.refresh()
+                if (index < model.settings.untimedQuestionCount - 1) {
+                    assertEquals(EquationGameSession.State.QUESTION, model.state)
+                    assertNull(model.result)
+                    assertNotSame(question, model.question)
+                } else {
+                    assertEquals(EquationGameSession.State.FINISHED, model.state)
+                    assertTrue(model.resultReady)
+                    assertSame(question, model.question) // Keeps the final feedback object; no successor was issued.
+                    val result = requireNotNull(model.result)
+                    assertEquals(5, result.answeredCount)
+                    assertEquals(correct, result.correctCount)
+                    assertEquals(correct == 4, result.isSuccess)
+                    repeat(3) {
+                        clock.now += 86_400_000L
+                        model.refresh()
+                        assertFalse(model.submit(question))
+                        assertFalse(model.digit(1))
+                        assertFalse(model.delete())
+                        assertFalse(model.clearInput())
+                        assertEquals(result, model.result)
+                        assertEquals(5, model.answeredCount)
+                        assertSame(question, model.question)
+                    }
+                }
+            }
+            assertEquals(3, handle.get<Int>("equationsVersion"))
+            assertFalse(handle.contains("equationsDeadline"))
+            assertEquals(5, handle.get<IntArray>("equationsAnswers")?.size)
+        }
+    }
+
+    @Test fun untimedLaunchArgumentAndRejectedAnswersKeepTheFiveQuestionBudget() {
+        val clock = Clock()
+        val handle = saved().apply { set(EquationsGameViewModel.SESSION_MODE_ARGUMENT, EquationSessionMode.UNTIMED) }
+        val model = EquationsGameViewModel(handle) { clock.now }
+        assertEquals(EquationSessionMode.UNTIMED, model.sessionMode)
+        val first = requireNotNull(model.question)
+        assertFalse(model.submit(first)) // Empty input.
+        enter(model, EquationValidator.solutions(first).single())
+        assertFalse(model.submit(first.copy()))
+        assertEquals(0, model.answeredCount)
+        assertTrue(model.submit(first))
+        assertFalse(model.submit(first))
+        clock.now += 500
+        model.refresh()
+        enter(model, EquationValidator.solutions(requireNotNull(model.question)).single())
+        assertFalse(model.submit(first))
+        assertEquals(1, model.answeredCount)
+        assertTrue(model.submit(requireNotNull(model.question)))
+        assertEquals(2, model.answeredCount)
+    }
+
+    @Test fun untimedCompletionUsesTheUnchangedProgressStoreOnceAfterFeedback() {
+        for (level in EquationLevel.values()) for (correct in listOf(3, 4)) {
+            val clock = Clock()
+            val model = EquationsGameViewModel(saved(level), EquationSessionMode.UNTIMED) { clock.now }
+            val disk = TestPreferences(level)
+            val store = EquationProgressStore(disk.proxy)
+            repeat(model.settings.untimedQuestionCount) { index ->
+                assertTrue(model.recordProgress(store).isFailure)
+                val question = requireNotNull(model.question)
+                enter(model, EquationValidator.solutions(question).single() + if (index < correct) 0 else 1)
+                assertTrue(model.submit(question))
+                clock.now += 499
+                model.refresh()
+                assertTrue(model.recordProgress(store).isFailure)
+                clock.now++
+                model.refresh()
+            }
+            assertEquals(correct == 4, requireNotNull(model.result).isSuccess)
+            val expected = if (correct == 4 && level != EquationLevel.HARD) EquationLevel.values()[level.ordinal + 1] else level
+            repeat(3) { model.recordProgress(store).getOrThrow() }
+            assertEquals(expected, store.highestUnlocked())
+            assertEquals(if (expected != level) 1 else 0, disk.writes)
+            assertTrue(model.markResultNavigated())
+            assertFalse(model.markResultNavigated())
+        }
+    }
+
+    @Test fun explicitTimedModePreservesDeadlineReplayAndUnlimitedQuestionAdvancement() {
+        for (level in EquationLevel.values()) {
+            val clock = Clock()
+            val handle = saved(level)
+            val model = EquationsGameViewModel(handle, EquationSessionMode.TIMED) { clock.now }
+            assertEquals(EquationSessionMode.TIMED, model.sessionMode)
+            repeat(6) {
+                val question = requireNotNull(model.question)
+                enter(model, EquationValidator.solutions(question).single())
+                assertTrue(model.submit(question))
+                clock.now += 500
+                model.refresh()
+                assertEquals(EquationGameSession.State.QUESTION, model.state)
+                assertNull(model.result)
+            }
+            val restored = EquationsGameViewModel(copied(handle)) { clock.now }
+            assertEquals(EquationSessionMode.TIMED, restored.sessionMode)
+            assertEquals(6, restored.answeredCount)
+            assertEquals(model.question, restored.question)
+            assertEquals(model.refresh(), restored.refresh())
+            clock.now = 1_000L + model.settings.durationSeconds * 1000L
+            val question = requireNotNull(restored.question)
+            assertFalse(restored.submit(question))
+            assertTrue(restored.resultReady)
+            assertEquals(6, restored.result?.answeredCount)
+        }
+    }
+
+    @Test fun untimedReplayKeepsModeFeedbackAnswersAndFinalResultAcrossLongAbsence() {
+        for (level in EquationLevel.values()) {
+            val clock = Clock()
+            val handle = saved(level)
+            val first = EquationsGameViewModel(handle, EquationSessionMode.UNTIMED) { clock.now }
+            val question = requireNotNull(first.question)
+            enter(first, EquationValidator.solutions(question).single())
+            assertTrue(first.submit(question))
+            clock.now += 499
+            val restoredHandle = copied(handle)
+            val restored = EquationsGameViewModel(restoredHandle, EquationSessionMode.TIMED) { clock.now }
+            assertEquals(EquationSessionMode.UNTIMED, restored.sessionMode)
+            assertEquals(1, restored.answeredCount)
+            assertEquals(question, restored.question)
+            assertEquals(1L, restored.feedbackRemainingMs)
+            assertFalse(restored.submit(question))
+            clock.now += 86_400_000
+            restored.refresh()
+            assertEquals(EquationGameSession.State.QUESTION, restored.state)
+            assertEquals(1, restored.answeredCount)
+            assertNull(restored.result)
+            repeat(restored.settings.untimedQuestionCount - 1) {
+                val current = requireNotNull(restored.question)
+                enter(restored, EquationValidator.solutions(current).single())
+                assertTrue(restored.submit(current))
+                clock.now += 500
+                restored.refresh()
+            }
+            val finishedState = copied(restoredHandle)
+            val finalOwner = EquationsGameViewModel(finishedState, EquationSessionMode.TIMED) { clock.now }
+            assertEquals(EquationSessionMode.UNTIMED, finalOwner.sessionMode)
+            assertEquals(5, finalOwner.answeredCount)
+            assertTrue(finalOwner.resultReady)
+            assertTrue(requireNotNull(finalOwner.result).isSuccess)
+            assertFalse(finishedState.contains("equationsDeadline"))
+        }
+    }
+
+    @Test fun legacyV2WithoutModeRemainsTimedAndUnknownNewModeFailsExplicitly() {
+        val clock = Clock()
+        val handle = saved()
+        val initial = EquationsGameViewModel(handle) { clock.now }
+        handle["equationsVersion"] = 2
+        handle.remove<String>("equationsMode")
+        val restored = EquationsGameViewModel(copied(handle), EquationSessionMode.UNTIMED) { clock.now }
+        assertEquals(EquationSessionMode.TIMED, restored.sessionMode)
+        assertEquals(initial.question, restored.question)
+        assertEquals(initial.refresh(), restored.refresh())
+        val damaged = copied(handle).apply { set("equationsVersion", 3); set("equationsMode", "UNKNOWN") }
+        val failed = EquationsGameViewModel(damaged) { clock.now }
+        assertEquals(R.string.equations_restore_error, failed.errorMessage)
+        assertNull(failed.question)
+    }
+
+    @Test fun restoredFinalUntimedFeedbackFinishesOnceAtItsOriginalBoundary() {
+        val clock = Clock()
+        val state = saved()
+        val first = EquationsGameViewModel(state, EquationSessionMode.UNTIMED) { clock.now }
+        repeat(first.settings.untimedQuestionCount) { index ->
+            val question = requireNotNull(first.question)
+            enter(first, EquationValidator.solutions(question).single())
+            assertTrue(first.submit(question))
+            if (index < first.settings.untimedQuestionCount - 1) { clock.now += 500; first.refresh() }
+        }
+        clock.now += 499
+        val handle = copied(state)
+        val restored = EquationsGameViewModel(handle, EquationSessionMode.TIMED) { clock.now }
+        assertEquals(EquationSessionMode.UNTIMED, restored.sessionMode)
+        assertEquals(5, restored.answeredCount)
+        assertEquals(1L, restored.feedbackRemainingMs)
+        assertNull(restored.result)
+        assertFalse(restored.submit(requireNotNull(restored.question)))
+        clock.now++
+        restored.refresh()
+        assertTrue(restored.resultReady)
+        assertEquals(5, restored.result?.answeredCount)
+        val again = EquationsGameViewModel(copied(handle)) { clock.now + 86_400_000 }
+        assertEquals(restored.result, again.result)
+        assertTrue(again.resultReady)
+    }
+
+    @Test fun changingLaunchSettingDoesNotChangeAnActiveOrRestoredMode() {
+        val clock = Clock()
+        val state = saved().apply { set("timerEnabled", false) }
+        val active = EquationsGameViewModel(state) { clock.now }
+        assertEquals(EquationSessionMode.UNTIMED, active.sessionMode)
+        state["timerEnabled"] = true
+        clock.now += 86_400_000
+        active.refresh()
+        assertEquals(EquationSessionMode.UNTIMED, active.sessionMode)
+        assertNull(active.result)
+        val restored = EquationsGameViewModel(copied(state)) { clock.now }
+        assertEquals(EquationSessionMode.UNTIMED, restored.sessionMode)
+        assertNull(restored.result)
     }
 }

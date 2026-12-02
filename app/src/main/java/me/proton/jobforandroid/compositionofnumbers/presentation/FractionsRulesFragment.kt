@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 
 /** Four real rules layouts share one Fragment; no game is generated here. */
 class FractionsRulesFragment : Fragment() {
@@ -21,6 +23,9 @@ class FractionsRulesFragment : Fragment() {
             else -> error("Unknown fractions rules level")
         }
         return inflater.inflate(layout, container, false).also { root ->
+            if (!AppSettingsStore(requireContext()).isTimerEnabled()) {
+                root.findViewById<TextView>(R.id.fractions_rules_requirements).text = fractionsUntimedGoal(level)
+            }
             root.findViewById<View>(R.id.fractions_start).setOnClickListener {
                 val nav = findNavController()
                 if (nav.currentDestination?.id == R.id.fractionsRulesFragment) {

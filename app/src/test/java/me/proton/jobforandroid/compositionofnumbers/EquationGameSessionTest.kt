@@ -4,6 +4,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.Equation
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession.State
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationValidator
 import org.junit.Assert.*
 import org.junit.Test
@@ -39,6 +40,7 @@ class EquationGameSessionTest {
             assertEquals(durations[index], session.settings.durationSeconds)
             assertEquals(minima[index], session.settings.minimumAnswers)
             assertEquals(80, session.settings.accuracyPercent)
+            assertEquals(5, session.settings.untimedQuestionCount)
             assertEquals(level, session.level)
             assertEquals(State.QUESTION, session.state)
             assertTrue(EquationValidator.isValid(requireNotNull(session.currentQuestion)))
@@ -202,5 +204,129 @@ class EquationGameSessionTest {
 
     @Test fun initialGenerationFailureDoesNotReturnAnIncompleteSession() {
         assertTrue(EquationGameSession.start(EquationLevel.TEST, Random(1), 0).isFailure)
+    }
+
+    @Test fun untimedResultsCoverEveryCorrectCountAtEveryLevel() {
+        // Approved fixed-set lengths and passing counts, independent of production settings.
+        val cases = listOf(
+            Triple(EquationLevel.TEST, 5, 4),
+            Triple(EquationLevel.EASY, 5, 4),
+            Triple(EquationLevel.NORMAL, 5, 4),
+            Triple(EquationLevel.HARD, 5, 4)
+        )
+        for ((level, count, passingCorrect) in cases) {
+            for (correctCount in 0..count) {
+                val context = "$level C=$correctCount/$count"
+                val session = EquationGameSession.start(level, Random(481),
+                    sessionMode = EquationSessionMode.UNTIMED).getOrThrow()
+                repeat(count) { index ->
+                    assertEquals(context, State.QUESTION, session.state)
+                    assertNull(context, session.result)
+                    val question = requireNotNull(session.currentQuestion)
+                    val correct = index < correctCount
+                    assertTrue(context, session.answer(question, solution(question) + if (correct) 0 else 1))
+                    assertEquals(context, index + 1, session.answeredCount)
+                    assertEquals(context, minOf(index + 1, correctCount), session.correctCount)
+                    assertEquals(context, correct, session.lastAnswerCorrect)
+                    assertEquals(context, State.ANSWERED, session.state)
+                    assertSame(context, question, session.currentQuestion)
+                    assertNull(context, session.result)
+                    if (index < count - 1) {
+                        assertFalse(context, session.finishFeedback(question))
+                        session.nextQuestion(question).getOrThrow()
+                        assertEquals(context, State.QUESTION, session.state)
+                        assertNull(context, session.result)
+                    } else {
+                        assertTrue(context, session.nextQuestion(question).isFailure)
+                        assertSame(context, question, session.currentQuestion)
+                        assertNull(context, session.result)
+                        assertTrue(context, session.finishFeedback(question))
+                    }
+                }
+                val result = requireNotNull(session.result)
+                assertEquals(context, State.FINISHED, session.state)
+                assertEquals(context, count, result.answeredCount)
+                assertEquals(context, correctCount, result.correctCount)
+                assertEquals(context, correctCount >= passingCorrect, result.isSuccess)
+                assertNull(context, session.currentQuestion)
+            }
+        }
+    }
+
+    @Test fun untimedFiveAnswersFinishAfterFeedbackWithFourOfFivePassingAndThreeFailing() {
+        for (level in EquationLevel.values()) for (correct in listOf(0, 3, 4, 5)) {
+            val delegate = Random(481)
+            var randomCalls = 0
+            val random = object : Random() {
+                override fun nextBits(bitCount: Int): Int {
+                    randomCalls++
+                    return delegate.nextBits(bitCount)
+                }
+            }
+            val session = EquationGameSession.start(level, random, sessionMode = EquationSessionMode.UNTIMED).getOrThrow()
+            val count = session.settings.untimedQuestionCount
+            assertEquals(5, count)
+            repeat(count) { index ->
+                val question = requireNotNull(session.currentQuestion)
+                session.expireTime()
+                assertEquals(State.QUESTION, session.state)
+                assertTrue(session.answer(question, solution(question) + if (index < correct) 0 else 1))
+                assertEquals(index + 1, session.answeredCount)
+                assertEquals(State.ANSWERED, session.state)
+                assertNull(session.result)
+                assertFalse(session.answer(question, solution(question)))
+                session.expireTime()
+                assertEquals(State.ANSWERED, session.state)
+                if (index < count - 1) {
+                    assertFalse(session.finishFeedback(question))
+                    session.nextQuestion(question).getOrThrow()
+                } else {
+                    val callsBeforeFinalFeedback = randomCalls
+                    assertTrue(session.nextQuestion(question).isFailure)
+                    assertSame(question, session.currentQuestion)
+                    assertFalse(session.finishFeedback(question.copy()))
+                    assertNull(session.result)
+                    assertTrue(session.finishFeedback(question))
+                    val result = requireNotNull(session.result)
+                    assertEquals(count, result.answeredCount)
+                    assertEquals(correct, result.correctCount)
+                    assertEquals(correct >= 4, result.isSuccess)
+                    repeat(3) {
+                        assertFalse(session.answer(question, solution(question)))
+                        assertTrue(session.nextQuestion(question).isFailure)
+                        assertFalse(session.finishFeedback(question))
+                        session.expireTime()
+                        assertEquals(State.FINISHED, session.state)
+                        assertNull(session.currentQuestion)
+                        assertEquals(result, session.result)
+                    }
+                    assertEquals(callsBeforeFinalFeedback, randomCalls) // No sixth generation, including rejected events.
+                }
+            }
+        }
+    }
+
+    @Test fun explicitAndDefaultTimedSessionsCanContinuePastFiveAndStillExpire() {
+        for (level in EquationLevel.values()) {
+            val default = EquationGameSession.start(level, Random(481)).getOrThrow()
+            val explicit = EquationGameSession.start(level, Random(481), sessionMode = EquationSessionMode.TIMED).getOrThrow()
+            assertEquals(EquationSessionMode.TIMED, default.sessionMode)
+            repeat(6) {
+                for (session in listOf(default, explicit)) {
+                    val question = requireNotNull(session.currentQuestion)
+                    assertTrue(session.answer(question, solution(question)))
+                    assertFalse(session.finishFeedback(question))
+                    session.nextQuestion(question).getOrThrow()
+                    assertEquals(State.QUESTION, session.state)
+                    assertNull(session.result)
+                }
+                assertEquals(default.currentQuestion, explicit.currentQuestion)
+            }
+            default.expireTime()
+            explicit.expireTime()
+            assertEquals(State.FINISHED, explicit.state)
+            assertEquals(6, explicit.result?.answeredCount)
+            assertEquals(default.result, explicit.result)
+        }
     }
 }

@@ -41,7 +41,7 @@
             <Space android:layout_width="1dp" android:layout_height="@dimen/ncs_v2_space_8"/>
                 </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipToPadding="false" android:clipChildren="false">
-                <TextView style="@style/TextAppearance.NcsV2.Fractions.Bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:textSize="15sp" android:textColor="@color/ncs_v2_primary" android:text="@string/fractions_hard_requirements"/>
+                <TextView android:id="@+id/fractions_rules_requirements" style="@style/TextAppearance.NcsV2.Fractions.Bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:textSize="15sp" android:textColor="@color/ncs_v2_primary" android:text="@string/fractions_hard_requirements"/>
                 <Space android:layout_width="1dp" android:layout_height="12dp"/>
                 <FrameLayout android:id="@+id/fractions_start" android:layout_width="match_parent" android:layout_height="60dp" android:background="@drawable/ncs_v2_primary_button" android:clickable="true" android:focusable="true" android:contentDescription="@string/fractions_start" android:foreground="?android:attr/selectableItemBackground" android:elevation="6dp">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical">

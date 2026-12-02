@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import me.proton.jobforandroid.compositionofnumbers.data.EquationProgressStore
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Equation
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression
@@ -14,6 +15,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpres
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationExpression.X
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationValidator
 import kotlin.random.Random
 
@@ -22,8 +24,12 @@ import kotlin.random.Random
  */
 class EquationsGameViewModel @JvmOverloads constructor(
     private val saved: SavedStateHandle,
+    sessionMode: EquationSessionMode = saved.get<EquationSessionMode>(SESSION_MODE_ARGUMENT)
+        ?: if (saved.get<Boolean>(AppSettingsStore.TIMER_ENABLED_ARGUMENT) != false) EquationSessionMode.TIMED else EquationSessionMode.UNTIMED,
     private val nowMs: () -> Long = { SystemClock.elapsedRealtime() }
 ) : ViewModel() {
+    var sessionMode: EquationSessionMode = sessionMode
+        private set
     val level = EquationLevel.values().firstOrNull { it.name == saved.get<String>("level") } ?: EquationLevel.TEST
     val settings = EquationGameSession.settingsFor(level)
     private var session: EquationGameSession? = null
@@ -57,35 +63,49 @@ class EquationsGameViewModel @JvmOverloads constructor(
         val restoring = saved.contains("equationsVersion")
         try {
             require(EquationLevel.values().any { it.name == saved.get<String>("level") })
-            if (restoring) require(saved.get<Int>("equationsVersion") == 2)
+            if (restoring) {
+                val version = saved.get<Int>("equationsVersion")
+                require(version == 2 || version == 3)
+                sessionMode = if (version == 3) EquationSessionMode.valueOf(requireNotNull(saved.get<String>("equationsMode")))
+                    else EquationSessionMode.TIMED
+            }
             seed = if (restoring) requireNotNull(saved.get<Long>("equationsSeed")) else
                 saved.get<Long>("equationsSeed") ?: Random.nextLong()
-            session = EquationGameSession.start(level, Random(seed)).getOrThrow()
+            session = EquationGameSession.start(level, Random(seed), sessionMode = sessionMode).getOrThrow()
             if (restoring) {
                 val recorded = requireNotNull(saved.get<IntArray>("equationsAnswers"))
                 issuedNext = requireNotNull(saved.get<Int>("equationsIssuedNext"))
                 require(issuedNext >= 0 && issuedNext <= recorded.size && recorded.size <= issuedNext + 1)
+                if (sessionMode == EquationSessionMode.UNTIMED) require(recorded.size <= settings.untimedQuestionCount && issuedNext < settings.untimedQuestionCount)
                 recorded.forEachIndexed { index, value ->
                     val current = requireNotNull(session?.currentQuestion)
                     check(requireNotNull(session).answer(current, value))
                     if (index < issuedNext) requireNotNull(session).nextQuestion(current).getOrThrow()
                 }
                 answers.addAll(recorded.toList())
-                deadline = requireNotNull(saved.get<Long>("equationsDeadline"))
+                deadline = if (sessionMode == EquationSessionMode.TIMED) requireNotNull(saved.get<Long>("equationsDeadline")) else 0L
                 require(deadline >= 0)
                 input = saved.get<String>("equationsInput") ?: ""
                 require(input.isEmpty() || (input.all { it in '0'..'9' } && input.toIntOrNull() != null))
                 // Old snapshots waited for manual Next. Finish that feedback immediately.
                 feedbackEnd = saved.get<Long>("equationsFeedbackEnd") ?: 0L
                 require(feedbackEnd >= 0)
-            } else {
+            } else if (sessionMode == EquationSessionMode.TIMED) {
                 val now = nowMs()
                 val duration = settings.durationSeconds * 1000L
                 require(now >= 0 && now <= Long.MAX_VALUE - duration)
                 deadline = now + duration // First generation is complete before starting the clock.
+            } else {
+                require(nowMs() in 0..Long.MAX_VALUE - 500L) // Only feedback needs a clock in untimed play.
             }
             question = session?.currentQuestion
-            if (saved.get<Boolean>("equationsFinished") == true) session?.expireTime()
+            if (saved.get<Boolean>("equationsFinished") == true) {
+                if (sessionMode == EquationSessionMode.TIMED) session?.expireTime()
+                else {
+                    require(feedbackEnd == 0L)
+                    check(requireNotNull(session).finishFeedback(requireNotNull(question)))
+                }
+            }
             saved.get<String>("equationsError")?.let {
                 errorMessage = if (it == "generation") R.string.equations_generation_error else R.string.equations_restore_error
             }
@@ -96,7 +116,10 @@ class EquationsGameViewModel @JvmOverloads constructor(
             question = null
             errorMessage = if (restoring) R.string.equations_restore_error else R.string.equations_generation_error
             // Keep incompatible versions incompatible on every later recreation too.
-            if (!restoring) saved["equationsVersion"] = 2
+            if (!restoring) {
+                saved["equationsVersion"] = 3
+                saved["equationsMode"] = sessionMode.name
+            }
             saved["equationsError"] = if (restoring) "restore" else "generation"
         }
     }
@@ -104,13 +127,18 @@ class EquationsGameViewModel @JvmOverloads constructor(
     /** The absolute monotonic deadline includes time in the background and the ANSWERED state. */
     fun refresh(): Long {
         val game = session ?: return 0L
-        val remaining = (deadline - nowMs()).coerceAtLeast(0L)
-        if (remaining == 0L && game.state != EquationGameSession.State.FINISHED) {
+        val remaining = if (sessionMode == EquationSessionMode.TIMED) (deadline - nowMs()).coerceAtLeast(0L) else 0L
+        if (sessionMode == EquationSessionMode.TIMED && remaining == 0L && game.state != EquationGameSession.State.FINISHED) {
             game.expireTime()
             persist()
         }
-        if (remaining > 0L && game.state == EquationGameSession.State.ANSWERED &&
+        if ((sessionMode == EquationSessionMode.UNTIMED || remaining > 0L) && game.state == EquationGameSession.State.ANSWERED &&
             feedbackRemainingMs == 0L && errorMessage == null) {
+            if (game.finishFeedback(requireNotNull(question))) {
+                feedbackEnd = 0L
+                persist()
+                return 0L
+            }
             advance()
             return refresh()
         }
@@ -147,6 +175,7 @@ class EquationsGameViewModel @JvmOverloads constructor(
         refresh()
         if (!canEdit || question !== rendered) return false
         val value = input.toIntOrNull() ?: return false
+        if (sessionMode == EquationSessionMode.UNTIMED && nowMs() !in 0..Long.MAX_VALUE - 500L) return false
         if (session?.answer(rendered, value) != true) return false
         answers.add(value)
         feedbackEnd = nowMs() + 500L // Same feedback interval as arithmetic/comparison/fractions.
@@ -192,15 +221,19 @@ class EquationsGameViewModel @JvmOverloads constructor(
     }
 
     private fun persist() {
-        saved["equationsVersion"] = 2
+        saved["equationsVersion"] = 3
+        saved["equationsMode"] = sessionMode.name
         saved["equationsSeed"] = seed
         saved["equationsAnswers"] = answers.toIntArray()
         saved["equationsIssuedNext"] = issuedNext
-        saved["equationsDeadline"] = deadline
+        if (sessionMode == EquationSessionMode.TIMED) saved["equationsDeadline"] = deadline
+        else saved.remove<Long>("equationsDeadline")
         saved["equationsInput"] = input
         saved["equationsFinished"] = state == EquationGameSession.State.FINISHED
         saved["equationsFeedbackEnd"] = feedbackEnd
     }
+
+    companion object { const val SESSION_MODE_ARGUMENT = "sessionMode" }
 }
 
 /** Presentation only: preserves explicit parentheses; no parsing or mathematical evaluation. */

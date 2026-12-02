@@ -528,10 +528,10 @@ class GameRepositoryTest {
 
     @Test
     fun settingsMatchEveryLevel() {
-        assertEquals(GameSettings(10, 3, 50, 8), getSettings(Level.TEST))
-        assertEquals(GameSettings(10, 10, 70, 60), getSettings(Level.EASY))
-        assertEquals(GameSettings(20, 20, 80, 60), getSettings(Level.NORMAL))
-        assertEquals(GameSettings(30, 30, 90, 90), getSettings(Level.HARD))
+        assertEquals(GameSettings(10, 3, 50, 8, 6), getSettings(Level.TEST))
+        assertEquals(GameSettings(10, 10, 70, 60, 14), getSettings(Level.EASY))
+        assertEquals(GameSettings(20, 20, 80, 60, 25), getSettings(Level.NORMAL))
+        assertEquals(GameSettings(30, 30, 90, 90, 33), getSettings(Level.HARD))
     }
 
     @Test

@@ -22,12 +22,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.data.EquationProgressStore
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Equation
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationSessionMode
 import java.util.Locale
 
 class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val args = requireArguments()
+        if (!args.containsKey(AppSettingsStore.TIMER_ENABLED_ARGUMENT)) {
+            args.putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, AppSettingsStore(requireContext()).isTimerEnabled())
+        }
+    }
     private val model: EquationsGameViewModel by viewModels()
     private val handler = Handler(Looper.getMainLooper())
     private val update = Runnable { render() }
@@ -163,11 +172,23 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             getString(R.string.equations_statistics, model.answeredCount, model.correctCount)
         root.findViewById<TextView>(R.id.equations_goal).text =
             getString(R.string.equations_goal, model.settings.minimumAnswers, model.settings.accuracyPercent)
-        val seconds = (remaining + 999) / 1000
-        root.findViewById<TextView>(R.id.equations_time).text = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
-        val duration = model.settings.durationSeconds * 1000L
-        root.findViewById<ProgressBar>(R.id.equations_time_progress).progress =
-            ((duration - remaining).coerceIn(0L, duration) * 1000 / duration).toInt()
+        if (model.sessionMode == EquationSessionMode.UNTIMED) {
+            val questionCount = model.settings.untimedQuestionCount
+            val completedLabel = getString(R.string.ncs_v2_arithmetic_completed)
+            root.findViewById<TextView>(R.id.equations_time_label).text = completedLabel
+            root.findViewById<TextView>(R.id.equations_time).text =
+                getString(R.string.equations_result_count, model.answeredCount, questionCount)
+            root.findViewById<ProgressBar>(R.id.equations_time_progress).apply {
+                progress = model.answeredCount * max / questionCount
+                contentDescription = completedLabel
+            }
+        } else {
+            val seconds = (remaining + 999) / 1000
+            root.findViewById<TextView>(R.id.equations_time).text = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
+            val duration = model.settings.durationSeconds * 1000L
+            root.findViewById<ProgressBar>(R.id.equations_time_progress).progress =
+                ((duration - remaining).coerceIn(0L, duration) * 1000 / duration).toInt()
+        }
         root.findViewById<TextView>(R.id.equations_feedback).apply {
             visibility = if (model.state == EquationGameSession.State.FINISHED && !answered && model.errorMessage == null)
                 View.INVISIBLE else View.VISIBLE
@@ -195,9 +216,10 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
         }
         if (model.resultReady) showResult()
         val feedbackRemaining = model.feedbackRemainingMs
-        if (schedule && isResumed && (remaining > 0 || feedbackRemaining > 0)) {
+        val timedTick = model.sessionMode == EquationSessionMode.TIMED && remaining > 0
+        if (schedule && isResumed && (timedTick || feedbackRemaining > 0)) {
             handler.postDelayed(update, minOf(
-                if (remaining > 0) (remaining - 1) % 1000 + 1 else Long.MAX_VALUE,
+                if (timedTick) (remaining - 1) % 1000 + 1 else Long.MAX_VALUE,
                 if (feedbackRemaining > 0) feedbackRemaining else Long.MAX_VALUE))
         }
     }
@@ -218,6 +240,7 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             putString("level", result.level.name)
             putInt("answeredCount", result.answeredCount)
             putInt("correctCount", result.correctCount)
+            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, model.sessionMode == EquationSessionMode.TIMED)
             putString("newlyUnlocked", model.newlyUnlocked)
             putBoolean("progressSaved", progress.isSuccess)
         })

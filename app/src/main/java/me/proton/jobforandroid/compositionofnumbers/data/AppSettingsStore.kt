@@ -1,12 +1,23 @@
 package me.proton.jobforandroid.compositionofnumbers.data
 
 import android.content.Context
+import android.content.SharedPreferences
 
-/** UI preferences only. The selected locale remains owned by AppCompat/Android. */
-class AppSettingsStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(
-        "app_settings", Context.MODE_PRIVATE
+/** Application preferences. The selected locale remains owned by AppCompat/Android. */
+class AppSettingsStore(private val preferences: SharedPreferences) {
+    constructor(context: Context) : this(context.applicationContext.getSharedPreferences(
+        "app_settings", Context.MODE_PRIVATE)
     )
+
+    fun isTimerEnabled(): Boolean = preferences.getBoolean(TIMER_ENABLED_ARGUMENT, true)
+
+    fun setTimerEnabled(enabled: Boolean): Boolean =
+        preferences.edit().putBoolean(TIMER_ENABLED_ARGUMENT, enabled).commit()
+
+    fun isSoundEnabled(): Boolean = preferences.getBoolean(SOUND_ENABLED, true)
+
+    fun setSoundEnabled(enabled: Boolean): Boolean =
+        preferences.edit().putBoolean(SOUND_ENABLED, enabled).commit()
 
     fun hasExplicitLanguageChoice(): Boolean =
         preferences.getBoolean(EXPLICIT_LANGUAGE_CHOICE, false)
@@ -15,7 +26,9 @@ class AppSettingsStore(context: Context) {
     fun confirmLanguageChoice(): Boolean =
         preferences.edit().putBoolean(EXPLICIT_LANGUAGE_CHOICE, true).commit()
 
-    private companion object {
-        const val EXPLICIT_LANGUAGE_CHOICE = "explicit_language_choice"
+    companion object {
+        const val TIMER_ENABLED_ARGUMENT = "timerEnabled"
+        private const val SOUND_ENABLED = "sound_enabled"
+        private const val EXPLICIT_LANGUAGE_CHOICE = "explicit_language_choice"
     }
 }

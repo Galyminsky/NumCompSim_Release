@@ -401,6 +401,7 @@
                         android:layout_gravity="end"
                         android:fontFamily="@font/ncs_v2_nunito_sans_bold"
                         android:includeFontPadding="false"
+                        android:id="@+id/ncs_v2_comparison_game_time_label"
                         android:text="@string/ncs_v2_time_left"
                         android:textColor="@color/ncs_v2_primary"
                         android:textSize="@dimen/ncs_v2_text_13"

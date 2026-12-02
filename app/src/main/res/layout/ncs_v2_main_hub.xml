@@ -253,23 +253,21 @@
             </LinearLayout>
         </ScrollView>
         <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/ncs_v2_hub_footer" android:layout_width="0dp" android:layout_height="0dp"
+            android:clipChildren="false" android:clipToPadding="false"
             app:layout_constraintHeight_min="wrap" app:layout_constraintVertical_weight="1"
             app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/ncs_v2_hub_categories"
             app:layout_constraintBottom_toBottomOf="parent">
-            <ImageView
-                android:layout_width="125dp"
-                android:layout_height="0dp"
-                app:layout_constraintHeight_max="112dp"
+            <include
+                android:id="@+id/ncs_v2_hub_timer_card"
+                layout="@layout/ncs_v2_timer_toggle_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@android:id/text1"
                 app:layout_constraintVertical_bias="1"
-                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/ncs_v2_space_12"
                 android:layout_marginBottom="@dimen/ncs_v2_space_12"
-                android:contentDescription="@null"
-                android:scaleType="fitCenter"
-                android:src="@drawable/raccoon_welcome"
             />
             <TextView
                 android:id="@android:id/text1"

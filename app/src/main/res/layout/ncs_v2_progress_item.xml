@@ -7,6 +7,9 @@
     xmlns:tools="http://schemas.android.com/tools"
 >
     <data>
+        <variable name="untimed" type="boolean" />
+        <variable name="answeredQuestions" type="int" />
+        <variable name="questionCount" type="int" />
         <import
             type="android.view.View"
         />
@@ -72,8 +75,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:indeterminate="false"
-                android:max="@{requiredAnswers}"
-                android:progress="@{correctAnswers}"
+                android:max="@{untimed ? questionCount : requiredAnswers}"
+                android:progress="@{untimed ? answeredQuestions : correctAnswers}"
                 android:progressDrawable="@drawable/ncs_v2_progress_bar"
             />
             <View
@@ -81,7 +84,7 @@
                 android:layout_width="@dimen/ncs_v2_space_12"
                 android:layout_height="match_parent"
                 android:background="@drawable/ncs_v2_progress_fill"
-                android:visibility="@{correctAnswers > 0 &amp;&amp; correctAnswers &lt; requiredAnswers ? View.VISIBLE : View.GONE}"
+                android:visibility="@{!untimed &amp;&amp; correctAnswers > 0 &amp;&amp; correctAnswers &lt; requiredAnswers ? View.VISIBLE : View.GONE}"
             />
         </FrameLayout>
     </FrameLayout>

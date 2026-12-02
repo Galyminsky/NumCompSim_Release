@@ -12,6 +12,7 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.EquationLevel
 
@@ -30,6 +31,9 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
             EquationLevel.HARD -> Triple(R.string.equations_rules_label_hard, R.string.equations_rules_example_hard, R.string.equations_rules_hard)
         }
         val settings = EquationGameSession.settingsFor(level)
+        val storedTimerEnabled = AppSettingsStore(requireContext()).isTimerEnabled()
+        val timerEnabled = arguments?.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, storedTimerEnabled)
+            ?: storedTimerEnabled
         view.findViewById<TextView>(R.id.equations_rules_heading).setText(when (level) {
             EquationLevel.TEST -> R.string.equations_rules_title_test
             EquationLevel.EASY -> R.string.equations_rules_title_easy
@@ -39,8 +43,10 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
         view.findViewById<TextView>(R.id.equations_rules_intro_text).setText(when (level) {
             EquationLevel.TEST -> R.string.equations_rules_intro
             EquationLevel.EASY -> R.string.equations_rules_intro_easy
-            EquationLevel.NORMAL -> R.string.equations_rules_intro_normal
-            EquationLevel.HARD -> R.string.equations_rules_intro_hard
+            EquationLevel.NORMAL -> if (timerEnabled) R.string.equations_rules_intro_normal
+                else R.string.equations_rules_intro_normal_untimed
+            EquationLevel.HARD -> if (timerEnabled) R.string.equations_rules_intro_hard
+                else R.string.equations_rules_intro_hard_untimed
         })
         view.findViewById<ImageView>(R.id.equations_rules_decoration).setImageResource(when (level) {
             EquationLevel.TEST -> R.drawable.decor_equation_add
@@ -54,8 +60,12 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
                 if (level == EquationLevel.HARD) R.dimen.ncs_v2_text_28 else R.dimen.ncs_v2_text_32))
         showMath(view, R.id.equations_rules_example, example)
         showMath(view, R.id.equations_rules_body, body)
-        view.findViewById<TextView>(R.id.equations_rules_goal).text = getString(R.string.equations_rules_goal,
-            settings.durationSeconds, settings.minimumAnswers, settings.accuracyPercent)
+        view.findViewById<TextView>(R.id.equations_rules_goal).text = if (timerEnabled) {
+            getString(R.string.equations_rules_goal,
+                settings.durationSeconds, settings.minimumAnswers, settings.accuracyPercent)
+        } else {
+            equationsUntimedGoal(level)
+        }
         view.findViewById<View>(R.id.equations_rules_back).setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.equationsRulesFragment) {
                 sounds?.play(R.raw.key_press)
@@ -67,7 +77,12 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
             if (nav.currentDestination?.id == R.id.equationsRulesFragment) {
                 sounds?.play(R.raw.key_press)
                 nav.navigate(R.id.action_equationsRulesFragment_to_equationsGameFragment,
-                    Bundle().apply { putString("level", level.name) })
+                    Bundle().apply {
+                        putString("level", level.name)
+                        if (requireArguments().containsKey(AppSettingsStore.TIMER_ENABLED_ARGUMENT)) {
+                            putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT))
+                        }
+                    })
             }
         }
     }

@@ -2,6 +2,8 @@ package me.proton.jobforandroid.compositionofnumbers.domain.entity
 
 import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator.Level
 
+enum class FractionSessionMode { TIMED, UNTIMED }
+
 /** Single-owner state machine. All times use the caller's same monotonic millisecond clock. */
 class FractionGameSession private constructor(saved: Snapshot) {
     enum class State { QUESTION, FEEDBACK, FINISHED }
@@ -17,13 +19,15 @@ class FractionGameSession private constructor(saved: Snapshot) {
         val acceptedOptions: List<Int>,
         val state: State,
         val deadlineMs: Long,
-        val feedbackEndMs: Long?
+        val feedbackEndMs: Long?,
+        val sessionMode: FractionSessionMode = FractionSessionMode.TIMED
     )
 
     data class Result(val answeredCount: Int, val correctCount: Int, val isSuccess: Boolean)
 
     private var data = saved.copy(questions = saved.questions.toList(), acceptedOptions = saved.acceptedOptions.toList())
     val level: Level get() = data.level
+    val sessionMode: FractionSessionMode get() = data.sessionMode
     val state: State get() = data.state
     val deadlineMs: Long get() = data.deadlineMs
     val feedbackEndMs: Long? get() = data.feedbackEndMs
@@ -52,6 +56,7 @@ class FractionGameSession private constructor(saved: Snapshot) {
     fun answer(question: FractionQuestion<out FractionAnswer>, optionIndex: Int, nowMs: Long): Boolean {
         advance(nowMs)
         if (state != State.QUESTION || currentQuestion !== question || optionIndex !in question.options.indices) return false
+        require(nowMs <= Long.MAX_VALUE - FEEDBACK_MS) { "Feedback end would overflow" }
         data = data.copy(acceptedOptions = data.acceptedOptions + optionIndex,
             state = State.FEEDBACK, feedbackEndMs = nowMs + FEEDBACK_MS)
         return true
@@ -61,14 +66,16 @@ class FractionGameSession private constructor(saved: Snapshot) {
     fun advance(nowMs: Long) {
         require(nowMs >= 0) { "Monotonic time must be nonnegative" }
         when (state) {
-            State.QUESTION -> if (nowMs >= deadlineMs) data = data.copy(state = State.FINISHED)
+            State.QUESTION -> if (timeExpired(nowMs)) data = data.copy(state = State.FINISHED)
             State.FEEDBACK -> if (nowMs >= requireNotNull(feedbackEndMs)) {
-                data = data.copy(state = if (nowMs >= deadlineMs || answeredCount == data.questions.size)
+                data = data.copy(state = if (timeExpired(nowMs) || answeredCount == data.questions.size)
                     State.FINISHED else State.QUESTION, feedbackEndMs = null)
             }
             State.FINISHED -> Unit
         }
     }
+
+    private fun timeExpired(nowMs: Long): Boolean = sessionMode == FractionSessionMode.TIMED && nowMs >= deadlineMs
 
     private fun isCorrect(questionIndex: Int, optionIndex: Int): Boolean {
         val question = data.questions[questionIndex]
@@ -91,7 +98,17 @@ class FractionGameSession private constructor(saved: Snapshot) {
         }
 
         /** The complete, already generated level set must be supplied before starting the clock. */
-        fun start(level: Level, questions: List<FractionQuestion<out FractionAnswer>>, nowMs: Long): FractionGameSession {
+        fun start(
+            level: Level,
+            questions: List<FractionQuestion<out FractionAnswer>>,
+            nowMs: Long,
+            sessionMode: FractionSessionMode = FractionSessionMode.TIMED
+        ): FractionGameSession {
+            if (sessionMode == FractionSessionMode.UNTIMED) {
+                require(questions.size == settingsFor(level).questionCount) { "Incomplete question set" }
+                require(nowMs >= 0 && nowMs <= Long.MAX_VALUE - FEEDBACK_MS) { "Feedback end would overflow" }
+                return restore(Snapshot(level, questions, emptyList(), State.QUESTION, 0L, null, sessionMode), nowMs)
+            }
             val duration = settingsFor(level).durationMs
             require(nowMs >= 0 && nowMs <= Long.MAX_VALUE - duration - FEEDBACK_MS) { "Deadline would overflow" }
             return restore(Snapshot(level, questions, emptyList(), State.QUESTION, nowMs + duration, null), nowMs)
@@ -99,7 +116,8 @@ class FractionGameSession private constructor(saved: Snapshot) {
 
         fun restore(snapshot: Snapshot, nowMs: Long): FractionGameSession {
             require(snapshot.questions.size == settingsFor(snapshot.level).questionCount) { "Incomplete question set" }
-            require(snapshot.deadlineMs in 0..Long.MAX_VALUE - FEEDBACK_MS) { "Invalid deadline" }
+            val timed = snapshot.sessionMode == FractionSessionMode.TIMED
+            if (timed) require(snapshot.deadlineMs in 0..Long.MAX_VALUE - FEEDBACK_MS) { "Invalid deadline" }
             require(snapshot.acceptedOptions.size <= snapshot.questions.size) { "Too many answers" }
             snapshot.acceptedOptions.forEachIndexed { index, option ->
                 require(option in snapshot.questions[index].options.indices) { "Answer is not a displayed option" }
@@ -107,11 +125,11 @@ class FractionGameSession private constructor(saved: Snapshot) {
             when (snapshot.state) {
                 State.QUESTION -> require(snapshot.acceptedOptions.size < snapshot.questions.size && snapshot.feedbackEndMs == null)
                 State.FEEDBACK -> require(snapshot.acceptedOptions.isNotEmpty() && snapshot.feedbackEndMs != null &&
-                    snapshot.feedbackEndMs >= FEEDBACK_MS && snapshot.feedbackEndMs < snapshot.deadlineMs + FEEDBACK_MS)
+                    snapshot.feedbackEndMs >= FEEDBACK_MS && (!timed || snapshot.feedbackEndMs < snapshot.deadlineMs + FEEDBACK_MS))
                 State.FINISHED -> require(snapshot.feedbackEndMs == null &&
-                    (snapshot.acceptedOptions.size == snapshot.questions.size || nowMs >= snapshot.deadlineMs))
+                    (snapshot.acceptedOptions.size == snapshot.questions.size || (timed && nowMs >= snapshot.deadlineMs)))
             }
-            return FractionGameSession(snapshot).also { it.advance(nowMs) }
+            return FractionGameSession(if (timed) snapshot else snapshot.copy(deadlineMs = 0L)).also { it.advance(nowMs) }
         }
     }
 }

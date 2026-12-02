@@ -1,11 +1,13 @@
 package me.proton.jobforandroid.compositionofnumbers.presentation
 
 import android.os.Bundle
+import android.os.BadParcelableException
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.text.TextPaint
 import android.util.TypedValue
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,14 +16,18 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import me.proton.jobforandroid.compositionofnumbers.R
 import me.proton.jobforandroid.compositionofnumbers.data.ComparisonSessionDataSource
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ComparisonGameBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonGameSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonOperation
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonQuestion
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonQuestionValidator
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSide
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSign
 import java.util.Locale
@@ -31,6 +37,12 @@ class ComparisonGameFragment : Fragment() {
     private var _binding: NcsV2ComparisonGameBinding? = null
     private val binding get() = _binding!!
     private var session: ComparisonGameSession? = null
+    // Resolve a fresh launch once; restored sessions carry their own mode.
+    private val sessionMode: ComparisonSessionMode by lazy {
+        arguments?.getSerializable(SESSION_MODE_ARGUMENT) as? ComparisonSessionMode
+            ?: if (arguments?.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT,
+                    AppSettingsStore(requireContext()).isTimerEnabled()) != false) ComparisonSessionMode.TIMED else ComparisonSessionMode.UNTIMED
+    }
     private var questions: List<ComparisonQuestion>? = null
     private val answerHistory = ArrayList<ComparisonSign>()
     private var selectedSign: ComparisonSign? = null
@@ -39,6 +51,8 @@ class ComparisonGameFragment : Fragment() {
     private var deadlineElapsedMs = 0L
     private var stoppedRemainingMs: Long? = null
     private var resultNavigationStarted = false
+    private var restoreFailed = false
+    private var restoreExitStarted = false
     private var sounds: UiSoundPool? = null
     private val callbackHandler = Handler(Looper.getMainLooper())
     private var finishFeedback: Runnable? = null
@@ -80,20 +94,24 @@ class ComparisonGameFragment : Fragment() {
             getString(levelName),
             getString(R.string.ncs_v2_hub_comparison)
         )
-        if (session == null && savedInstanceState != null &&
-            savedInstanceState.containsKey(QUESTIONS_KEY)) {
-            restoreSession(level, savedInstanceState)
+        if (restoreFailed || (session == null && savedInstanceState != null && !restoreSession(level, savedInstanceState))) {
+            answerButtons().forEach { it.isEnabled = false }
+            viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+                override fun onResume(owner: LifecycleOwner) { returnAfterRestoreFailure() }
+            })
+            returnAfterRestoreFailure()
+            return
         }
         val gameSession = session ?: run {
             val generated = ComparisonSessionDataSource().generateQuestions(level)
             questions = generated
-            ComparisonGameSession(generated).also { session = it }
+            ComparisonGameSession(generated, sessionMode).also { session = it }
         }
         val settings = ComparisonSessionSettings.forLevel(gameSession.level)
         binding.ncsV2ComparisonGameMinimum.text = getString(
             R.string.ncs_v2_comparison_game_minimum, settings.minimumAnswers
         )
-        if (deadlineElapsedMs == 0L) {
+        if (gameSession.sessionMode == ComparisonSessionMode.TIMED && deadlineElapsedMs == 0L) {
             deadlineElapsedMs = SystemClock.elapsedRealtime() +
                 settings.durationSeconds * 1000L
         }
@@ -140,6 +158,7 @@ class ComparisonGameFragment : Fragment() {
     }
 
     private fun answer(sign: ComparisonSign) {
+        if (restoreFailed) return
         val gameSession = requireNotNull(session)
         if (expireIfNeeded(gameSession)) {
             answerButtons().forEach { it.isEnabled = false }
@@ -304,13 +323,25 @@ class ComparisonGameFragment : Fragment() {
             R.string.ncs_v2_comparison_statistics_format, answered, correct
         )
         renderProgress(gameSession)
+        if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) {
+            binding.ncsV2ComparisonGameTimeLabel.setText(R.string.ncs_v2_arithmetic_completed)
+            binding.ncsV2ComparisonGameTimeValue.text = getString(
+                R.string.equations_result_count,
+                gameSession.answeredCount,
+                ComparisonSessionSettings.forLevel(gameSession.level).answerLimit(gameSession.sessionMode)
+            )
+        }
     }
 
     private fun renderProgress(gameSession: ComparisonGameSession) {
         val gameBinding = binding
         val track = gameBinding.ncsV2ComparisonProgressTrack
         val fill = gameBinding.ncsV2ComparisonProgressFill
-        val total = requireNotNull(questions).size
+        val total = if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) {
+            ComparisonSessionSettings.forLevel(gameSession.level).answerLimit(gameSession.sessionMode)
+        } else {
+            requireNotNull(questions).size
+        }
         val answered = gameSession.answeredCount
         fill.layoutParams = fill.layoutParams.apply {
             width = track.width * answered / total
@@ -361,6 +392,7 @@ class ComparisonGameFragment : Fragment() {
     }
 
     private fun expireIfNeeded(gameSession: ComparisonGameSession): Boolean {
+        if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) return false
         if (SystemClock.elapsedRealtime() < deadlineElapsedMs) return false
         gameSession.expireTime()
         return true
@@ -369,6 +401,7 @@ class ComparisonGameFragment : Fragment() {
     private fun renderTimer(gameBinding: NcsV2ComparisonGameBinding) {
         if (_binding !== gameBinding) return
         val gameSession = session ?: return
+        if (gameSession.sessionMode == ComparisonSessionMode.UNTIMED) return
         val remainingMs = stoppedRemainingMs
             ?: (deadlineElapsedMs - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
         val remainingSeconds = (remainingMs + 999L) / 1000L
@@ -405,6 +438,7 @@ class ComparisonGameFragment : Fragment() {
                 putSerializable("level", result.level)
                 putInt("answeredCount", result.answeredCount)
                 putInt("correctCount", result.correctCount)
+                putBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, gameSession.sessionMode == ComparisonSessionMode.TIMED)
             }
         )
     }
@@ -422,48 +456,116 @@ class ComparisonGameFragment : Fragment() {
         }
     }
 
-    private fun restoreSession(level: ComparisonLevel, state: Bundle) {
-        @Suppress("DEPRECATION", "UNCHECKED_CAST")
-        val savedQuestions = state.getSerializable(QUESTIONS_KEY) as ArrayList<IntArray>
-        val restoredQuestions = savedQuestions.map { encoded ->
-            ComparisonQuestion(level, decodeSide(encoded, 0), decodeSide(encoded, 4))
-        }
-        questions = restoredQuestions
-        val restoredSession = ComparisonGameSession(restoredQuestions)
-        session = restoredSession
-        deadlineElapsedMs = state.getLong(DEADLINE_KEY)
-        feedbackEndUptimeMs = state.getLong(FEEDBACK_END_KEY)
-        stoppedRemainingMs = if (state.containsKey(STOPPED_REMAINING_KEY)) {
-            state.getLong(STOPPED_REMAINING_KEY)
-        } else null
-        val savedPhase = ComparisonGameSession.State.valueOf(requireNotNull(state.getString(PHASE_KEY)))
-        val savedAnswers = requireNotNull(state.getIntArray(ANSWERS_KEY))
-        savedAnswers.forEachIndexed { index, ordinal ->
-            val sign = ComparisonSign.entries[ordinal]
-            restoredSession.answer(sign)
-            answerHistory.add(sign)
-            val last = index == savedAnswers.lastIndex
-            if (!last || savedPhase != ComparisonGameSession.State.FEEDBACK) {
-                if (last && savedPhase == ComparisonGameSession.State.FINISHED &&
-                    SystemClock.elapsedRealtime() >= deadlineElapsedMs) restoredSession.expireTime()
-                restoredSession.finishFeedback()
+    @Suppress("DEPRECATION")
+    private fun restoreSession(level: ComparisonLevel, state: Bundle): Boolean {
+        if (restoreFailed) return false
+        try {
+            val failureMarker = state.get(RESTORE_FAILED_KEY)
+            require(failureMarker == null || failureMarker is Boolean) { "Invalid restore failure marker" }
+            require(failureMarker != true) { "Session restoration previously failed" }
+            val mode = if (state.containsKey(VERSION_KEY)) {
+                require(state.get(VERSION_KEY) is Int && state.get(VERSION_KEY) == 1) { "Unsupported comparison snapshot version" }
+                ComparisonSessionMode.valueOf(requireNotNull(state.get(MODE_KEY) as? String))
+            } else {
+                require(!state.containsKey(MODE_KEY)) { "Mode without snapshot version" }
+                ComparisonSessionMode.TIMED
             }
-            if (last) selectedSign = sign
-        }
-        if (savedPhase == ComparisonGameSession.State.FINISHED &&
-            restoredSession.state != ComparisonGameSession.State.FINISHED) restoredSession.expireTime()
-        if (restoredSession.state == ComparisonGameSession.State.QUESTION) {
+            val settings = ComparisonSessionSettings.forLevel(level)
+            val savedQuestions = requireNotNull(state.get(QUESTIONS_KEY) as? ArrayList<*>)
+            require(savedQuestions.size == settings.maximumAnswers) { "Incomplete question set" }
+            val restoredQuestions = savedQuestions.map { encoded ->
+                val values = requireNotNull(encoded as? IntArray)
+                require(values.size == 8) { "Invalid question encoding" }
+                ComparisonQuestion(level, decodeSide(values, 0), decodeSide(values, 4)).also {
+                    require(ComparisonQuestionValidator.isValid(it)) { "Invalid saved question" }
+                }
+            }
+            val savedPhase = ComparisonGameSession.State.valueOf(requireNotNull(state.get(PHASE_KEY) as? String))
+            val savedAnswers = requireNotNull(state.get(ANSWERS_KEY) as? IntArray)
+            require(savedAnswers.size <= settings.answerLimit(mode)) { "Too many saved answers" }
+            val restoredAnswers = savedAnswers.map { ordinal -> requireNotNull(ComparisonSign.entries.getOrNull(ordinal)) }
+            val restoredDeadline = if (mode == ComparisonSessionMode.TIMED) {
+                requireNotNull(state.get(DEADLINE_KEY) as? Long).also {
+                    require(it in 1L..Long.MAX_VALUE - 1000L) { "Invalid deadline" }
+                }
+            } else {
+                require(!state.containsKey(DEADLINE_KEY) && !state.containsKey(STOPPED_REMAINING_KEY)) { "Untimed snapshot contains timer state" }
+                0L
+            }
+            val restoredFeedbackEnd = requireNotNull(state.get(FEEDBACK_END_KEY) as? Long)
+            require(if (savedPhase == ComparisonGameSession.State.FEEDBACK)
+                restoredAnswers.isNotEmpty() && restoredFeedbackEnd >= FEEDBACK_MS else restoredFeedbackEnd == 0L) { "Invalid feedback state" }
+            val restoredRemaining = if (state.containsKey(STOPPED_REMAINING_KEY)) {
+                requireNotNull(state.get(STOPPED_REMAINING_KEY) as? Long).also {
+                    require(savedPhase == ComparisonGameSession.State.FINISHED && it in 0L..settings.durationSeconds * 1000L)
+                }
+            } else null
+            val restoredSession = ComparisonGameSession(restoredQuestions, mode)
+            restoredAnswers.forEachIndexed { index, sign ->
+                restoredSession.answer(sign)
+                val last = index == restoredAnswers.lastIndex
+                if (!last || savedPhase != ComparisonGameSession.State.FEEDBACK) {
+                    if (mode == ComparisonSessionMode.TIMED && last && savedPhase == ComparisonGameSession.State.FINISHED &&
+                        SystemClock.elapsedRealtime() >= restoredDeadline) restoredSession.expireTime()
+                    restoredSession.finishFeedback()
+                }
+            }
+            if (savedPhase == ComparisonGameSession.State.FINISHED &&
+                restoredSession.state != ComparisonGameSession.State.FINISHED) restoredSession.expireTime()
+            require(restoredSession.state == savedPhase) { "Inconsistent comparison phase" }
+            // Publish only the fully validated replay; failed restoration must not expose a partial session.
+            questions = restoredQuestions
+            answerHistory.clear()
+            answerHistory.addAll(restoredAnswers)
+            selectedSign = if (savedPhase == ComparisonGameSession.State.QUESTION) null else restoredAnswers.lastOrNull()
+            deadlineElapsedMs = restoredDeadline
+            feedbackEndUptimeMs = restoredFeedbackEnd
+            stoppedRemainingMs = restoredRemaining
+            session = restoredSession
+            return true
+        } catch (failure: RuntimeException) {
+            if (failure !is BadParcelableException && failure !is IllegalArgumentException &&
+                failure !is IllegalStateException && failure !is ClassCastException && failure !is IndexOutOfBoundsException) throw failure
+            Log.w("ComparisonGameFragment", "Could not restore comparison session", failure)
+            restoreFailed = true
+            session = null
+            questions = null
+            answerHistory.clear()
             selectedSign = null
+            deadlineElapsedMs = 0L
+            feedbackEndUptimeMs = 0L
+            stoppedRemainingMs = null
+            finishFeedback?.let { callbackHandler.removeCallbacks(it) }
+            updateTimer?.let { callbackHandler.removeCallbacks(it) }
+            return false
         }
     }
 
-    private fun decodeSide(encoded: IntArray, offset: Int): ComparisonSide =
-        if (encoded[offset] == 0) ComparisonSide.Number(encoded[offset + 1])
-        else ComparisonSide.Expression(
+    private fun returnAfterRestoreFailure() {
+        if (!restoreFailed || restoreExitStarted || _binding == null ||
+            !viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || parentFragmentManager.isStateSaved) return
+        val nav = findNavController()
+        if (nav.currentDestination?.id != R.id.comparisonGameFragment) return
+        restoreExitStarted = true
+        if (!nav.popBackStack(R.id.comparisonLevelFragment, false)) {
+            nav.navigate(R.id.comparisonLevelFragment, null, navOptions {
+                popUpTo(R.id.comparisonGameFragment) { inclusive = true }
+                launchSingleTop = true
+            })
+        }
+    }
+
+    private fun decodeSide(encoded: IntArray, offset: Int): ComparisonSide {
+        require(encoded[offset] == 0 || encoded[offset] == 1) { "Invalid side tag" }
+        return if (encoded[offset] == 0) {
+            require(encoded[offset + 2] == 0 && encoded[offset + 3] == 0) { "Invalid number encoding" }
+            ComparisonSide.Number(encoded[offset + 1])
+        } else ComparisonSide.Expression(
             encoded[offset + 1],
-            ComparisonOperation.entries[encoded[offset + 2]],
+            requireNotNull(ComparisonOperation.entries.getOrNull(encoded[offset + 2])),
             encoded[offset + 3]
         )
+    }
 
     private fun encodeSide(side: ComparisonSide): IntArray = when (side) {
         is ComparisonSide.Number -> intArrayOf(0, side.value, 0, 0)
@@ -473,13 +575,20 @@ class ComparisonGameFragment : Fragment() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        if (restoreFailed) {
+            outState.putBoolean(RESTORE_FAILED_KEY, true)
+            super.onSaveInstanceState(outState)
+            return
+        }
         session?.let { gameSession ->
+            outState.putInt(VERSION_KEY, 1)
+            outState.putString(MODE_KEY, gameSession.sessionMode.name)
             outState.putSerializable(QUESTIONS_KEY, ArrayList(requireNotNull(questions).map {
                 encodeSide(it.left) + encodeSide(it.right)
             }))
             outState.putIntArray(ANSWERS_KEY, answerHistory.map { it.ordinal }.toIntArray())
             outState.putString(PHASE_KEY, gameSession.state.name)
-            outState.putLong(DEADLINE_KEY, deadlineElapsedMs)
+            if (gameSession.sessionMode == ComparisonSessionMode.TIMED) outState.putLong(DEADLINE_KEY, deadlineElapsedMs)
             outState.putLong(FEEDBACK_END_KEY, feedbackEndUptimeMs)
             stoppedRemainingMs?.let { outState.putLong(STOPPED_REMAINING_KEY, it) }
         }
@@ -505,6 +614,10 @@ class ComparisonGameFragment : Fragment() {
 
     companion object {
         private const val LEVEL_ARGUMENT = "level"
+        private const val VERSION_KEY = "comparison_version"
+        private const val MODE_KEY = "comparison_mode"
+        private const val RESTORE_FAILED_KEY = "comparison_restore_failed"
+        const val SESSION_MODE_ARGUMENT = "sessionMode"
         private const val FEEDBACK_MS = 500L
         private const val ANIMATION_HALF_MS = 60L
         private const val QUESTIONS_KEY = "comparison_questions"

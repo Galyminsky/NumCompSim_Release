@@ -213,7 +213,8 @@ object GameRepositoryImpl: GameRepository  {
                    10,
                    3,
                    50,
-                   8
+                   8,
+                   untimedQuestionCount = 6
                        )
             }
             Level.EASY -> {
@@ -221,7 +222,8 @@ object GameRepositoryImpl: GameRepository  {
                     10,
                     10,
                     70,
-                    60
+                    60,
+                    untimedQuestionCount = 14
                 )
             }
             Level.NORMAL -> {
@@ -229,7 +231,8 @@ object GameRepositoryImpl: GameRepository  {
                     20,
                     20,
                     80,
-                    60
+                    60,
+                    untimedQuestionCount = 25
                 )
             }
             Level.HARD -> {
@@ -237,7 +240,8 @@ object GameRepositoryImpl: GameRepository  {
                     30,
                     30,
                     90,
-                    90
+                    90,
+                    untimedQuestionCount = 33
                 )
             }
         }

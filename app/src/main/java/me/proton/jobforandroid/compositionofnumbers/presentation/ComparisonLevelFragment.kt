@@ -7,8 +7,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2ComparisonLevelBinding
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLevel
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
 
 class ComparisonLevelFragment : Fragment() {
     private var _binding: NcsV2ComparisonLevelBinding? = null
@@ -34,6 +37,7 @@ class ComparisonLevelFragment : Fragment() {
             selectedLevel = ComparisonLevel.valueOf(it)
         }
         binding.selectedLevel = selectedLevel
+        bindUntimedDescriptions()
         binding.ncsV2ComparisonTestLevel.root.setOnClickListener { selectLevel(ComparisonLevel.TEST) }
         binding.ncsV2ComparisonEasyLevel.root.setOnClickListener { selectLevel(ComparisonLevel.EASY) }
         binding.ncsV2ComparisonNormalLevel.root.setOnClickListener { selectLevel(ComparisonLevel.NORMAL) }
@@ -62,6 +66,30 @@ class ComparisonLevelFragment : Fragment() {
         sounds?.play(R.raw.key_press)
         selectedLevel = level
         binding.selectedLevel = level
+        bindUntimedDescriptions()
+    }
+
+    private fun bindUntimedDescriptions() {
+        if (AppSettingsStore(requireContext()).isTimerEnabled()) return
+        // Apply the parent's static TIMED descriptions before overriding its child bindings.
+        binding.executePendingBindings()
+        binding.ncsV2ComparisonTestLevel.description = untimedGoal(ComparisonLevel.TEST)
+        binding.ncsV2ComparisonEasyLevel.description = untimedGoal(ComparisonLevel.EASY)
+        binding.ncsV2ComparisonNormalLevel.description = untimedGoal(ComparisonLevel.NORMAL)
+        binding.ncsV2ComparisonHardLevel.description = untimedGoal(ComparisonLevel.HARD)
+    }
+
+    private fun untimedGoal(level: ComparisonLevel): String {
+        val settings = ComparisonSessionSettings.forLevel(level)
+        val total = settings.answerLimit(ComparisonSessionMode.UNTIMED)
+        val minimumCorrect = (total * settings.requiredAccuracyPercent + 99) / 100
+        // Configured totals end in бес (-тен), екі (-ден), or он (-нан).
+        val goalRes = when (total % 10) {
+            2 -> R.string.ncs_v2_comparison_untimed_goal_from_den
+            0 -> R.string.ncs_v2_comparison_untimed_goal_from_nan
+            else -> R.string.ncs_v2_arithmetic_untimed_goal
+        }
+        return getString(goalRes, minimumCorrect, total)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

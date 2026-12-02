@@ -7,6 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
 >
     <data>
+        <import type="me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticSessionMode" />
         <variable
             name="viewModel"
             type="me.proton.jobforandroid.compositionofnumbers.presentation.GameViewModel"
@@ -317,6 +318,9 @@
                         android:layout_height="wrap_content"
                         app:correctAnswers="@{viewModel.correctAnswers}"
                         app:requiredAnswers="@{viewModel.requiredAnswers}"
+                        app:untimed="@{viewModel.sessionMode == ArithmeticSessionMode.UNTIMED}"
+                        app:answeredQuestions="@{viewModel.answeredQuestions}"
+                        app:questionCount="@{viewModel.untimedQuestionCount}"
                         android:minHeight="@dimen/ncs_v2_progress_height"
                     />
                     <include
@@ -325,7 +329,8 @@
                         android:layout_width="@dimen/ncs_v2_timer_width"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|end"
-                        app:formattedTime="@{viewModel.formattedTime}"
+                        app:formattedTime="@{viewModel.sessionMode == ArithmeticSessionMode.UNTIMED ? @string/equations_result_count(viewModel.answeredQuestions, viewModel.untimedQuestionCount) : viewModel.formattedTime}"
+                        app:untimed="@{viewModel.sessionMode == ArithmeticSessionMode.UNTIMED}"
                         app:urgent="@{viewModel.timeUrgent}"
                     />
                 </FrameLayout>

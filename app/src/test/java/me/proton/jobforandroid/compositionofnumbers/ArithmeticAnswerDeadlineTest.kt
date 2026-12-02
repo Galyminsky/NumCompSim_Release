@@ -1,6 +1,7 @@
 package me.proton.jobforandroid.compositionofnumbers
 
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.Question
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ArithmeticSessionMode
 import me.proton.jobforandroid.compositionofnumbers.presentation.canAcceptArithmeticAnswer
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,5 +39,23 @@ class ArithmeticAnswerDeadlineTest {
     @Test
     fun absentCurrentQuestionRejectsAnswer() {
         assertFalse(canAcceptArithmeticAnswer(question, null, false, deadline - 1, deadline))
+    }
+
+    @Test fun untimedAnswersIgnoreDeadlineButKeepIdentityAndFinishedGuards() {
+        for (now in listOf(deadline - 1, deadline, deadline + 60_000)) {
+            assertTrue(canAcceptArithmeticAnswer(question, question, false, now, deadline, ArithmeticSessionMode.UNTIMED))
+            assertFalse(canAcceptArithmeticAnswer(question, question, true, now, deadline, ArithmeticSessionMode.UNTIMED))
+            assertFalse(canAcceptArithmeticAnswer(question, question.copy(), false, now, deadline, ArithmeticSessionMode.UNTIMED))
+            assertFalse(canAcceptArithmeticAnswer(question, null, false, now, deadline, ArithmeticSessionMode.UNTIMED))
+        }
+    }
+
+    @Test fun explicitTimedModeMatchesDefaultDeadlineBehavior() {
+        for (now in listOf(deadline - 1, deadline, deadline + 1)) {
+            org.junit.Assert.assertEquals(
+                canAcceptArithmeticAnswer(question, question, false, now, deadline),
+                canAcceptArithmeticAnswer(question, question, false, now, deadline, ArithmeticSessionMode.TIMED)
+            )
+        }
     }
 }

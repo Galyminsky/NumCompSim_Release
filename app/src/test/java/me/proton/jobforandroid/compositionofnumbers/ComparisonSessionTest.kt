@@ -4,6 +4,7 @@ import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonLeve
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonResult
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSession
 import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionSettings
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.ComparisonSessionMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -13,10 +14,28 @@ import org.junit.Test
 class ComparisonSessionTest {
     @Test
     fun settingsMatchEveryLevel() {
-        assertEquals(ComparisonSessionSettings(15, 5, 24, 60), ComparisonSessionSettings.forLevel(ComparisonLevel.TEST))
-        assertEquals(ComparisonSessionSettings(60, 15, 45, 70), ComparisonSessionSettings.forLevel(ComparisonLevel.EASY))
-        assertEquals(ComparisonSessionSettings(90, 12, 36, 75), ComparisonSessionSettings.forLevel(ComparisonLevel.NORMAL))
-        assertEquals(ComparisonSessionSettings(120, 10, 30, 80), ComparisonSessionSettings.forLevel(ComparisonLevel.HARD))
+        assertEquals(ComparisonSessionSettings(15, 5, 24, 60, 5), ComparisonSessionSettings.forLevel(ComparisonLevel.TEST))
+        assertEquals(ComparisonSessionSettings(60, 15, 45, 70, 15), ComparisonSessionSettings.forLevel(ComparisonLevel.EASY))
+        assertEquals(ComparisonSessionSettings(90, 12, 36, 75, 12), ComparisonSessionSettings.forLevel(ComparisonLevel.NORMAL))
+        assertEquals(ComparisonSessionSettings(120, 10, 30, 80, 10), ComparisonSessionSettings.forLevel(ComparisonLevel.HARD))
+    }
+
+    @Test fun untimedCountersUseConfiguredLimitAndCountEveryAcceptedAnswer() {
+        for (level in ComparisonLevel.entries) {
+            val settings = ComparisonSessionSettings.forLevel(level)
+            assertEquals(settings.maximumAnswers, settings.answerLimit(ComparisonSessionMode.TIMED))
+            assertEquals(settings.untimedQuestionCount, settings.answerLimit(ComparisonSessionMode.UNTIMED))
+            var session = ComparisonSession.start(level, sessionMode = ComparisonSessionMode.UNTIMED)
+            repeat(settings.untimedQuestionCount) { index ->
+                assertFalse(session.isAnswerLimitReached)
+                session = session.answer(index % 2 == 0)
+                assertEquals(ComparisonSessionMode.UNTIMED, session.sessionMode)
+            }
+            assertTrue(session.isAnswerLimitReached)
+            assertEquals(settings.untimedQuestionCount, session.answeredCount)
+            assertEquals((settings.untimedQuestionCount + 1) / 2, session.correctCount)
+            assertThrows(IllegalStateException::class.java) { session.answer(false) }
+        }
     }
 
     @Test

@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentDialog
@@ -94,6 +95,17 @@ class NcsV2WelcomeFragment : Fragment() {
         val privacyLink = dialogView.findViewById<TextView>(R.id.ncs_v2_privacy_tab)
         val termsLink = dialogView.findViewById<TextView>(R.id.ncs_v2_terms_tab)
         val aboutContent = dialogView.findViewById<View>(R.id.ncs_v2_about_content)
+        val soundIcon = dialogView.findViewById<ImageView>(R.id.ncs_v2_about_sound_icon)
+        fun updateSoundIcon() {
+            val enabled = settings.isSoundEnabled()
+            soundIcon.setImageResource(if (enabled) R.drawable.ic_sound_on else R.drawable.ic_sound_off)
+            soundIcon.contentDescription = getString(if (enabled)
+                R.string.ncs_v2_sound_on_description else R.string.ncs_v2_sound_off_description)
+        }
+        soundIcon.setOnClickListener {
+            settings.setSoundEnabled(!settings.isSoundEnabled())
+            updateSoundIcon()
+        }
         val aboutBrand = getString(R.string.ncs_v2_about_brand)
         val firstBrandPart = getString(R.string.ncs_v2_schetenot_first)
         val secondBrandPart = getString(R.string.ncs_v2_schetenot_second)
@@ -123,6 +135,8 @@ class NcsV2WelcomeFragment : Fragment() {
         fun showAbout() {
             showingDocument = false
             aboutContent.visibility = View.VISIBLE
+            updateSoundIcon()
+            soundIcon.visibility = View.VISIBLE
             bodyView.visibility = View.GONE
             backButton.visibility = View.GONE
             ViewCompat.setAccessibilityPaneTitle(dialogView, getString(R.string.ncs_v2_about_title))
@@ -171,6 +185,7 @@ class NcsV2WelcomeFragment : Fragment() {
             if (!showingDocument) aboutScrollY = scrollView.scrollY
             showingDocument = true
             aboutContent.visibility = View.GONE
+            soundIcon.visibility = View.GONE
             bodyView.visibility = View.VISIBLE
             backButton.visibility = View.VISIBLE
             ViewCompat.setAccessibilityPaneTitle(dialogView, getString(if (bodyRes == R.string.privacy_policy_full_text)
@@ -194,7 +209,10 @@ class NcsV2WelcomeFragment : Fragment() {
             val location = IntArray(2).also(host::getLocationInWindow)
             val available = Rect(location[0], location[1], location[0] + host.width, location[1] + host.height)
             if (!available.intersect(insets.left, insets.top, decor.width - insets.right, decor.height - insets.bottom)) return
-            val width = (available.width() * 0.92f).toInt().coerceAtLeast(1)
+            // 370 of the reference screen's 402 units; keep the popup readable on tablets.
+            val referenceWidth = (370 * resources.displayMetrics.density).toInt()
+            val width = minOf((available.width() * (370f / 402f)).toInt(), referenceWidth)
+                .coerceAtLeast(1)
             val verticalGap = resources.getDimensionPixelSize(R.dimen.ncs_v2_space_16)
             val panel = dialogView as ConstraintLayout
             val maximumHeight = (available.height() - verticalGap * 2).coerceAtLeast(1)

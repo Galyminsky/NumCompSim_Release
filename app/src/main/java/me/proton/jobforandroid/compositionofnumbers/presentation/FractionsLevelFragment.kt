@@ -8,7 +8,10 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
+import me.proton.jobforandroid.compositionofnumbers.data.AppSettingsStore
 import me.proton.jobforandroid.compositionofnumbers.databinding.NcsV2LevelItemBinding
+import me.proton.jobforandroid.compositionofnumbers.domain.entity.FractionGameSession
+import me.proton.jobforandroid.compositionofnumbers.domain.usecases.FractionSessionGenerator.Level
 
 /** Only the chosen level belongs to this screen; the game is created after the rules. */
 class FractionsLevelFragment : Fragment() {
@@ -27,13 +30,14 @@ class FractionsLevelFragment : Fragment() {
         selectedLevel = savedInstanceState?.getString("selectedLevel") ?: selectedLevel
         val labels = intArrayOf(R.string.fractions_test, R.string.fractions_easy, R.string.fractions_normal, R.string.fractions_hard)
         val details = intArrayOf(R.string.fractions_test_range, R.string.fractions_easy_range, R.string.fractions_normal_range, R.string.fractions_hard_range)
+        val timerEnabled = AppSettingsStore(requireContext()).isTimerEnabled()
         val markers = intArrayOf(R.string.ncs_v2_level_marker_test, R.string.ncs_v2_level_marker_easy,
             R.string.ncs_v2_level_marker_medium, R.string.ncs_v2_level_marker_hard)
         val cards = rows.mapValues { (_, row) -> requireNotNull(DataBindingUtil.bind<NcsV2LevelItemBinding>(row)) }
         rows.entries.forEachIndexed { index, (level, row) ->
             cards.getValue(level).apply {
                 title = getString(labels[index])
-                description = getString(details[index])
+                description = if (timerEnabled) getString(details[index]) else fractionsUntimedGoal(level)
                 marker = getString(markers[index])
                 showDescription = true
                 enabled = true
@@ -87,4 +91,18 @@ class FractionsLevelFragment : Fragment() {
         super.onSaveInstanceState(outState)
         selectedLevel?.let { outState.putString("selectedLevel", it) }
     }
+}
+
+/** The same fixed-set passing goal is shown on level cards and their existing rules text. */
+internal fun Fragment.fractionsUntimedGoal(level: String): String {
+    val settings = FractionGameSession.settingsFor(Level.valueOf(level))
+    val total = settings.questionCount
+    val minimumCorrect = (total * settings.accuracyPercent + 99) / 100
+    // Configured totals end in сегіз/екі (-ден), он (-нан), or бес (-тен).
+    val goalRes = when (total % 10) {
+        2, 8 -> R.string.ncs_v2_comparison_untimed_goal_from_den
+        0 -> R.string.ncs_v2_comparison_untimed_goal_from_nan
+        else -> R.string.ncs_v2_arithmetic_untimed_goal
+    }
+    return getString(goalRes, minimumCorrect, total)
 }
