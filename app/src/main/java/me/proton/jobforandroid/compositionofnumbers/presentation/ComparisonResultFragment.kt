@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import me.proton.jobforandroid.compositionofnumbers.R
@@ -34,14 +35,14 @@ class ComparisonResultFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val args = requireArguments()
         val timerEnabled = args.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
-        val level = args.getSerializable("level") as ComparisonLevel
+        val level = requireNotNull(BundleCompat.getSerializable(args, "level", ComparisonLevel::class.java))
         val result = ComparisonResult(
             level,
             args.getInt("answeredCount"),
             args.getInt("correctCount")
         )
         sounds = UiSoundPool(
-            requireContext(), R.raw.key_press,
+            requireContext(), this, R.raw.key_press,
             if (result.isSuccess) R.raw.game_win else R.raw.game_lose
         )
         resultSoundTriggered = resultSoundTriggered ||

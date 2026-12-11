@@ -10,17 +10,22 @@ plugins {
 }
 
 android {
-    namespace 'me.proton.jobforandroid.compositionofnumbers'
+    namespace = 'me.proton.jobforandroid.compositionofnumbers'
     compileSdk 37
 
     defaultConfig {
         applicationId "me.proton.jobforandroid.compositionofnumbers"
         minSdk 29
         targetSdk 36
-        versionCode 8
-        versionName "2.5"
+        versionCode 9
+        versionName "2.6"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    lint {
+        // Temporary workaround for the 110 confirmed Data Binding false positives.
+        baseline = file('lint-baseline.xml')
     }
 
     buildTypes {
@@ -34,7 +39,7 @@ android {
         targetCompatibility JavaVersion.VERSION_11
     }
     buildFeatures {
-        dataBinding true
+        dataBinding = true
     }
     bundle {
         language {

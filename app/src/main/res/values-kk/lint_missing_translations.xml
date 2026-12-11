@@ -7,7 +7,7 @@
     <string name="equations_easy_detail">Төрт амал · 120 с</string>
     <string name="equations_normal_detail">Екі қадам · 180 с</string>
     <string name="equations_hard_detail">Жақшалармен · 300 с</string>
-    <string name="equations_unlock_hint">Келесі деңгей осы деңгейден өткен соң ашылады.</string>
+    <string name="equations_unlock_hint">Кез келген деңгейді таңда.</string>
     <string name="equations_watch_rules">Ережелерді көру  →</string>
     <string name="equations_locked">Бұғатталған</string>
     <string name="equations_selected">Таңдалған</string>
@@ -72,7 +72,7 @@
     <string name="fractions_normal">Орташа</string>
     <string name="fractions_hard">Қиын</string>
     <string name="fractions_test_range">Суреттер · 30 с</string>
-    <string name="fractions_easy_range">2–10 бөлшектері · 90 с</string>
+    <string name="fractions_easy_range">Бөлімдері 2–10 · 90 с</string>
     <string name="fractions_normal_range">Амалдар · 120 с</string>
     <string name="fractions_hard_range">Күрделі бөлшектер · 180 с</string>
     <string name="fractions_test_title">Бөлшектер:\nбастайық!</string>

@@ -46,7 +46,7 @@ class FractionsGameFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leaveGame()
         })

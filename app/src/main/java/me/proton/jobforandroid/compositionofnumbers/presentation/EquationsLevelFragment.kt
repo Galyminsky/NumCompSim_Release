@@ -18,7 +18,7 @@ class EquationsLevelFragment : Fragment(R.layout.ncs_v2_equations_level) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         selectedLevel = EquationLevel.values().firstOrNull {
             it.name == savedInstanceState?.getString("equationsSelectedLevel")
         } ?: selectedLevel

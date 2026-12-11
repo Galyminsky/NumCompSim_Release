@@ -67,7 +67,7 @@ class NcsV2LessonSelectionFragment : Fragment() {
         viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onResume(owner: LifecycleOwner) = completeSelection()
         })
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2BackButton.installButtonPressAnimation { !selectionStarted }
         binding.ncsV2StartAdditionButton.installButtonPressAnimation { !selectionStarted }
         binding.selectedOperation = selectedOperation

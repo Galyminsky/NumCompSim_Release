@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
@@ -39,7 +40,7 @@ class ComparisonGameFragment : Fragment() {
     private var session: ComparisonGameSession? = null
     // Resolve a fresh launch once; restored sessions carry their own mode.
     private val sessionMode: ComparisonSessionMode by lazy {
-        arguments?.getSerializable(SESSION_MODE_ARGUMENT) as? ComparisonSessionMode
+        arguments?.let { BundleCompat.getSerializable(it, SESSION_MODE_ARGUMENT, ComparisonSessionMode::class.java) }
             ?: if (arguments?.getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT,
                     AppSettingsStore(requireContext()).isTimerEnabled()) != false) ComparisonSessionMode.TIMED else ComparisonSessionMode.UNTIMED
     }
@@ -74,9 +75,9 @@ class ComparisonGameFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
         binding.ncsV2ComparisonGameBackButton.installButtonPressAnimation()
-        val level = requireArguments().getSerializable(LEVEL_ARGUMENT) as ComparisonLevel
+        val level = requireNotNull(BundleCompat.getSerializable(requireArguments(), LEVEL_ARGUMENT, ComparisonLevel::class.java))
         binding.ncsV2ComparisonGameTitle.setText(when (level) {
             ComparisonLevel.TEST -> R.string.ncs_v2_comparison_question_test
             ComparisonLevel.EASY -> R.string.ncs_v2_comparison_question_easy
@@ -94,6 +95,16 @@ class ComparisonGameFragment : Fragment() {
             getString(levelName),
             getString(R.string.ncs_v2_hub_comparison)
         )
+        if (!restoreFailed && session == null && savedInstanceState == null) {
+            try {
+                val generated = ComparisonSessionDataSource().generateQuestions(level)
+                val generatedSession = ComparisonGameSession(generated, sessionMode)
+                questions = generated
+                session = generatedSession
+            } catch (_: IllegalStateException) {
+                restoreFailed = true
+            }
+        }
         if (restoreFailed || (session == null && savedInstanceState != null && !restoreSession(level, savedInstanceState))) {
             answerButtons().forEach { it.isEnabled = false }
             viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -102,11 +113,7 @@ class ComparisonGameFragment : Fragment() {
             returnAfterRestoreFailure()
             return
         }
-        val gameSession = session ?: run {
-            val generated = ComparisonSessionDataSource().generateQuestions(level)
-            questions = generated
-            ComparisonGameSession(generated, sessionMode).also { session = it }
-        }
+        val gameSession = requireNotNull(session)
         val settings = ComparisonSessionSettings.forLevel(gameSession.level)
         binding.ncsV2ComparisonGameMinimum.text = getString(
             R.string.ncs_v2_comparison_game_minimum, settings.minimumAnswers

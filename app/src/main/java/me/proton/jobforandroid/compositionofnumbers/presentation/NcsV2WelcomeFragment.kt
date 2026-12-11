@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.LeadingMarginSpan
@@ -50,7 +51,7 @@ class NcsV2WelcomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2ChooseLessonButton.installButtonPressAnimation()
         binding.ncsV2ChooseLessonButton.setOnClickListener {
             val navController = findNavController()
@@ -103,7 +104,9 @@ class NcsV2WelcomeFragment : Fragment() {
                 R.string.ncs_v2_sound_on_description else R.string.ncs_v2_sound_off_description)
         }
         soundIcon.setOnClickListener {
-            settings.setSoundEnabled(!settings.isSoundEnabled())
+            if (!settings.setSoundEnabled(!settings.isSoundEnabled())) {
+                Log.w("NcsV2WelcomeFragment", "Sound setting changed in memory but could not be saved to disk")
+            }
             updateSoundIcon()
         }
         val aboutBrand = getString(R.string.ncs_v2_about_brand)

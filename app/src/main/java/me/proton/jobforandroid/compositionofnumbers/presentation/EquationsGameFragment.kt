@@ -72,7 +72,7 @@ class EquationsGameFragment : Fragment(R.layout.ncs_v2_equations_game) {
             view.doOnLayout { fitWindow() }
             insets
         }
-        sounds = UiSoundPool(requireContext(), R.raw.answer_correct, R.raw.answer_wrong, R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.answer_correct, R.raw.answer_wrong, R.raw.key_press)
         keyIds.forEachIndexed { digit, id ->
             view.findViewById<View>(id).setOnClickListener {
                 if (model.digit(digit)) sounds?.play(R.raw.key_press)

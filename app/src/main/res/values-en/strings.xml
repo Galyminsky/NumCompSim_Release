@@ -7,9 +7,6 @@
         name="app_name"
     >СчётЕнот</string>
     <string
-        name="progress_answers"
-    >Correct answers %1$d (minimum %2$d)</string>
-    <string
         name="privacy_policy_full_text"
     >СчётЕнот: Математика для детей PRIVACY POLICY\nEffective date: November 5, 2026\n\n1. About the App\nСчётЕнот: Математика для детей is a free educational Android application developed by Yuriy Galyaminsky. It is intended for children aged 6 to 12 and helps them practice mathematical skills. This policy describes how data may be processed when using the application.\n\n2. Information Provided by Users\nMathematical exercises do not require registration or the submission of a name, email address, phone number, or other contact information. Core gameplay is available without an internet connection.\n\n3. Firebase Analytics\nThe application uses Google Analytics for Firebase to understand how СчётЕнот: Математика для детей is used and to improve the application. The service may automatically process usage events, session information, app and operating system versions, device characteristics, an app instance identifier, and approximate location inferred from network information. Data is processed by Google services under their applicable policies.\nThe application is configured to exclude the Android Advertising ID (AD_ID) permission, disable Advertising ID collection through Firebase Analytics, and disable ad personalization signals. The application does not show personalized advertising to children.\nMore information: https://firebase.google.com/support/privacy\n\n4. Google Play Games Services\nThe application includes an integration with Google Play Games Services. Depending on the service configuration and Google account settings, Google may process technical information and Play Games profile data. Signing in to Play Games is not required to complete mathematical exercises.\nGoogle Privacy Policy: https://policies.google.com/privacy\n\n5. Children\'s Privacy\nThe application does not require children to provide their names, photographs, contacts, addresses, or other personal details to solve exercises. The developer does not sell user data or use analytics for personalized advertising to children. The third-party services described above may process technical data. Parents and legal guardians may send privacy-related inquiries to the email address below.\n\n6. Permissions\nThe application uses internet access permission for integrated Google services. Core gameplay does not request access to the camera, microphone, contacts, precise location, or personal files.\n\n7. Data Sharing, Retention, and Deletion\nTechnical information and usage events may be sent to Google through Firebase Analytics and Google Play Games Services. Retention and deletion of data processed by these services depend on their policies and settings. Uninstalling the application does not necessarily immediately delete data previously processed by third-party services. For questions about data processing or requests to delete data accessible to the developer, contact the email address below.\n\n8. Security\nThe developer aims to limit data processing to necessary purposes. No method of electronic data transmission or storage can guarantee absolute security.\n\n9. Changes to This Policy\nThis policy may be updated when the application, third-party services, or applicable requirements change. The current version will be published by the developer.\n\n10. Contact\nDeveloper: Yuriy Galyaminsky\nEmail: galyaminsky@gmail.com\n</string>
     <string
@@ -362,12 +359,6 @@
         name="ncs_v2_hub_comparison_detail"
     >Compare numbers\nand expressions</string>
     <string
-        name="ncs_v2_hub_new_exercise"
-    >New\nexercise</string>
-    <string
-        name="ncs_v2_hub_in_development"
-    >In development</string>
-    <string
         name="ncs_v2_hub_hint"
     >Pick a card to get started</string>
     <string
@@ -561,7 +552,7 @@
     <string name="ncs_v2_about_teacher_first_name">Maria Alexandrovna Shvagerus</string>
     <string name="ncs_v2_about_teacher_first_role">Primary school teacher</string>
     <string name="ncs_v2_about_teacher_first_contribution">Guidance on the design of learning exercises.</string>
-    <string name="ncs_v2_about_teacher_second_name">Full name</string>
+    <string name="ncs_v2_about_teacher_second_name">Dinara Kairatovna Seitkazina</string>
     <string name="ncs_v2_about_teacher_second_role">Kazakh language teacher</string>
     <string name="ncs_v2_about_teacher_second_contribution">Guidance on Kazakh language localization.</string>
     <string name="ncs_v2_about_development">Developed by</string>

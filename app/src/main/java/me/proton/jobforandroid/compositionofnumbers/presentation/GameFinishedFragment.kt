@@ -58,7 +58,7 @@ class GameFinishedFragment : Fragment() {
         val result = args.gameResult
         val timerEnabled = requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         sounds = UiSoundPool(
-            requireContext(), R.raw.key_press,
+            requireContext(), this, R.raw.key_press,
             if (result.winner) R.raw.game_win else R.raw.game_lose
         )
         resultSoundTriggered = resultSoundTriggered ||

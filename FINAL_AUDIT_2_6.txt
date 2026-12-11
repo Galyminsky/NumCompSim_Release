@@ -1,0 +1,1559 @@
+НЕЗАВИСИМЫЙ АУДИТ «СЧЁТЕНОТ» / NumCompSim_Release / кандидат 2.6
+================================================================
+
+1. ПАСПОРТ И ГРАНИЦЫ
+
+Дата: 02.12.2026, Asia/Qyzylorda (UTC+05:00).
+Каталог: D:\Android Project\NumCompSim_Release.
+Ветка: Add-Optional-Timer.
+HEAD: 8f09c1c3184ec6e61ac1d2d2bafc95249d156ce2.
+Начальный git status --short: пустой; исходное рабочее дерево чистое.
+AGENTS.md в репозитории поиском с --hidden и в непосредственном родительском каталоге не найден.
+Единственная намеренная запись аудитора: этот UTF-8 TXT. Код, тесты, ресурсы, настройки,
+документация, Git index и ветка не редактировались. PROJECT_LOG.md только читался.
+Запуск Gradle мог обновлять игнорируемые служебные кэши; это не изменение исходников.
+
+Фактическая версия исходников: versionName 2.5, versionCode 8, а не 2.6.
+Существующий app/release/СчетЕнот 2.6.apk также содержит 2.5/8 (aapt2 dump badging).
+minSdk 29; targetSdk 36; compileSdk 37. Java/Kotlin bytecode target 11.
+Gradle wrapper 9.7.0; AGP application/library/legacy-kapt 9.3.1.
+Kotlin Android plugin 2.4.21 объявлен в root с apply false; в app нет его явного
+применения, используется интеграция Kotlin AGP. В кэше compiler-embeddable есть 2.4.21.
+Точный compiler classpath текущего запуска не установлен: компиляция не началась.
+Daemon toolchainVersion=17; доступные JDK jbr-17.0.14 и ms-17.0.21.0.2.
+В повторных попытках использован ms-17.0.21.0.2. KSP не объявлен.
+Модуль один: :app. Compose, Room, Hilt и version catalog не объявлены.
+
+Выполнялось: read-only Git, чтение production/test/XML/Gradle/журнала/локального кэша,
+разбор XML, поиск ссылок, SHA-256 tracked-файлов, чтение прежних JUnit/Gradle-отчётов,
+три попытки ТОЛЬКО testDebugUnitTest, aapt2 dump badging и apksigner verify --verbose
+над уже существующим APK, чтение ZIP-списка его native-библиотек.
+НЕ выполнялось: assemble*, bundle*, lint*, clean*, dependencies, connected*, androidTest,
+создание тестов, изменение ветки/worktree, commit, add, push. Instrumented-исходники
+не открывались и не использовались как источник проблем. Упоминания их существования
+в прежнем журнале и комментариях JVM-тестов не являются оценкой этих тестов.
+Устройство/эмулятор, Play Console, Firebase Console, сетевой трафик APK не проверялись.
+Сеть для чтения официальных страниц была доступна; номера latest не брались из памяти.
+
+Ссылки в отчёте относительно корня; сокращения P = app/src/main/java/me/proton/
+jobforandroid/compositionofnumbers/presentation/, D = тот же префикс /domain/,
+DATA = тот же префикс /data/, R = app/src/main/res/,
+T = app/src/test/java/me/proton/jobforandroid/compositionofnumbers/.
+«ПОДТВЕРЖДЕНО» ниже означает подтверждение ровно описанного свойства исходников,
+ресурсов или имеющегося артефакта. Там, где нужен Android runtime, отдельно написано
+«НЕ ПОДТВЕРЖДЕНО». Статический риск не называется воспроизведённым ANR/крашем.
+
+2. СВОДКА
+
+21 пронумерованное замечание/наблюдение: БЛОКЕР 0; КРИТИЧНО 0; ВЫСОКИЙ 1;
+СРЕДНИЙ 6; НИЗКИЙ 11; ИНФО 3. Информационные пункты не являются багами.
+Дополнительно U01–U07 — неподтверждённые внешние/runtime-риски, в эти числа не входят.
+Нет доказательства, что проверенный HEAD готов к релизу 2.6. Вердикт: НЕ ГОТОВ
+к утверждению выпуска; нужно исправить версионирование и пройти перечисленные проверки.
+Это не утверждение, что Google Play уже отклонил приложение или игра обязательно падает.
+Математических ошибок штатно сгенерированных заданий при статической сверке не выявлено.
+
+Топ-5: (1) APK с именем 2.6 фактически 2.5/8; (2) неограниченное ожидание локали;
+(3) детская аудитория и автоматическая инициализация SDK — соответствие НЕ ПОДТВЕРЖДЕНО;
+(4) ограничения коротких/увеличенных экранов и счётчика UNTIMED;
+(5) синхронное построение наборов/восстановление на UI и отсутствие нового успешного
+unit-прогона. Риск №3 может стать блокером только после подтверждения несовместимости.
+
+3. UNIT-ТЕСТЫ И ЖУРНАЛЫ
+
+Текущий запуск:
+1) .\gradlew.bat testDebugUnitTest --offline --no-daemon --console=plain
+   ~0.45 с, exit 1: Could not create parent directory for lock file
+   C:\.gradle\wrapper\dists\gradle-9.7.0-bin\...\gradle-9.7.0-bin.zip.lck.
+2) С явными GRADLE_USER_HOME=<репозиторий>\.gradle и JAVA_HOME=ms-17.0.21.0.2,
+   вне sandbox после разрешения: ~4.11 с, exit 1, java.io.IOException:
+   Unable to establish loopback connection; daemon не стартовал.
+3) То же + JAVA_TOOL_OPTIONS=-Djava.nio.channels.spi.SelectorProvider=sun.nio.ch.WindowsSelectorProvider:
+   ~3.46 с, exit 1, та же ошибка loopback. Новых результатов тестов нет.
+   Причина относится к среде Java/локальному IPC; это не падение assertion приложения.
+Итого текущего HEAD: выполнено 0 тестов; число прошедших/упавших НЕ ПОДТВЕРЖДЕНО.
+
+Существующие XML app/build/test-results/testDebugUnitTest/TEST-*.xml:
+39 suites, 352 tests, 0 failures, 0 errors, 1 skipped, 351 без skip.
+Сумма suite.time = 99.726 с; это не wall-clock сборки. Timestamp интервал
+2026-12-01T07:13:16.897Z–07:14:56.757Z. Пропуск: GenerationAuditTest,
+опт-ин статистического генерационного аудита. Нельзя приписывать эти XML текущему
+HEAD/изменениям звука по одному совпадению количества @Test. Полная опись ниже.
+
+Прежний статистический аудит:
+diagnostics/audit_baseline/audit_baseline.json: createdAtUtc=2026-11-29T18:18:50.231312400Z,
+issueCount=0, groups=56. Это baseline, не заключение по всем текущим требованиям.
+diagnostics/audit_after/audit_after.json: 2026-11-30T07:04:44.406776800Z,
+issueCount=0, expectedTotalQuestions=observedTotalQuestions=1840000,
+comparisonSummary.passed=true, четыре trainerConclusions=PASS,
+strictOrRegressionFailures=[], statisticalFailures=[], statusCounts PASS=11640,
+NOT_APPLICABLE=119525. Проверена структурированная сводка; каждая из миллионов
+описательных строк audit_diff.md вручную не верифицировалась. Арифметика без seed;
+два прогона непарные; timed-траектории человека этими окнами не моделируются.
+
+Предупреждения с доступными источниками (исторические, не новый прогон):
+- build/reports/problems/problems-report.html, JSON diagnostics: WARNING namespace,
+  app/build.gradle:13 и dataBinding:37; старый Groovy space-assignment deprecated,
+  запланировано удаление в Gradle 10. В отчёте 2 проблемы.
+- .gradle/daemon/9.7.0/daemon-9624.out.log:123–140: Kotlin DEPRECATION,
+  Bundle.getSerializable(String) — тогда ComparisonGameFragment:65 и
+  ComparisonResultFragment:34; bundleOf — DivisionIntroFragment:35,
+  MultiplicationIntroFragment:35, SubtractionIntroFragment:35.
+  Текущая строка чтения level сравнения уже 79, result — 34. Исторические номера
+  нельзя механически применять к изменённому Fragment.
+- Тот же daemon-9624.out.log:121: Unable to strip ... libdatastore_shared_counter.so;
+  библиотека упакована без strip. Это предупреждение размера/символов, не доказательство
+  несовместимости ABI. Аналогичные сообщения повторяются в других daemon-логах.
+- daemon-19908.out.log:15470–15494: прежний lintRelease 124 errors / 146 warnings;
+  первый XmlEscapeNeeded в ncs_v2_answer_item.xml:14. Лог содержит сбой вычисления
+  quickfix самим Lint: Didn't find "<" in "answerValue". Нынешний XML парсится;
+  считать эти 124 errors актуальными дефектами без нового lint нельзя.
+- daemon-10660.out.log:7790–7813: исторический lintDebug 198 errors / 139 warnings;
+  первый тот же XmlEscapeNeeded. daemon-13452, -19908, -21048 также фиксируют
+  старые lint failures. Полные прежние lint XML/HTML/TXT по указанным логами путям
+  сейчас отсутствуют; app/build/reports содержит tests и resources_config_map_file.
+  Поэтому полный актуальный перечень lint issues восстановить нельзя.
+- daemon-13452.out.log:123: Unable to initialize metrics, C:\.android не writable.
+- daemon-10136.out.log:127: dependency resolution kotlin-stdlib:2.4.21 failed.
+- daemon-12796:116 и -19940:115: plugin apply failed, C:\.android.
+- daemon-19972:115: AGP plugin 9.3.1 не удалось resolve в той среде; сейчас его
+  POM присутствует в .gradle/caches/modules-2/files-2.1/com.android.tools.build/gradle/9.3.1.
+- daemon-2068:131: validateSigningDebug, AccessDeniedException debug.keystore.lock.
+- daemon-17196:131: ошибочно распознана задача .gradle.internal.http.connectionTimeout=15000.
+- daemon-18440:129 / -20864:128: отсутствует cleanTestReleaseUnitTest;
+  -21564:128 / -5592:130: отсутствует testReleaseUnitTest. Эти ошибки прежних
+  команд не являются дефектами production-кода.
+- daemon-19908 / -21048: ошибка quickfix DataBindingDetector при SARIF reporting,
+  отдельная от диагностик пользовательского XML. Массовое исправление XML запрещено.
+Новых Kotlin/AGP/R8 warnings получить не удалось. Отдельных подтверждённых R8
+missing-class ошибок в просмотренных production-журналах не найдено. Это не проверка
+текущего release. Старые BUILD SUCCESSFUL не заменяют текущий запуск.
+
+4. СТАТУС ПРЕЖНИХ ЗАМЕЧАНИЙ
+
+Источники: PROJECT_LOG.md:6602 (комплексный 27.11), 7026/7042 (29.11),
+7671/7734/7758 (таймер), 7769/7980/8148 (функциональная проверка/тесты),
+8186 (звук), 8350–8442 (последующие исправления). Журнал не редактировался.
+
+Тема | Текущий статус | Перепроверка
+Версии Gradle и output-metadata | Изменилось | оба 2.5/8, между ними расхождения нет;
+  назначение 2.6 не выполнено; outputFile=app-release.apk, реально файл переименован.
+Firebase Analytics / Play Games | Не закрыто как внешняя проверка | зависимости и init
+  остались; рекламные ID ограничены; решение Play Console НЕ ПОДТВЕРЖДЕНО.
+Повторный SDK init в WelcomeFragment | Не исправлено | P/WelcomeFragment:22–23 и MainActivity:58–59.
+Locale без timeout | Не исправлено | MainActivity:62–94; журнал описывает откат R01.
+Небезопасный comparison Bundle restore | Исправлено по статике, Android transport не проверен |
+  ComparisonGameFragment:460–541 проверяет типы, version, mode, набор, replay и фазу;
+  публикует только после успеха, отказ возвращает к уровням. getSerializable deprecated остался.
+Синхронная генерация на UI | Не исправлено | A03, ANR не воспроизведён.
+commit вместо apply | Изменилось/частично намеренно | Boolean нужен подтверждению языка
+  и прогресса; таймер/звук не обрабатывают неуспех. Не заменять все commit вслепую.
+shrinkResources | Не закрыто проверкой release | legacy minifyEnabled, нет явного shrinkResources;
+  новый AGP DSL имеет другие defaults; см. A21.
+ФИО-заглушка | Не исправлено | A12; ранее намеренно оставлена до данных владельца.
+Следы uk | Не исправлено в документации | SCREENS:41,58, журнал с историей uk;
+  production-код/ресурсы/app_locales только ru/kk/en.
+nunito_bold / nunito_extrabold | Не исправлено | A11, два TTF без ссылок.
+Тяжёлые PNG | Частично исправлено | журнал 6972/7016: lossless и логотип 384px;
+  текущие nodpi PNG всё ещё 18,776,774 байт, большинство 1254–1536px.
+allowBackup | Не изменилось | true, правила остаются шаблонными.
+progressAnswers в GameViewModel | Исправлено | свойства/форматирования нет, но resource
+  progress_answers остался неиспользуемым.
+07-M1 арифметический UNT-счётчик | Не исправлено, явно отложено владельцем | A05;
+  не представляется новой регрессией текущего аудита.
+07-L1 игнорирование commit таймера | Не исправлено | MainHub:74, A10.
+07-L2 журнал игнорируется Git | Не изменилось | .gitignore исключает PROJECT_LOG.md;
+  историческую документацию нельзя считать доступной следующему клону.
+Состав первой метрики RU/KK и EN | Сохранён по согласованию | это не ошибка расчёта
+  и не предложено к унификации; оба аргумента передаются.
+Звук, аудит 01.12 | Изменилось | добавлены global sound preference, stop активного
+  stream при mute, strong listener, снятие callback и подписки, звук таймера/логотипа hub.
+  Нельзя переносить прежнее «нет глобального выключателя» в текущие находки.
+
+5. ПРИОРИТИЗИРОВАННЫЕ НАХОДКИ
+
+БЛОКЕР / КРИТИЧНО: подтверждённых нет.
+
+A01 | ВЫСОКИЙ | выпуск | app/build.gradle:20–21; app/release/output-metadata.json:14–16.
+Описание: кандидат 2.6 фактически остаётся 2.5/8, включая готовый APK с именем 2.6.
+Доказательство: aapt2 dump badging существующего APK: versionCode='8' versionName='2.5'.
+Метаданные указывают outputFile='app-release.apk', такого файла рядом нет, есть
+'СчетЕнот 2.6.apk' размером 24,852,572 байта. Попытка опровергнуть: проверен не только
+Gradle и не имя файла, но бинарный manifest. Между Gradle и metadata версии совпадают.
+Влияние: неверное отображение/учёт релиза; повторное использование опубликованного
+code может помешать загрузке, но опубликованный максимальный code НЕ ПОДТВЕРЖДЁН.
+До/после: versionName "2.5" -> "2.6"; versionCode 8 -> значение строго выше уже
+использованных в Play (9 только если подтверждено, что максимальный равен 8).
+Не править JSON вручную: пересоздать артефакт, metadata и согласовать имя файла.
+Проверка: команды владельца в разделе 13, aapt2, просмотр Play Console version codes.
+Риск исправления: низкий для кода, средний для процесса выпуска/обновления.
+Статус: ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A02 | СРЕДНИЙ | запуск/локаль | P/MainActivity.kt:62–94.
+Описание/доказательство: OnPreDraw возвращает false до непустой согласованной локали;
+applyDefaultLanguageIfNeeded повторяет postDelayed(...,16L), пока metadata service
+не ENABLED; предела попыток/времени нет. Guard isDestroyed/isFinishing есть, он не
+решает бесконечное ожидание живой Activity. Проверены AppCompat autoStoreLocales,
+порядок super.onCreate и setApplicationLanguage: штатный путь предусмотрен.
+Влияние: при незавершившейся миграции первый кадр не появляется. Само зависание
+на штатной AppCompat 1.8.0 НЕ ПОДТВЕРЖДЕНО.
+До/после: два неограниченных ожидания -> общий ограниченный по elapsedRealtime бюджет,
+по исчерпании удалить listener/повтор, разрешить кадр с восстановленной конфигурацией
+и диагностикой; НЕ перезаписывать сохранённый kk/en русским. Значение бюджета выбрать
+после измерения холодного старта; один timeout без проверки миграции уже откатывался.
+Проверка: clean start API29/32/33/36, migration kk/en, возврат системного языка,
+моделируемое отсутствие завершения миграции; число callbacks ограничено.
+Риск: средний, можно вернуть языковой flash или затереть язык неправильным fallback.
+Статус: ПОДТВЕРЖДЕНО отсутствие границы; runtime-отказ НЕ ПОДТВЕРЖДЁН. Уверенность высокая.
+
+A03 | СРЕДНИЙ | отзывчивость/отказ генерации | P/ComparisonGameFragment.kt:106;
+P/FractionsGameViewModel.kt:67; P/EquationsGameViewModel.kt:75–89;
+D/usecases/ComparisonHardSessionGenerator.kt:17–64, EquationGenerator.kt:22–44.
+Доказательство: lifecycle/constructor синхронно строят наборы, equation restore
+replay-ит все answers; hard строит каталоги/пулы и checkNotNull(selected).
+Для fresh comparison generateQuestions вызван вне try/catch; try restore этого
+вызова не охватывает. В дробях/уравнениях ошибка уже превращается в UI error.
+Опровержение: циклы ограничены; десктопный after-аудит без failures; реальные ANR
+и падающий seed НЕ ПОДТВЕРЖДЕНЫ. Нельзя объявлять bounded-поиск бесконечным.
+Влияние: возможна задержка кадра; если генератор comparison откажет — исключение
+достигнет UI. Частота и длительность на Android НЕ ПОДТВЕРЖДЕНЫ.
+Точечно до/после: fresh generateQuestions(level) без ошибки -> try с обработкой
+ожидаемого IllegalStateException и существующим безопасным возвратом к выбору;
+не подменять неудачный набор частичным. Измерить UI time отдельно. Вынос генерации
+на Dispatchers.Default — самостоятельная рекомендация среднего риска, требующая
+отмены по lifecycle и запуска deadline только после готовности, не массовый рефакторинг.
+Проверка: отказ построения, отмена экрана во время подготовки, HARD на слабом устройстве,
+replay длинного TIMED; сохранить seed/порядок и критерии.
+Статус: ПОДТВЕРЖДЕНО устройство кода; ANR/падающий seed НЕ ПОДТВЕРЖДЕНЫ. Уверенность высокая.
+
+A04 | СРЕДНИЙ | техническая адаптивность | R/layout/ncs_v2_welcome.xml:105;
+R/layout/ncs_v2_addition_intro.xml:216; R/layout/ncs_v2_equations_game.xml:75–150;
+P/EquationsGameFragment.kt:258–314.
+Доказательство: speech height=50dp, строка инструкции сложения height=22dp при17sp,
+многие полноэкранные вертикальные layout без ScrollView; keypad имеет 4 ряда по48dp,
+зазоры8dp. У equations адаптация compact есть, но не прокрутка. Insets не создают
+недостающую высоту. Проверены Flow дробей, weights/spacers и runtime compact:
+простое отсутствие constraints у управляемых Flow детей НЕ является дефектом.
+Влияние: ограничения не обеспечивают произвольный fontScale/короткий landscape;
+конкретное обрезание на устройстве НЕ ПОДТВЕРЖДЕНО. Ни дизайн, ни цвета не оцениваются.
+До/после: instruction height22dp -> wrap_content + minHeight22dp; speech height50dp
+-> wrap_content + minHeight50dp. Для экранов без scroll сначала выбрать один реально
+не помещающийся сценарий; добавить прокручиваемый участок текста/содержимого с
+сохранением доступности нижней кнопки. Не заворачивать все цепочки в ScrollView вслепую.
+Проверка: раздел 12, особо 320x480dp и tablet landscape, kk/ru, fontScale1.3/2.0.
+Риск: средний — веса, динамические высоты, положение footer/кнопок.
+Статус: ПОДТВЕРЖДЕНЫ ограничения; проявление НЕ ПОДТВЕРЖДЕНО. Уверенность средняя.
+
+A05 | СРЕДНИЙ | UNTIMED арифметика | R/layout/ncs_v2_timer_item.xml:22,46;
+R/layout/ncs_v2_game.xml:307–335; R/layout/ncs_v2_progress_item.xml:37;
+R/values/dimens_v2.xml:73; PROJECT_LOG.md:7734–7758.
+Доказательство: timer width100dp, значение30sp, у левой колонки reservation104dp.
+Предыдущий документированный TTF-расчёт для '33 / 33':98.610dp при1.0,
+128.193dp при1.3. Нынешние ширина/шрифт/формат сохранены. Этот расчёт в текущем
+аудите не выдаётся за новый Android-render. Для14/14 и25/25 тот же запас минимален.
+Опровержение: не предположен рост всей строки ровно в2 раза на Android14+ с нелинейным
+font scaling; проблема относится к тесной фиксированной области, точный reflow надо измерить.
+До/после: наложенные include с фиксированным резервом -> две согласованные колонки
+с общей доступной шириной либо адаптивный перенос. Одно minWidth вместо width
+без изменения reservation104dp не исправит пересечение. Решение ранее отложено владельцем.
+Проверка: 0/33,33/33,14/14,25/25 в ru/kk/en, fontScale1.0/1.1/1.3/2.0, ширины320/360/600dp.
+Риск: средний, затрагивает согласованную геометрию; текущий аудит её не меняет.
+Статус: ПОДТВЕРЖДЕНО ограничение; фактический clipping НЕ ПОДТВЕРЖДЁН. Уверенность высокая.
+
+A06 | СРЕДНИЙ | звук/lifecycle | P/UiSoundPool.kt:37–48,52–94;
+P/FractionsGameFragment.kt:63–65; P/EquationsGameFragment.kt:110–112;
+P/GameFinishedFragment.kt:60–68, P/NcsV2WelcomeFragment.kt:251–255.
+Доказательство: pending load callback может вызвать pool.play независимо от RESUMED;
+release только при уничтожении View. onPause игр убирает render callback, не звук.
+В UiSoundPool нет pause/suspend или аудиофокуса. Системная блокировка звука возможна,
+но не гарантируется этим кодом. Global mute и release уже корректно гасят pending/stream.
+Влияние: возможность запоздалого эффекта после Home/переключения окон; фактическая
+слышимость в фоне НЕ ПОДТВЕРЖДЕНА. Утечка самого SoundPool не доказана.
+До/после: play проверяет только released/mute -> добавить независимый от preferences
+foreground-suspended gate; при onPause очистить pending и stop stream, при onResume
+разрешать только будущие события. Не вызывать release на pause без повторной загрузки.
+Audio focus для коротких эффектов оценить отдельно, не выдавать отсутствие за обязательный crash.
+Проверка: Home во время первой загрузки/победы, split-screen, отключение звука при
+активном stream, поздний callback после teardown, отсутствие отложенного playback при resume.
+Риск: средний — можно потерять эффекты результата или перестать озвучивать будущие события.
+Статус: ПОДТВЕРЖДЕНО отсутствие lifecycle gate; воспроизведение НЕ ПОДТВЕРЖДЕНО. Уверенность высокая.
+
+A07 | СРЕДНИЙ | регрессионные unit-проверки звука | T/AppSettingsStoreTest.kt:10–63;
+P/UiSoundPool.kt:30–94. Доказательство: ровно2 @Test, оба про timer/language;
+нет isSoundEnabled/setSoundEnabled в тестах этого store, нет unit-класса UiSoundPool.
+Проверены все файлы src/test; новые sound listener/pending/stream ветви не покрыты.
+Влияние: последнее изменение звука нельзя считать защищённым прежними352 тестами.
+До/после:2 timer-теста -> добавить независимые sound-default/persistence/ошибка commit/
+независимость ключей; callback-проигрыватель проверять через подходящую тестовую среду,
+не объявляя JVM Proxy доказательством Android notification delivery.
+Проверка/данные/ожидания перечислены в разделе8. Риск: низкий для добавления unit-тестов,
+средний для введения тестового seam проигрывателя. Тесты сейчас не написаны.
+Статус: ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A08 | НИЗКИЙ | I/O на UI | DATA/AppSettingsStore.kt:15,20,27;
+DATA/EquationProgressStore.kt:37; P/MainHubFragment.kt:74;
+P/NcsV2WelcomeFragment.kt:106; P/LanguageSelectionDialogFragment.kt:68.
+Доказательство: commit синхронно вызывается из click/main-пути; прогресс — из showResult.
+Влияние: возможная disk latency; ANR НЕ ПОДТВЕРЖДЁН. У language/progress Boolean
+намеренно используется как подтверждение постоянной записи, это не мёртвый результат.
+До/после: синхронный setter в click -> при измеренной задержке выполнить тот же commit
+в отменяемом I/O-пути с временным disabled UI и обработкой результата; не заменять
+confirmLanguageChoice()/recordCompletion() на apply с выдуманным успешным Boolean.
+Проверка: StrictMode/trace на устройстве, быстрые переключения/поворот/ошибка диска.
+Риск: средний — порядок записи и recreate. Статус: ПОДТВЕРЖДЕНО I/O-путь;
+проблема производительности НЕ ПОДТВЕРЖДЕНА; уверенность высокая.
+
+A09 | НИЗКИЙ | дублирование init | P/WelcomeFragment.kt:18–23; MainActivity.kt:25,58–59.
+Доказательство: оба вызывают FirebaseAnalytics.getInstance и PlayGamesSdk.initialize;
+analytics fields только присваиваются, собственных logEvent не найдено во всём main.
+Влияние: лишняя ответственность/вызовы; удвоение отправки SDK-событий НЕ ПОДТВЕРЖДЕНО.
+До/после: init в Activity и intro -> оставить уже имеющуюся Activity-точку, убрать
+только повтор и неиспользуемое поле/import intro после проверки контракта SDK.
+Проверка: вход/возврат/поворот intro и доступность игр. Риск низкий.
+Статус: ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A10 | НИЗКИЙ | ошибка сохранения настроек | P/MainHubFragment.kt:73–75;
+P/NcsV2WelcomeFragment.kt:105–107; DATA/AppSettingsStore.kt:14–20.
+Доказательство: Boolean commit проигнорирован. updateSoundIcon повторно читает память
+SharedPreferences; commit=false не означает автоматический откат памяти, поэтому такое
+чтение не подтверждает сохранность после нового процесса. В confirmLanguageChoice отказ
+уже проверяется, в EquationProgressStore возвращается failure — они исключены.
+До/после: setX(...), продолжить -> if (!setX(...)) показать ошибку/предложение повтора;
+UI не обещает durable success. Не делать ложный rollback одним повторным getBoolean.
+Проверка: fake commit=false и реальная ошибка storage, перезапуск. Влияние условное,
+факт потери пользовательской настройки НЕ ПОДТВЕРЖДЁН. Риск низкий/средний.
+Статус: ПОДТВЕРЖДЕНО игнорирование; уверенность высокая.
+
+A11 | НИЗКИЙ | мёртвые ресурсы | R/font/ncs_v2_nunito_bold.ttf,
+R/font/ncs_v2_nunito_extrabold.ttf; R/drawable/ncs_v2_equations_indicator.xml:1;
+R/drawable/ncs_v2_hub_future_card.xml:1; R/values/strings.xml:11,20,21,25.
+Доказательство: см. раздел10; ни прямых ссылок R./@resource, ни динамического lookup,
+ни binding/manifest/keep-потребителей четырёх файлов и четырёх legacy-строк не найдено.
+До/после: перечисленные определения -> удалить только эти определения и локализованные
+эквиваленты подтверждённых legacy-строк; не удалять одноимённые sans-шрифты/активные стили.
+Влияние: сопровождение/исходный вес; экономия именно APK без release НЕ ПОДТВЕРЖДЕНА.
+Проверка: поиск и сборка/lint владельцем. Риск низкий. Статус ПОДТВЕРЖДЕНО;
+уверенность высокая для отсутствия статических ссылок, средняя для итогового удаления.
+
+A12 | НИЗКИЙ | незавершённые данные | R/values/strings.xml:121;
+values-kk/strings.xml:533; values-en/strings.xml:564; layout/ncs_v2_documents_dialog.xml:162.
+Историческое доказательство на дату аудита 02.12.2026: активный teacher_second_name = 'Фамилия Имя Отчество' /
+'Тегі Аты Әкесінің аты' / 'Full name'. Ранее согласованная заглушка, не случайный перевод.
+До/после: заглушка -> утверждённое владельцем ФИО и согласованные локализованные формы;
+до получения данных можно отдельно согласовать скрытие второй карточки, не выдумывать имя.
+Влияние редакционное. Проверка About во всех языках и длинное ФИО. Риск низкий.
+Статус на 11.12.2026: ЗАКРЫТО — A12. Владелец предоставил точные значения ФИО.
+ncs_v2_about_teacher_second_name:
+- values и values-ru: Сейтказина Динара Кайратовна
+- values-kk: Сейітқазина Динара Қайратқызы
+- values-en: Dinara Kairatovna Seitkazina
+Значения заменены; в каждом наборе ресурсов ключ определён ровно один раз.
+Должность и описание вклада сохранены. Дизайн, размеры и бизнес-логика не менялись.
+Проверка статическая; сборка, тесты, commit и push не выполнялись.
+
+A13 | НИЗКИЙ | документация | SCREENS.md:41,58; PROJECT_LOG.md:1323–1351 и далее.
+Доказательство: актуальные разделы планирования SCREENS называют ru/en/kk/uk;
+исторический журнал описывает добавление/удаление uk. Production-search uk пуст.
+До/после: SCREENS 'ru/en/kk/uk' -> 'ru/en/kk'. Исторические записи журнала не стирать:
+при разрешённом будущем редактировании добавить пометку о текущем составе языков.
+Влияние: неверные ожидания при сопровождении; не runtime fallback.
+Проверка: поиск uk/украин/ukrain в документации с учётом исторических цитат.
+Риск низкий. Статус ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A14 | НИЗКИЙ | deprecated API | P/ComparisonGameFragment.kt:42,79;
+ComparisonResultFragment.kt:34; DivisionIntroFragment.kt:35;
+MultiplicationIntroFragment.kt:35; SubtractionIntroFragment.kt:35.
+Доказательство: getSerializable(String), bundleOf; подтверждены исторические compiler
+warnings. Runtime-cast восстановления уже укреплён, это отдельный технический долг.
+До/после: bundle.getSerializable(key) as Level -> типизированный совместимый
+BundleCompat.getSerializable(bundle,key,ComparisonLevel::class.java) с явным отказом
+на null; bundleOf(...) -> Bundle().apply { putString/putParcelable/... } с теми же ключами.
+Не смешивать Serializable и Parcelable транспорт. Проверка API29/33/36, Safe Args,
+повтор/restore, новый compiler output. Риск низкий/средний.
+Статус ПОДТВЕРЖДЕНО использование, свежие warnings НЕ ПОДТВЕРЖДЕНЫ; уверенность высокая.
+
+A15 | НИЗКИЙ | Gradle10 | app/build.gradle:13,37; build/reports/problems/problems-report.html.
+Доказательство: два локальных deprecation diagnostic с planned removal Gradle10.
+До/после: namespace '...' -> namespace = '...'; dataBinding true -> dataBinding = true.
+Проверить остальные space assignments отдельно; не менять classpath/implementation
+вызовы методов как будто они setters. Влияние: будущая миграция Gradle.
+Проверка testDebugUnitTest --warning-mode all и release-команды владельца.
+Риск низкий. Статус ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A16 | НИЗКИЙ | пустая ценность теста | T/ExampleUnitTest.kt:15–17.
+Доказательство: addition_isCorrect только assertEquals(4,2+2), production не вызывается.
+Другие2 теста этого файла проверяют настоящий calculatePercentOfRightAnswers и полезны.
+До/после: удалить только addition_isCorrect либо заменить тестом production-контракта;
+весь класс не удалять. Влияние: шум/завышенное число полезных тестов.
+Проверка unit-прогон и сохранность двух процентных проверок. Риск низкий.
+Статус ПОДТВЕРЖДЕНО; уверенность высокая.
+
+A17 | НИЗКИЙ | учебная терминология | R/values/fractions_screens.xml:14;
+values-ru/strings.xml:76; values-en/lint_missing_translations.xml:75;
+values-kk/lint_missing_translations.xml:75; D/usecases/FractionEasyQuestionGenerator.kt:14–16.
+Доказательство: fractions_easy_range называет 'Дроби 2–10' / 'Fractions 2–10' /
+'2–10 бөлшектері', тогда как denominator=2..10, numerator=1 until denominator,
+т.е. сами дроби лежат между0 и1. Таймерная карточка использует этот ресурс.
+До/после RU 'Дроби 2–10 · 90 с' -> 'Знаменатели 2–10 · 90 с';
+EN 'Fractions 2–10 · 90 s' -> 'Denominators 2–10 · 90 s';
+KK '2–10 бөлшектері · 90 с' -> 'Бөлімдері 2–10 · 90 с' (формулировку согласовать
+с носителем; математический смысл диапазона установлен независимо от перевода).
+Почему: явно назвать ограничиваемый компонент. Проверка всех трёх карточек TIMED,
+UNTIMED не возвращает старое упоминание времени; reflow длинной строки.
+Риск низкий для смысла, средний для ширины. Статус ПОДТВЕРЖДЕНО неоднозначное
+описание диапазона; уверенность высокая RU/EN, средняя KK.
+
+A18 | НИЗКИЙ | обещание блокировки | DATA/EquationProgressStore.kt:16–17;
+R/layout/ncs_v2_equations_level.xml:47; R/values/equations_strings.xml:10;
+values-ru/strings.xml:11; values-en и values-kk/lint_missing_translations.xml:10.
+Доказательство: isUnlocked(level)=true для всех; активная подсказка утверждает
+'Следующий уровень откроется после прохождения'. В renderLevels нет скрытия этой
+подсказки. Открытая доступность — прежнее решение, её не предлагается менять.
+До/после: RU -> 'Выбирай любой уровень.'; EN 'Beat this level to unlock the next one.'
+-> 'Choose any level.'; KK 'Келесі деңгей осы деңгейден өткен соң ашылады.'
+-> 'Кез келген деңгейді таңда.' (проверка носителем). Не включать блокировку вместо текста.
+Влияние: лишнее условие в инструкции ребёнку; настоящие save/unlock notifications
+прогресса оценить отдельно от доступности. Проверка первый старт/все4 уровня.
+Риск низкий. Статус ПОДТВЕРЖДЕНО противоречие текста; уверенность высокая.
+
+A19 | ИНФО | backup | app/src/main/AndroidManifest.xml:11–13;
+R/xml/backup_rules.xml:8–14; data_extraction_rules.xml:6–18.
+Доказательство: allowBackup=true; нет активных include/exclude, лишь sample/TODO.
+Это подтверждает широкую политику backup, а не факт утечки. Исходные настройки/
+прогресс содержат timer/sound/language/highest-level; сервисы SDK имеют свои данные.
+До/после по выбранной политике: шаблонные правила -> явный allowlist нужных настроек
+и прогресса, исключение ненужных/служебных SDK-данных после inventory; allowBackup=false
+только если принято решение отказаться от backup. Не называть true уязвимостью само по себе.
+Проверка restore на29/31/36 и device-transfer, политика данных. Риск средний — потеря
+удобного переноса/восстановления. Статус ПОДТВЕРЖДЕНО конфигурация; уверенность высокая.
+
+A20 | ИНФО | изображения/вес | R/drawable-nodpi/raccoon_math.png (1,458,429 байт,
+1312x1199), raccoon_timer.png (1,413,335,1312x1199), decor_equation_solution.png
+(952,920,1536x1024); весь nodpi=18,776,774 байта.
+Доказательство: размеры файлов и IHDR, активные ссылки XML/Kotlin. Логотип уже384x384,
+190,479 байт, его нельзя повторно объявлять прежним огромным логотипом.
+При обычном ARGB_8888 один1312x1199 bitmap ~6.0MiB до аппаратных особенностей;
+это оценка сырого bitmap, не измеренный heap/OOM. Nodpi не масштабируется по density.
+До/после: исходные большие raster -> варианты, соответствующие максимальному реально
+отображаемому размеру, lossless WebP/перепаковка после pixel-diff. Не обещать выигрыш
+без сравнения, прежнее PNG-сжатие уже выполнено. Density-копии nodpi автоматически не нужны.
+Проверка APK size/decoded memory, alpha, high-density/tablet; риск средний для качества.
+Статус ПОДТВЕРЖДЕНО вес/размеры; OOM НЕ ПОДТВЕРЖДЁН; уверенность высокая.
+
+A21 | ИНФО | ресурсная оптимизация | app/build.gradle:26–29.
+Доказательство: legacy minifyEnabled true, shrinkResources не задан; нет нового
+optimization { enable = true }. Официальная документация S04 различает default нового
+DSL AGP9.3 и раздельные флаги legacy. Нельзя заключать 'R8 вообще выключен': он включён.
+До/после: для однозначной legacy-конфигурации добавить shrinkResources = true рядом
+с minifyEnabled после инвентаризации license/preview/динамических ссылок; альтернативно
+миграция в новый DSL отдельной задачей. Итоговый эффективный shrink текущего APK без
+build model/resource report НЕ ПОДТВЕРЖДЁН; это не доказанное падение/блокер.
+Проверка свежий release и resource usage; отдельно сохранить лицензию шрифта.
+Риск средний: удаление формально неиспользуемых notice-ресурсов, ошибки keep.
+Статус ПОДТВЕРЖДЕНО отсутствие явного legacy-флага; outcome НЕ ПОДТВЕРЖДЁН. Уверенность высокая.
+
+НЕПОДТВЕРЖДЁННЫЕ РИСКИ — НЕ ПОДМЕНЯТЬ ИМИ СПИСОК ДЕФЕКТОВ
+U01 | потенциально высокий/блокирующий | Families и SDK. Source manifest удаляет
+AD_ID/AdServices и запрещает ad-id collection/ad personalization; глобальное выключение
+Firebase Analytics отсутствует. FirebaseInitProvider и PlayGamesInitProvider видны
+в старом merged manifest; запрет собственных logEvent не выключает автосбор.
+S01 требует пригодности всех API/SDK для детской аудитории, S02 различает выключение
+Analytics и только AAID. Отсутствие обязательного sign-in в коде не доказывает отсутствие
+автоаутентификации/приглашений PGS (S03). По текущим данным не установлен запрет именно
+для данных версий SDK и фактическое решение Play. Нужны действующие условия SDK,
+SDK Index, детская/неавторизованная учётная запись, перехват трафика и Play Console:
+Target Audience6–12, Data safety, данные/срок хранения/публичная privacy URL.
+Если SDK действительно недопустим для exclusively-child приложения, минимальная правка
+— удалить соответствующую зависимость/инициализацию и согласовать политику, затем
+проверить merged manifest. Один age screen не исправляет исключительно детский продукт.
+Без подтверждения SDK-условий такое удаление не предлагается как уже обязательное.
+
+U02 | безопасность credentials | google-services.json tracked (git ls-files подтверждает).
+Это клиентская конфигурация, не service-account private key. Значения ключей/идентификаторов
+не воспроизводятся. S05 допускает публичность Firebase-only API keys при корректных
+ограничениях. Ограничения API по Android package/SHA, список разрешённых API,
+IAM/доступ к данным и история использования Console НЕ ПОДТВЕРЖДЕНЫ.
+Поиск production на токены/пароли/PRIVATE KEY и signing-настройки не выявил отдельного
+секрета; это не аудит всей истории Git или серверного аккаунта. Отзыв ключа по одному
+факту наличия google-services.json не обоснован.
+
+U03 | восстановление через реальную process death/перезагрузку ОС | monotonic deadlines
+относятся к elapsedRealtime текущей загрузки устройства. Старый дедлайн после reboot,
+Android Bundle/Parcel transport, восстановление navigation flags фактически не проверены.
+GameSettings.untimedQuestionCount @IgnoredOnParcel намеренно сохраняет старый4-field
+Parcel: результаты UNT получают конфигурацию отдельно, поэтому потеря результата
+только по этой аннотации не доказана. Android round-trip нужен, JVM replay его не заменяет.
+
+U04 | release подпись/связь с HEAD | существующий APK проходит apksigner v2,1 signer;
+v1/v3/v3.1/v4 false допустимы при minSdk29 и сами не являются ошибкой. Источник ключа,
+совпадение с upload/app-signing key Play и сборка именно HEAD НЕ ПОДТВЕРЖДЕНЫ.
+В Gradle signingConfigs нет; подпись могла выполняться Android Studio/внешним процессом.
+Не выводить/не копировать keystore, passwords или private keys.
+
+U05 | уязвимости транзитивных зависимостей | полного актуального dependency graph,
+SBOM/CVE scan и Play SDK Index результата нет. Нельзя объявлять конкретную CVE по имени
+старой библиотеки или утверждать отсутствие всех CVE. Владелец проверяет разрешённый
+releaseRuntimeClasspath и применимые advisories, затем подтверждает достижимость.
+
+U06 | доступные экспортированные SDK-компоненты | старый merged release содержит
+PlayGamesAppShortcutsActivity exported=true, ProfileInstallReceiver exported=true с
+android.permission.DUMP. Это не безусловно открытый privileged receiver. MainActivity
+exported=true требуется launcher. Эксплуатация SDK-компонента НЕ ПОДТВЕРЖДЕНА,
+нужны актуальный merged manifest и проверка обработки внешних Intent без подмены
+библиотечного manifest случайными tools:remove.
+
+U07 | release lint/R8/16KB | старые lint errors не воспроизведены, native-библиотека
+libdatastore_shared_counter.so есть в arm64-v8a и x86_64, но ABI-наличие не проверяет
+ELF/ZIP alignment16KB. Нужны новый AAB/APK, официальная16KB-проверка, новый lintRelease,
+mapping и smoke minified app. Нет доказанного R8/16KB блокера текущего HEAD.
+
+6. НАБЛЮДЕНИЯ ПО ЭТАПАМ 1–7
+
+6.1. Логика и архитектура
+Арифметика: GameRepositoryImpl:14–204 строит bounded каталоги, категории ZERO/ONE/BASIC
+с приоритетом ZERO, история допускает fallback в оставшиеся непустые категории.
+Отсутствие точной квоты в каждой короткой сессии не дефект: проценты вероятностные.
+generateOptions выбирает без повторов неправильные значения, добавляет один правильный,
+перемешивает; rightAnswer/options проверяются codec и тестами. Сложение/вычитание
+не дают отрицательный результат; умножение/деление положительные, divisor!=0;
+нулевые и единичные факты ограничены конфигурацией, не удалены произвольно.
+Level.maxFactor TEST/EASY/NORMAL/HARD=3/5/10/12; диапазоны суммы10/10/20/30.
+Long-промежуточные произведения и процентная функция защищают от Int-overflow;
+в configured division product<=144, отсутствие дополнительного Long там не проблема.
+ArithmeticHistory:9–85 хранит depth2/3/4/4, коммутативные факты канонизирует,
+запрещает третью серию одинакового ответа; prefetched вопрос не регистрируется до показа.
+
+Сравнения: ComparisonQuestionValidator проверяет форму/диапазоны/точное деление;
+TEST0..10, EASY0..100, NORMAL expression-vs-number, HARD expression-vs-expression.
+Sign/operation/distance planners и canonical keys используются, не являются мёртвыми.
+ComparisonGameSession требует полный maximumAnswers24/45/36/30 набор и в UNT берёт
+префикс5/15/12/10; полные квоты не гарантированы в префиксе, отдельной квоты для UNT
+владелец не утвердил. Нельзя объявлять отсутствие '=' в одном short TEST дефектом.
+Ограничение серий и два прохода reuse HARD проверены; повтор использования выражения
+при fallback не означает одинаковые левую/правую части в одном задании.
+
+Дроби: Fraction различает representation equality и mathematical equivalence,
+нормализует знак/сокращение, защищает Long-суммы и Int conversion. FractionQuestion
+проверяет тип/число/уникальность опций. TEST разрешает эквивалентную дробь, другие
+форматы требуют нужное представление, особенно сокращение/смешанное число.
+FractionSessionGenerator исключает повтор canonical tasks и управляет типами;
+не объявляется ошибкой, что у него своя история, отличная от арифметики.
+FractionGameSession:51–135 использует token identity, диапазон optionIndex,
+дедлайн и feedback500ms; последний UNT-ответ не требует successor.
+
+Уравнения: EquationGenerator использует AST/templates и bounded attempts4096,
+EquationValidator проверяет единственное решение, школьные nonnegative/exact arithmetic
+и историю6 заданий. AST formatting в presentation математически не парсит строки.
+Пустой/out-of-Int ввод не ответ; любое допустимое Int, в т.ч. неверное, учитывается.
+UI-клавиатура вводит цифры, в допустимых генераторах отрицательный x не требуется.
+Replay по seed и answers воспроизводит последовательность в рамках того же алгоритма;
+это не обещание совместимости произвольной будущей версии генератора.
+
+Конфигурационная таблица (TEST/EASY/NORMAL/HARD):
+Тренажёр | TIMED секунды | minimum | accuracy% | UNT число N | минимум верных при полном N
+Арифметика |8/60/60/90|3/10/20/30 правильных|50/70/80/90|6/14/25/33|3/10/20/30
+Сравнения |15/60/90/120|5/15/12/10 принятых|60/70/75/80|5/15/12/10|3/11/9/8
+Дроби |30/90/120/180|5/10/8/6 принятых|60/70/75/80|8/15/12/10|5/11/9/8
+Уравнения |90/120/180/300|5/4/4/3 принятых|80/80/80/80|5/5/5/5|4/4/4/4
+Источники: DATA/GameRepositoryImpl:209–245; D/entity/ComparisonSession:17–22,58–65;
+FractionGameSession:93–97; EquationGameSession:24–28,109–113.
+Для полного UNT критерий ceil(N*P/100) совместим с minimum; ошибочные ответы тоже
+считаются выполненными, что соответствует принятому контракту. TIMED правильный
+ответ ровно на дедлайне не принимается; UNT expiry игнорируется, feedback остаётся.
+Формат процентов display округляет вниз; сравнение критериев целочисленное/точное.
+
+Восстановление: arithmetic Bundlev3 и legacyv1/v2; comparison version1+mode и legacy
+без version/mode; fractions JSONv2+checksum и legacyv1; equations SavedState v3,
+legacyv2, v1 отвергается. Errors не должны незаметно выдавать новую timed-попытку.
+Особенность equations: restoring определяется наличием equationsVersion; если version
+пропал, но сохранились answers/issuedNext, путь нового запуска возможен (VM:66).
+Такой неполный Android snapshot не воспроизведён, это прежнее ограничение, не регрессия
+UNT. Предложение будущей защиты: узнавать остаточные session-поля, один seed маркером
+не использовать — он нужен и для нового детерминированного запуска.
+
+Навигация/жизненный цикл: currentDestination, RESUMED/isStateSaved и local navigation
+guards защищают штатные повторные click; fraction/equation имеют persistent result flag.
+Arithmetic GameFragment:224–235 не имеет persistent resultNavigated; повторная публикация
+восстановленного результата сама по себе не означает двойной ответ. Однократность
+доставки через process death НЕ ПОДТВЕРЖДЕНА. View bindings очищаются; handlers/анимации
+отменяются на teardown, viewLifecycleOwner используется. Для fraction/equation render
+также отменяется onPause. Countdown arithmetic отменяется onCleared, timed deadline
+намеренно включает фон; это не утечка только по отсутствию pause timer.
+
+Границы: domain entity GameSettings/Level/GameResult используют Android Parcelable;
+EquationGameSession зависит от domain/usecases. Это связанность, не доказанный цикл
+исполнения. Один Gradle-модуль не обеспечивает compile-time границы слоёв.
+ComparisonGameFragment630 строк объединяет render/restore/scheduling/navigation;
+FractionsGameViewModel247 строк включает transport codec, EquationsVM256 — replay.
+Рефакторинг допустим отдельно с transport characterization tests, риск средний/высокий;
+не является точечным обязательным исправлением найденной математической ошибки.
+Shared globals: GameRepositoryImpl singleton содержит неизменные lazy каталоги,
+не хранит историю всех игр; history принадлежит владельцу сессии. Порчи между играми
+по этому singleton не установлено. TODO production только шаблон backup.
+
+6.2. Ресурсы и manifest
+Все просмотренные main res XML разбираются XML parser без ошибок. Это проверка
+well-formedness, не замена AAPT resource linking/Data Binding/Lint.
+Адаптивные launcher v26 присутствуют main/release, foreground/background заданы;
+round XML идентичен обычному по SHA-256 — допустимое переиспользование.
+monochrome элемента нет; themed icon следует проверить вручную, отсутствие само
+по себе не обязательный release-blocker. minSdk29 не требует pre26 adaptive fallback.
+Raster launcher-density наборы mdpi–xxxhdpi есть; no source debug res overlay found
+кроме playstore-изображения, release overlay намеренный, его не удалять как дубль main.
+ic_sound_on/off только xxxhdpi — система может масштабировать fallback; отсутствие
+mdpi не является битой ссылкой. Новые файлы drawables уже 60dp icon target в About.
+Основные illustrations nodpi, причины/вес A20. Raw5 файлов, суммарно187231 байт.
+Нет MediaPlayer; anim xml/raw-анимаций нет, press effects реализованы ViewPropertyAnimator.
+Стили/темы/цвета/dimens ссылаются на существующие ресурсы; w360dp меняет один gap,
+не обеспечивает landscape/tablet сам по себе. Preview attrs связаны через ?attr и
+style items; regex только @attr дал бы ложный «мёртвый ресурс».
+Полные AAPT external/library references не проверялись новой сборкой.
+
+Source permissions: INTERNET; три advertising permission explicitly tools:remove.
+Старый merged release дополнительно содержит ACCESS_NETWORK_STATE, WAKE_LOCK,
+BIND_GET_INSTALL_REFERRER_SERVICE, собственное signature receiver permission.
+AD_ID/ACCESS_ADSERVICES_AD_ID/ATTRIBUTION в нём отсутствуют. Это улучшение, а не
+доказательство отсутствия любого сбора технических данных. Deep links приложения
+не объявлены; Activity launcher exported=true, app locales service exported=false.
+Cleartext/network_security_config явно не задан, HTTP-запросов приложения не найдено;
+текстовые URL в лицензии не означают, что приложение выполняет cleartext network.
+Backup A19; configChanges отсутствует — Activity штатно пересоздаётся, состояние
+не следует считать сохранённым только из-за portrait в manifest.
+
+6.3. Техническое отображение по экранам, без оценки дизайна
+Экран | Проверенный механизм | Неподтверждённое проявление/приоритет устройства
+Welcome ncs_v2_welcome | fitsSystemWindows, веса, fixed speech50dp, footer | короткое окно,
+  kk description и title при2.0; первые языковой/About диалоги.
+Hub ncs_v2_main_hub | ConstraintLayout + ScrollView, timer-card | footer/scroll после resize,
+  картам/переключателю доступны все цели TalkBack; звук клика hub добавлен.
+Lesson selection | внешний LinearLayout + ScrollView | expanded card, языки/длинные описания.
+Addition intro | ScrollView, но инструкция22dp | A04; прокрутка не увеличивает fixed child.
+Subtraction/multiplication/division intro | LinearLayout, без scroll, fixed blocks |
+  заголовок/пример/footer на320x480 и tablet landscape, font2.0.
+Arithmetic level | вертикальный layout без scroll | длинные UNT-цели, выбранная карточка,
+  disabled start до выбора, возврат с анимации/повторный click.
+Arithmetic game | ScrollView, numeric answer grid, footer overlays | A05; шесть вариантов,
+  вопрос/feedback до/после scale, числа144 и unknown обеих позиций.
+Arithmetic results success/failure | LinearLayout без scroll, fixed/shared metric items |
+  обе цели недостигнуты, только accuracy/count, длинный kk, retry/level нижние кнопки.
+Comparison rules | LinearLayout без scroll | длинное объяснение/кнопка в низком landscape.
+Comparison level | FrameLayout и вертикальное содержимое, без scroll | 4 карточки,
+  N15/N12/N10 UNT, footer и выбранный NORMAL после rotate.
+Comparison game | Frame/ConstraintLayout, gaps flex, no scroll, fitExpressionWidth |
+  HARD expression+sign, длинный feedback. Fit binary-search может уменьшать шрифт
+  до почти0px: нижней границы нет (Fragment:296). Возможная нечитаемость на экстремально
+  узком окне НЕ ПОДТВЕРЖДЕНА; после измерения нужен минимум и перенос/другой layout,
+  один minimum без reflow создаст clipping. В main issue отдельно не раздувалось.
+Comparison result | LinearLayout no scroll, оба аргумента метрик | RU/KK и EN состав
+  намеренно различен; оба состояния success/failure и большие шрифты.
+Fractions level/rules TEST/EASY/NORMAL/HARD | FrameLayout, без scroll | 4 карточки,
+  длинные requirements, rules reduction/common denominator/mixed, доступность footer.
+Fractions games picture/numerator/arithmetic/reduction/mixed/comparison/feedback |
+  динамический DataBinding layout, flexible gaps/Flow, без ScrollView | каждая форма,
+  numerator/denominator/mixed, 4 options, feedback и footer при320x480/font2.0.
+Fractions results success/failure | FrameLayout no scroll | threshold summary,
+  обе кнопки и correctness labels после восстановления/смены языка.
+Equations level | ConstraintLayout no scroll | all4 cards + неподходящий unlock hint A18.
+Equations rules | LinearLayout no scroll | 4 уровня, UNT replacement intro/goal.
+Equations game | реальные insets + compact/narrow runtime | keypad4x48dp, min answer48,
+  expression constrained flex; отрицательный marginTop=-4dp относится к декору sparkle,
+  не доказанное пересечение кнопок. При недостаточной высоте нет scroll fallback.
+Equations result | FrameLayout no scroll | newlyUnlocked/progress error и2 кнопки,
+  многострочное описание наkk, правильные/неверные/порог4 из5.
+Language dialog | ScrollView, width0.92*host, wrap_content | высота окна/insets и landscape;
+  три языка кликабельны, нет собственного click-sound, mandatory cancellation защищён.
+About/documents | ConstraintLayout maxHeight + один ScrollView, fitDialog intersect bars,
+  maxWidth370dp, sound60dp | длинные ФИО, font2.0, doc scroll и возврат позиции,
+  поворот при открытом обычном ComponentDialog (не DialogFragment).
+
+Text sizes в основном sp; применение px в comparison fit — результат runtime TextPaint,
+не ошибочное объявление основного textSize в dp. В XML есть maxLines/autoSize:
+equations answer min18sp; нельзя обещать сохранение пользовательского увеличения,
+если autosize уменьшает значение до нижней границы. Longest strings надо проверять
+по измерению glyph widths, а не количеству букв. Полная машинная опись layout ниже.
+Фиксированные48dp touch targets сами по себе корректны; проверяется размещение текста.
+Отсутствие constraints у Flow-managed include перепроверено и отброшено.
+
+Edge-to-edge: большинство корней fitsSystemWindows=true, у equations bespoke
+systemBars|displayCutout insets. MainActivity добавляет statusProtection толькоAPI35+;
+это закраска полосы, не общий отступ навигации/IME. Визуальный результат зависит от
+доставки insets и root bounds — НЕ ПОДТВЕРЖДЁН. Нельзя объявлять все экраны перекрытыми.
+Нет EditText с системной IME для equation input — там собственный keypad; поэтому
+отсутствие ime() не является автоматически пропавшей обработкой обязательной IME.
+На target36 portrait может игнорироваться наsw>=600dp по S06; существующая адаптация
+equations/диалогов учтена. Реальную работу multi-window/fold rotation надо подтвердить.
+
+6.4. Локализация и педагогическая редактура
+Объединены ВСЕ XML каждого values-каталога, в том числе lint_missing_translations.xml:
+это настоящие runtime resources, название файла не исключает их из Android.
+Число top-level string/plurals/string-array keys: base446, ru384, kk400, en400.
+Дубликатов имён в этих четырёх объединённых наборах не найдено. У kk/en отсутствует46
+base-ключей, все они nontranslatable; переводимых base-ключей для kk/en не пропущено.
+RU не повторяет62 base-ключа:46 nontranslatable и16 About/logo; используется русский
+base fallback. Это допустимо, а не16 потерянных переводов. Extra keys не обнаружены.
+
+Форматы: первичный regex на объединённый InnerText plurals показал разное количество
+%d из-за числа quantity, а EN-метрики используют дополнительный/пропускаемый позиционный
+аргумент. Проверка call sites подтвердила корректную передачу обоих result count/minimum
+аргументов; лишний аргумент String.format допустим. Alias chains и plurals нужно учитывать;
+не найден подтверждённый crash от несовместимости %s/%d или отсутствующего аргумента.
+Автоматический token comparison не заменяет запуск всех getQuantityString на Android.
+В приложении используются quantity strings; простое обвинение «plurals отсутствуют» неверно.
+Совпадения kk/en с base: цифры/математические примеры/форматы процентов, имя бренда,
+GALYAMINSKY; kk «Арифметика» — допустимый термин. Их не надо механически переводить.
+Жёсткие Kotlin/XML математические '+ − × ÷ = ? x' и '%' форматы не равны непереведённым
+инструкциям. Основные инструкции/ошибки в ресурсах. Полной runtime-проверки fallback нет.
+Locale переключает AppCompat, offline language split выключен в bundle. ru/kk/en
+разрешены setApplicationLanguage и app_locales; текущего uk runtime entry не найдено.
+
+Подтверждённые редакционные исправления — A17, A18; заглушка отдельно A12.
+Каждый перечисляет ключ, файл, текущие и предлагаемые тексты и обоснование.
+Словарь RU: слагаемое/сумма, уменьшаемое/вычитаемое/разность, множитель/произведение,
+делимое/делитель/частное; EN addend/sum, difference, factor/product, divisor/quotient,
+numerator/denominator, mixed number; KK қосылғыш/қосынды, азайту/айырма,
+көбейту/көбейтінді, бөлу/бөлінді/бөлгіш, алым/бөлім, аралас сан — в просмотренных
+учебных строках нет очевидного перепутывания numerator и denominator.
+Предпочтения «Кері/Артқа», «Құпиялық/Құпиялылық», «Күрделілік/Қиындық» неоднородны,
+но без носителя не объявляются грамматическими ошибками. Требует проверки носителем:
+суффиксы динамических UNT-целей6/14/25/33 и5/15/12/10, новые варианты A17/A18,
+естественность «Өткен уақыттың үлесі» для шкалы, юридический регистр/обращение наты.
+Короткие дружелюбные instructions и возможность бумаги соответствуют6–12; HARD
+скобки/дроби/уравнения сложнее младшей возрастной границы, но уровни явно выбираются.
+Не найдено унизительных/наказывающих сообщений. Это не педагогическая апробация на детях.
+About legal paragraphs длинные и предназначены родителям; доступны в scroll, это
+не требование ребёнку прочесть их перед каждым примером.
+
+Privacy/terms: RU/KK/EN упоминают Analytics и Play Games, регистрацию для математики
+не требуют, не обещают «вообще нет данных» или немедленного удаления при uninstall.
+Юридическая действительность и соответствие публичной веб-редакции НЕ ПОДТВЕРЖДЕНЫ;
+нужны одобренные владельцем данные/публичный URL/Console, а не языковая догадка.
+Placeholder только выявленный teacher_second_name (A12). 'Coming soon/В разработке'
+legacy-строки сейчас без runtime-потребителя, это не найденная активная недоделанная игра.
+
+6.5. Звук
+Есть один общий тип UiSoundPool, но отдельные экземпляры экранов. AudioAttributes
+USAGE_GAME/SONIFICATION, maxStreams1 на экземпляр. Внутри одного pool полифонии нет;
+между разными pool краткое перекрытие до уничтожения View возможно, НЕ ПОДТВЕРЖДЕНО.
+Асинхронная load с pending последнего события; failed load не воспроизводится.
+pool.play возвращает0 при отказе, прежний active handle сохраняется; retry/диагностики
+такого отказа нет. Слышимость первого click до мгновенной навигации не гарантирована:
+release предыдущего экрана может наступить до load complete. Это проверить на cold load,
+не заменять вывод «вызов есть» утверждением «звук всегда слышен».
+Release идемпотентный, listeners снимаются, lock сериализует play/stop/release/callback;
+нет статического Activity-context retention. Global preference default=true, при mute
+pending сбрасывается, activeStream останавливается; при unmute старое событие не оживает.
+Громкость media/system не форсируется. Работа в silent/DND зависит от политики устройства,
+USAGE_GAME и media volume; режим RINGER_SILENT не проверяется приложением отдельно.
+Нет отдельной длительной фоновой музыки, MediaPlayer и ручного AudioManager focus.
+Lifecycle замечание A06. SoundPool/JNI unit transport не проверялся. Матрица в разделе7.
+
+6.6. Зависимости/сборка/безопасность
+Точные прямые версии и план в разделе11. Объявления библиотек не считаются мёртвыми
+только потому, что классы SDK не встречаются напрямую: Navigation UI имеет transitive/
+XML API, core-ktx bundleOf и lifecycle extensions, Material theme, Constraint Flow,
+Data Binding, Safe Args реально используются. Для navigation-ui-ktx нет явных
+NavigationUI/setupWithNavController вызовов в main, но это только кандидат удаления;
+resolved transitive/API-совместимость без dependency graph не установлена.
+Root Kotlin Android plugin apply false и android.library plugin в single-app проекте
+не означают автоматически установленную лишнюю runtime-библиотеку; legacy-kapt
+задействован для Data Binding, не заменять на KSP без подтверждения поддержки.
+
+R8 minify=true, optimize default rules; custom rules keepnames Level/GameResult/
+ComparisonLevel нужны XML navigation FQCN. Слепое удаление keepnames не рекомендуется.
+Старые configuration/mapping/usage/seeds присутствуют, их наличие не доказывает
+новый release и не гарантирует сохранность соответствия mapping конкретному APK.
+Production Log.w только отказ restore comparison с exception; пользовательские
+ответы/имена/токены явно не логируются. Нет найденного debug print на каждый ответ.
+Сохранять полезную диагностику, не требовать blanket удаления всех логов.
+
+APK24,852,572 байта; aapt2 подтверждает min29/target36/compile37, package ожидаемый,
+apksigner v2 succeeds. ZIP содержит libdatastore_shared_counter.so для arm64-v8a7112,
+armeabi-v7a4416, x865148, x86_646224 байта.64-bit пары присутствуют; zip/native alignment,
+Play delivery size/AAB, maxversion, signing lineage и data safety — U04/U07.
+Google-services config — U02. No source signing secrets found, внешние хранилища не читались.
+
+6.7. Тесты
+Существующий JVM-набор содержателен для доменной математики/планировщиков, границ,
+history, чистого snapshot и equation VM с fake state/clock. Нет оснований объявлять
+все тесты бесполезными из-за одного2+2. ArithmeticGameViewModelTest — pure decisions,
+ComparisonSavedStateTest — domain replay; названия не доказывают Bundle/реальный VM.
+FractionsGameViewModel и JSON/Looper/SystemClock не получают такого JVM покрытия.
+Процессная смерть, locale migration, insets/render/audio lifecycle остаются устройству.
+Более подробная матрица и предлагаемые unit-тесты далее. Тесты не создавались.
+
+7. МАТРИЦА «СОБЫТИЕ -> ЗВУК»
+
+K=raw/key_press.ogg; C=raw/answer_correct.mp3; W=raw/answer_wrong.mp3;
+WIN=raw/game_win.mp3; LOSE=raw/game_lose.mp3. «Есть» = найден вызов, не измеренная слышимость.
+Все эффекты проходят общий mute. Отключённый/отклонённый click не обязан звучать.
+
+Событие | Наличие | Файл/место
+Welcome «Сабақ/Выбрать» | есть K | P/NcsV2WelcomeFragment:58
+Открыть язык (иконка) | есть K | там же:64
+Автоматически открыть обязательный язык | нет | там же:78–82, showIfAbsent без play
+Выбрать RU/KK/EN, в т.ч. текущий | нет | LanguageSelectionDialogFragment:62–73;
+  soundEffectsEnabled=false в теме, своего проигрывателя нет
+Отмена языка Back/outside | нет | DialogFragment cancellation; mandatory вообще запрещена
+Открыть About | есть K | NcsV2WelcomeFragment:89
+About sound on/off | намеренно нет | там же:105–107; XML soundEffectsEnabled=false
+Privacy/Terms открыть | есть K | там же:195/196
+Документ -> About экранной Back | есть K | там же:197
+Документ -> About системной Back | нет | там же:198–201
+Close About кнопкой | есть K | там же:238
+Back/outside закрыть About | нет | системный dialog dismissal
+Hub4 карточки | есть K | MainHubFragment:41/48/55/62
+Hub timer click обе стороны | есть K | MainHubFragment:76; программный restore молчит
+Hub logo -> welcome | есть K | MainHubFragment:34 + helper:113
+Неигровой logo -> hub | нет | helper:119, default callback пуст, popBackStack без play
+  применимо к явно связанным lesson/intro/level/rules экранам; игровые logo не интерактивны
+Выбор арифметической операции4 карточки | есть K | NcsV2LessonSelectionFragment:105
+Начать выбранную операцию | есть K | там же:120
+Назад из выбора операции | есть K | там же:92
+Addition «Я готов» | есть K | WelcomeFragment:48
+Subtraction/Multiplication/Division ready | есть K | каждый IntroFragment:32
+Выбор арифметического уровня4 | есть K | ChooseLevelFragment:122
+Старт арифметики | есть K | там же:181
+Назад от уровней арифметики | есть K | там же:92
+Арифметика6 ответов | C/W при принятом | GameFragment:133–140
+Арифметика экранная Back | есть K | GameFragment:101
+Сравнение rules ready | есть K | ComparisonRulesFragment:34
+Сравнение4 уровня | есть K | ComparisonLevelFragment:66
+Сравнение start/back | есть K | там же:49/59
+Сравнение3 знака | C/W при принятом | ComparisonGameFragment:172
+Сравнение экранная Back | есть K | там же:154
+Дроби4 уровня/Rules/Back | есть K | FractionsLevelFragment:49/64/72
+Дроби rules ready | есть K | FractionsRulesFragment (см. точные callsites в приложении)
+Дроби4 option или3 sign | C/W при новом принятом | FractionsGameFragment:169
+Дроби экранная и системная Back | есть K | leaveGame:176, Back dispatcher:51–52
+Дроби error dialog positive | есть K | FractionsGameFragment:79
+Уравнения4 уровня/Rules/Back | есть K | EquationsLevelFragment:27/34/88
+Уравнения rules start/back | есть K | EquationsRulesFragment:71/78
+Уравнения digits0..9 | есть K только accepted digit | EquationsGameFragment:78
+Уравнения delete/clear | есть K при canEdit | там же:83/87
+Уравнения check accepted | C/W | там же:92
+Уравнения check empty/invalid | частично K при canEdit | там же:93
+Уравнения экранная Back | есть K | там же:98
+Победа/поражение4 тренажёров | WIN/LOSE | GameFinished:68, ComparisonResult:51,
+  FractionsResult:33, EquationsResult:36; flags предотвращают штатный повтор звука при rotate
+Результат retry/choose level4 | есть K | GameFinished:167/184, ComparisonResult:119/135,
+  FractionsResult:78/88, EquationsResult:88/101
+Таймер start/tick/предупреждение/ноль | отдельного звука нет | timer callbacks/urgent меняют UI;
+  при нуле может затем звучать WIN/LOSE результата, это другой event
+Смена/показ нового вопроса, конец500ms feedback | нет | advancement не вызывает отдельный play
+Навигационный переход как самостоятельное событие | частично | чаще K на кнопке,
+  нет общей transition-sound системы
+Системный Back остальных экранов/выход приложения | нет собственных эффектов |
+  пользовательские screen Back обработаны отдельно; fractions — указанное исключение
+Generation/restore/storage error | нет отдельного error sound | UI text/dialog;
+  возможен K на кнопке выхода, C/W не используются как общий error
+Resume/открытие приложения/закрытие/rotate | нет отдельного | result sound защищён флагом
+
+Интерактивные элементы без собственного звука перечислены явно выше:3 языка,
+sound toggle (намеренно), logo->hub всех связанных неигровых экранов, системные
+dialog cancellation/Back, системный Back большинства экранов. Декоративные logo
+на игровых экранах и disabled/locked views не объявляются «пропущенными кнопками».
+Отсутствие звука само по себе не дефект: отдельной спецификации звука на каждом
+жесте нет. Точный инвентарь всех найденных play-calls будет добавлен приложением.
+
+8. МАТРИЦА UNIT-ПОКРЫТИЯ И НОВЫЕ ПРОВЕРКИ
+
+Класс/функция | Текущее покрытие | Пробел
+GameRepositoryImpl4 операции | GameRepositoryTest33, все уровни/границы/options,
+  zero/one/categories/history/invalid options | Random options и публичные Default пути
+  не полностью воспроизводимы по seed, Android UI не проверяется
+ArithmeticHistory/canonical facts | ArithmeticHistoryTest10 | реальный Bundle identity restore
+encode/decodeArithmeticQuestion | ArithmeticSavedQuestionTest2 | Bundle transport/неверный тип
+canAcceptArithmeticAnswer/deadline | ArithmeticAnswerDeadlineTest7 + ArithmeticGameViewModelTest2 |
+  реальный GameViewModel/CountDownTimer/LiveData lifecycle/finish event
+arithmeticFailureReason/percentage | ArithmeticFailureReasonTest4 + ExampleUnitTest2 полезных |
+  actual result screen, Parcel результата
+Comparison planners/basic/hard/classifiers | Basic11, Independent7, Sign6, Operation8,
+  DistancePlanner8/Classifier7, Difficulty7, Validator5, Canonical6, DataSource4 |
+  UI construction failure, скорость Android, краткий UNT не обязан повторять полные квоты
+ComparisonSession/GameSession | Session7, GameSession10, FullGame10, SavedState2 |
+  SavedState2 не выполняет настоящий Bundle restoreSession Fragment
+Fraction/math/answers | Fraction12, Validator13, Question21, IndependentRelease1 |
+  Android JSON codec/Checksum/owner transport
+Fraction generators4 + session | TEST6/EASY7/NORMAL10/HARD10, Session8, GameSession26 |
+  actual FractionsGameViewModel init/Looper/SavedStateHandle-to-Android,
+  все реально показанные layout формы и feedback replay
+EquationGenerator/Validator/Session |17/9/12, seeded domain/ошибки/границы/UNT |
+  восстановление с другой версией генератора и Android saved transport
+EquationsGameViewModel |21, seed replay, fake clock/state, input, result flags,
+  progress idempotence | реальный process death, Activity navigation/lifecycle
+EquationProgressStore |10, fake commit success/fail/retry/не понижать highest |
+  настоящий SharedPreferences commit=false может уже обновить memory
+AppSettingsStore |2, default timer/persistence/language independent |
+  новые sound default/save/отказ и Android delivery listener
+MainActivity locale/migration | unit нет | unbounded wait/fallback/API migration
+UiSoundPool/ButtonPressAnimation/BindingAdapters | unit нет | callbacks/lifecycle,
+  locale number binding, cancellation; нужен осознанный тестовый seam/среда Android
+Level configs | литеральные UNT-границы арифметики, comparison.settingsMatchEveryLevel,
+  настройки остальных проверяются domain suites | не выдавать getter==тот же getter
+  за независимый oracle; TIMED таблицы фиксировать литерально
+AuditAfterComparison |7 comparator self-tests, без запуска production1840000 |
+  не заменяет актуальный audit data/source correlation
+GenerationAuditTest |1 skipped opt-in | отдельно не включался, новых diagnostics не создавалось
+
+Предложения; НЕ написаны. P0/1/2 здесь — приоритет будущих тестов, не severity новых дефектов.
+T01 P1 soundDefaultsOnWithoutWrite | AppSettingsStore | пустой preferences | true,
+  values пуст | защита нового default; адаптировать текущий Proxy, без новых зависимостей.
+T02 P1 soundPersistsWithoutTouchingTimerOrLanguage | store | timer=false,
+  confirmed=true, sound true->false->новый owner->true | остальные ключи сохранены,
+  возвращаемые Boolean корректны | исключить reset соседних настроек.
+T03 P1 soundCommitFailureIsReported | store | fake commit=false | setter=false;
+  отдельно модель memory-update и disk-update, не утверждать автоматический rollback |
+  текущий fake всегда success не покрывает failure.
+T04 P1 pauseDropsPendingAndActivePlayback | UiSoundPool/выделяемый seam | queued load,
+  pause, successful callback; active stream, pause |0 новых play, stop ровно один,
+  unpause не replay-ит старое | новый gate из A06, требует seam/Android-capable environment.
+T05 P1 releaseRejectsLateCallbacksAndUnregistersListener | player | load pending,
+  release дважды, callback, preference change | ни play после release, одно unregister,
+  один release | existing synchronized contracts; без имитации настоящей слышимости.
+T06 P1 newerSoundReplacesOldPendingAndFailureDoesNotPlay | player |A pending,
+  B request, callback A ok/B failed |A не play, B не play; future B retry по контракту |
+  предотвращение ошибочного отложенного эффекта; maxStreams отдельно Android.
+T07 P0 localeWaitTerminatesWithoutOverwritingSavedLanguage | ограничиваемый startup policy |
+  no migration complete до budget, сохранёнkk/en | listener удалён, не ставитсяru,
+  повтор не планируется бесконечно | тест появится только после согласованного исправления A02.
+T08 P1 arithmeticOwnerFinalUntimedFeedback | GameViewModel | все4 levels, явный clock,
+  N принятых ответов,499/500ms, repeat/stale | ровноN, один result, нет successor;
+  дополнительно timed deadline-1/deadline | сейчас unit охватывает helpers, не owner.
+  Для чистой JVM нужен подтверждённый seam или Robolectric; не добавлять dependency
+  ради аудита и не писать тест, падающий на 'Method Bundle not mocked'.
+T09 P1 comparisonBundleRejectsMalformedWithoutNewAttempt | Fragment restore codec |
+  version unknown/mode wrong/IntArray malformed/phase mismatch | fail без частичного
+  session, return level, fresh generate не вызван | Android Bundle требует подходящей
+  unit-среды; pure replay не засчитывается за этот тест.
+T10 P1 fractionsJsonRoundTripKeepsOrderAndMode | FractionsSavedState | snapshots всех4
+  levels и2 modes, JSON encode/decode | тот же конкретный порядок вариантов/accepted,
+  UNT без deadline; checksum damage rejected | pure FractionSnapshot уже есть,
+  transport тест новый, org.json Android stub в plain JVM недостаточен.
+T11 P1 equationIncompleteVersionMarkerFailsSafely | EquationsVM | answers/issuedNext
+  есть, version нет; отдельно seed-only новый запуск | первый отказ restore после
+  выбранного контракта, второй допускается | укрепить неоднозначность U03/6.1;
+  до изменения контракта тест сначала документирует текущее поведение, не «красный тест ради аудита».
+T12 P2 finiteGenerationFailureIsHandled | fresh comparison creation policy | генератор
+  бросает IllegalStateException | UI recovery, без частичного списка и лишнего deadline |
+  минимальный seam после A03. Unit не доказывает отсутствие ANR на устройстве.
+T13 P2 literalTimedSettingsTable |4 конфигурации | все levels | точные секунды/minimum/
+  accuracy/max,N из таблицы6.1 | дополнить только реальные пробелы, не дублировать уже
+  существующий comparison.settingsMatchEveryLevel и литеральные UNT-таблицы.
+T14 P2 localizationArgumentsRenderForBoundaryCounts | resources/formatter |0/1/2/5/11/21,
+  ru/kk/en + key aliases | нет exception, правильный quantity/аргументы, accurate goals |
+  нужен resource-capable JVM environment; языковую естественность проверяет человек.
+
+Слабые/нестабильные/дублирующие проверки:
+- ExampleUnitTest.addition_isCorrect — единственная доказанная tautology, A16.
+- GameRepositoryTest использует repeat500/1000 и публичные генераторы с Random.Default,
+  generateOptions использует global Random даже для seed-overload. Проверки инвариантов
+  полезны, но упавшую конкретную комбинацию не всегда повторить одним seed.
+- GenerationAuditTest arithmetic прямо объявляет отсутствие seed; statistical frequency
+  assertions нельзя выдавать за детерминированный unit oracle. Opt-in guard сохранять.
+- Для остальных генераторов много Random(fixed seed) и независимых математических
+  oracle; не найден доказанный flaky-тест только из-за наличия случайности.
+- ComparisonSavedStateTest создаёт два domain sessions и повторяет события, а не
+  сериализует Bundle; это полезный replay-contract, но ограниченное название.
+- Наличие аналогичных математических assertions в independent audit и generator tests
+  намеренно даёт независимую перепроверку; массовое удаление «дублей» не обосновано.
+- Полное branch coverage не измерялось, процентов покрытия в отчёте нет.
+
+9. КОММЕНТАРИИ: КАНДИДАТЫ УБРАТЬ И НЕОБХОДИМЫЕ ОСТАВИТЬ
+
+Ни один комментарий не изменён. Список относится к тексту/закомментированному шаблону,
+не разрешает удаление активной конфигурации или полезного объяснения.
+build.gradle:1 | шаблон Android Studio | убрать очевидное описание top-level файла.
+app/proguard-rules.pro:1–6 | шаблон/ссылка | сократить при отдельной уборке.
+app/proguard-rules.pro:8–13 | закомментированный WebView JavaScript template | удалить,
+  WebView/JS interface в main нет; активные navigation keepnames:23–25 оставить.
+app/proguard-rules.pro:15–21 | шаблонные отключённые keepattributes/rename советы |
+  убрать после решения о line-number mapping; не включать их автоматически.
+R/values/themes.xml:2,4,8,12 | очевидные подписи base/primary/secondary/status | кандидаты удаления.
+R/values/themes.xml:19 | 'Customize your theme here' | устаревший шаблон, удалить.
+R/xml/backup_rules.xml:1–7 | sample-header | заменить после утверждения настоящей политики.
+R/xml/backup_rules.xml:9–13 | закомментированные пример include/exclude | удалить после A19.
+R/xml/data_extraction_rules.xml:1–5 | sample-header | аналогично.
+R/xml/data_extraction_rules.xml:8–11 | TODO/example | не скрывать незавершённость до
+  решения backup; затем убрать вместе с шаблоном.
+R/xml/data_extraction_rules.xml:14–18 | закомментированный device-transfer пример |
+  удалить после настройки, не считать активным правилом.
+T/ExampleUnitTest.kt:8–12 | boilerplate 'Example local unit test' | переписать по фактической
+  функции процентов после удаления только2+2; ссылка не объясняет поведение приложения.
+gradle.properties:1–8,10–16,19–23 | стандартные IDE/AndroidX справки | низкий приоритет,
+  при желании сократить; это настройки сборки, не пользовательский flow.
+Личных заметок/ругательств и больших закомментированных production-функций не найдено.
+
+Сохранить полезные комментарии (выборка по назначению):
+MainActivity:65–66/83–84/96/100 — locale migration, почему нельзя overwrite kk/en.
+BindingAdapter:20/30/74 — dimen уже px, solved invalidates binding, обе позиции unknown.
+GameSettings:14–16 — совместимость четырёх полей Parcel.
+GameViewModel:153/165/258/284 — финальный UNT feedback, presented history, invalid snapshot,
+  legacy unknown past. Пояснения в arithmetic codec/identity guard тоже полезны.
+ComparisonGameFragment:40/296/516 — mode ownership, group text fit, publish validated state.
+FractionsGameViewModel:67/74/87/91/110/138 — deadline после generation, failed marker,
+  exact boundary, stale identity, transport отделён от domain.
+EquationsGameViewModel:127/181/202 — monotonic deadline, feedback interval, actual progress.
+EquationProgressStore:19–20/36/56 — настоящий finished session, commit подтверждает диск,
+  serialized read-modify-write; не удалять объяснение вместе с техническим долгом.
+UiSoundPool:30/61/68/75 — strong listener, supersede pending, gate перед play,
+  failed play не теряет active handle.
+Fraction:3–8/22/41 — representation vs mathematical equality и границы Long.
+GameRepositoryImpl:64–67/174, EquationGenerator:17–18/33/66–67 — bounded поиск,
+  биекция/шаблоны/history; они объясняют неочевидные математические ограничения.
+XML equations_game:9–10, comparison_game:125–126 и w360dp gap:3 объясняют flex policy.
+Лицензионный текст шрифтов — не комментарий к удалению.
+
+10. МЁРТВЫЙ КОД/РЕСУРСЫ: ДОКАЗАТЕЛЬСТВА И ИСКЛЮЧЕНИЯ
+
+Проверены direct @type/name/R.type.name во всех main/release/debug XML/Kotlin,
+source manifest, navigation, Data Binding layouts и active proguard-rules.
+Дополнительно поиск имён по app за исключением generated build и androidTest,
+reflection/Class.forName/getIdentifier и tools:keep/raw keep правил. Runtime lookup
+таких ресурсов не найден. Наличие имени самого файла/определения не считается использованием.
+Instrumented tests по запрету не оценивались; перед будущим удалением владелец может
+сам проверить совместимость своих UI-тестов. Список удаления не относится к Android SDK ресурсам.
+
+Подтверждённые статические кандидаты:
+1) font/ncs_v2_nunito_bold.ttf —132148 байт,0 ссылок.
+2) font/ncs_v2_nunito_extrabold.ttf —132068 байт,0 ссылок. Вместе264216 байт исходников.
+   Sans Bold/ExtraBold и Nunito Black/Semibold используются, их не удалять.
+3) drawable/ncs_v2_equations_indicator.xml —413 байт,0 ссылок; вместо него активные
+   indicator_success/attention/neutral и states-level используются отдельно.
+4) drawable/ncs_v2_hub_future_card.xml —353 байт,0 ссылок; hub4 активные карточки
+   имеют отдельные backgrounds. Это не весь layout MainHub.
+5) string/progress_answers — base strings.xml:11, ru:487, kk/en вначале strings.xml;
+   нет LiveData property/pотребителя после прежней уборки.
+6) string/ncs_v2_hub_new_exercise — base:20, ru:495, kk/en:365.
+7) string/ncs_v2_hub_in_development — base:21, ru:496, kk/en:368.
+8) string/ncs_v2_hub_lock — base:25, nontranslatable. Для5–8 прямых/alias/R.string
+   потребителей не найдено. Полный module-search не обнаружил внешнего вызова имени.
+
+Код: поле analytics в WelcomeFragment и MainActivity только присваивается (A09),
+но сами инициализационные вызовы имеют SDK side effects; убрать поле != удалить SDK.
+Четыре @BindingAdapter функции, найденные только в собственных объявлениях по имени,
+активны через numberAsText/fractionTopMargin/arithmeticQuestion+Solved/arithmeticLessonExpanded.
+Их НЕ удалять. Точно мёртвых публичных классов генераторов/usecases не доказано.
+isUnlocked(level) имеет неиспользуемый parameter и постоянный true, но метод вызывается
+в4 местах EquationsLevelFragment; контракт прежней доступности не удалять как мёртвый.
+
+Не удалять автоматически:
+- ncs_v2_addition_intro и ncs_v2_result_failure: прямых R.layout ссылок нет, но
+  NcsV2AdditionIntroBinding и NcsV2ResultFailureBinding.inflate используются.
+- ncs_v2_fraction_font_license:7 объявлен без runtime lookup намеренно для SIL OFL.
+  Это notice, не мёртвый продуктовый текст; перед shrink проверить доставку лицензии.
+- fractions_preview_* и ncs_v2_metric_preview_* attrs: употребляются как ?attr,
+  style item и tools preview; отсутствие R.attr ссылки не доказывает неиспользование.
+- Дубликаты по SHA-256: launcher/round XML; answer_selected/selected_outline;
+  accent_outline/comparison_expression. Все соответствующие имена имеют ссылки.
+  Возможное объединение alias — отдельная косметическая задача, не ошибка.
+- Release/main launcher overlays и README/SCREENS/PROJECT_LOG игнорируются намеренно;
+  не считать их удалёнными/отсутствующими по git ls-files.
+- navigation-ui-ktx — кандидат dependency trim, не подтверждённая безопасная к удалению
+  зависимость без resolved graph/сборки. R8 может уже удалить её невызванный код.
+
+11. ЗАВИСИМОСТИ: ТЕКУЩЕЕ СОСТОЯНИЕ, ПОРЯДОК И РИСКИ
+
+Прямые объявления (app/build.gradle:53–73, root build.gradle:8–18):
+Gradle9.7.0; AGP9.3.1; Kotlin Android2.4.21 apply false; legacy-kapt9.3.1;
+Navigation Safe Args2.10.2; google-services4.5.0;
+core-ktx1.19.1; appcompat1.8.0; material1.14.0; constraintlayout2.2.2;
+navigation-fragment-ktx2.10.2; navigation-ui-ktx2.10.2;
+Firebase BoM35.1.0, analytics без явного номера; локальный BOM POM:18–19
+разрешает firebase-analytics24.0.0. Play Games v2 22.1.0; JUnit4.13.2.
+Объявлены androidTest ext-junit1.3.0, espresso3.7.0 — только инвентарь Gradle,
+не анализ instrumented-тестов. Data Binding и Parcelize поставляются build stack.
+JDK daemon17; compile/target bytecode11; SDK29/36/37 — разные назначения, это не конфликт.
+
+Компонент | обновление/источник | риск и обязательная проверка
+Wrapper | актуальную stable проверить на https://gradle.org/releases/ и в таблице AGP |
+  высокий при major; сначала A15, затем совместимый wrapper, не переходить на10
+  только ради удаления warning. Проверить JVM requirement и Data Binding/kapt tasks.
+AGP application/library/legacy-kapt | актуальную версию и совместимый Gradle/JDK проверить
+  https://developer.android.com/build/releases | высокий; совместно менять plugin family,
+  built-in Kotlin/DSL/R8/resource shrinking/namespace. Не менять legacy-kapt на обычный kapt
+  или KSP без поддержки Data Binding; minified release отдельно.
+Kotlin2.4.21 | https://kotlinlang.org/docs/releases.html и AGP built-in Kotlin support |
+  средний/высокий; сначала определить реально применённый compiler из успешной сборки,
+  согласовать Parcelize, stdlib metadata и Safe Args, не обновлять только apply-false
+  declaration с утверждением, что compiler уже обновлён.
+JDK17 | требования выбранных AGP/Gradle и vendor release notes |
+  средний; обновление patch сначала, toolchain и daemon не путать с jvmTarget11,
+  воспроизвести loopback/JDK path в нормальном shell, не коммитить локальный абсолютный путь.
+compileSdk37 | SDK release notes/AGP support table |
+  средний; сама декларация не доказывает установленный SDK у всех владельцев.
+targetSdk36 | https://developer.android.com/google/play/requirements/target-sdk |
+  средний/высокий при следующем target; новый large-screen/edge-to-edge behavior,
+  API37 не повышать без проверки landscape/resize. Текущую пригодность Play подтвердить Console.
+minSdk29 | обновление не требуется само по себе |
+  высокий продуктовый риск повышения: потеря Android10/11 аудитории; без причины не менять.
+core-ktx1.19.1 | https://developer.android.com/jetpack/androidx/releases/core |
+  низкий/средний; BundleCompat/deprecations, number formatting, minSdk constraints.
+appcompat1.8.0 | https://developer.android.com/jetpack/androidx/releases/appcompat |
+  средний/высокий: autoStoreLocales/service migration и recreation; clean/update ru/kk/en.
+material1.14.0 | https://github.com/material-components/material-components-android/releases |
+  средний: DayNight theme/ToggleButton min-height/window insets; все диалоги/disabled state.
+constraintlayout2.2.2 | https://developer.android.com/jetpack/androidx/releases/constraintlayout |
+  средний: Flow/dynamic wrap/negative decor margin/compact constraints; fraction layouts.
+Navigation2.10.2 + Safe Args2.10.2 | https://developer.android.com/jetpack/androidx/releases/navigation |
+  средний/высокий; обновлять согласованно, Parcelable/Serializable FQCN, generated
+  Directions, popUpTo/retry, process restore и minified keepnames.
+Firebase BOM35.1.0 | S07 на дату чтения показывает35.2.0, Analytics24.0.0 |
+  средний; BOM update не означает новую Analytics, проверить mapping/release notes,
+  сначала пригодность SDK детской аудитории, затем merged permissions/data flow.
+google-services4.5.0 | S07 показывает4.6.0 |
+  низкий/средний; generated resources/applicationId matching и вариант debug/release;
+  не изменять клиентские ключи/облако в рамках обновления версии плагина.
+Play Games22.1.0 | https://developers.google.com/android/guides/releases и S03 |
+  средний/высокий; сначала условия child-directed SDK, auto-signin/profile prompts,
+  no-GMS/offline/child account; отсутствие leaderboard calls не выключает init provider.
+JUnit4.13.2 | https://github.com/junit-team/junit4/releases |
+  низкий при patch; миграция JUnit5 отдельная задача, не условие этой игры;
+  проверить AGP unit runner и opt-in assumptions, не запускать миллионный аудит случайно.
+AndroidX test/espresso | официальные AndroidX Test release notes |
+  версии перечислены, поведение instrumented не исследовалось; обновление только
+  отдельной разрешённой задачей владельца, не делать вывод о падениях их сценариев.
+
+Порядок: восстановить воспроизводимый текущий unit запуск -> release version ->
+решение child SDK/privacy -> точечные code/resource замечания с tests -> syntax
+deprecations -> совместимый AGP/Gradle/Kotlin/JDK набор -> библиотеки UI/Navigation
+небольшими группами -> Firebase/PGS после решения об их сохранении -> release checks.
+Каждый library latest, кроме явно проверенных S07, требует повторной проверки источника;
+таблица не заявляет, что все перечисленные компоненты обязательно устарели.
+Заводить lockfile/version catalog для этого аудита не требовалось и не делалось.
+
+12. РУЧНАЯ ПРОВЕРКА НА УСТРОЙСТВЕ — КОНКРЕТНАЯ МАТРИЦА
+
+Базовые окна:320x480dp,360x640dp,402x874dp,600x480dp landscape,800x600dp;
+split-screen высотой320–480dp и изменением ширины, fold/unfold inner/outer display.
+Языки ru/kk/en; fontScale1.0/1.3/2.0, для A05 дополнительно1.1;
+display size default/large, gesture/3-button navigation, вырез/без выреза.
+API29/32 — legacy locales;33 — migration;35/36 — edge-to-edge/large-screen.
+На Android14+ нелинейный font scaling проверять реально, не простой подстановкой sp*2.
+
+M01 Clean install welcome: дождаться первого кадра, mandatory language3 варианта,
+повтор выбранного, exit/restart, system language и update с сохранённымиkk/en.
+Ожидание миграции не бесконечно; timeout не меняет сохранённый язык.
+M02 Welcome/hub/lesson selection/все4 intro/уровни: короткое окно и font2.0,
+прокрутка, нет потерянной start/back кнопки; fixed22dp инструкция и50dp speech.
+M03 Каждая игра4 levels x2 modes: correct/wrong, feedback500ms, rapid multi-click,
+stale callback, ответ ровно на deadline, UNT не завершается по времени и заканчивается
+ровноN с финальным feedback; прогресс100% и threshold[-1/0/+1].
+M04 Arithmetic операции4, unknown result/operand, шесть вариантов,0/1,
+division divisor=1, max12*12; footer0/33 и33/33,14/14,25/25 на320dp и всех scale.
+M05 Comparison TEST/EASY/NORMAL/HARD длинные обе стороны, тройка знаков,
+wrong feedback и свёрнутый таймер; fit текста сохраняет читаемую нижнюю границу.
+M06 Fractions семь игровых layouts, TEST shaded, numerator/denominator, reduce,
+mixed, equal/unequal, add/subtract;4 ответа, Feedback comparison отдельным layout,
+ошибка генерации/restore доступно возвращает к выбору.
+M07 Equations4x48dp keypad, длинный AST, maxInt/empty input/leading zeros/delete/clear,
+compact <800dp и narrow<360dp; answer field/submit/feedback/footer видимы.
+M08 Result success/failure во всех4 тренажёрах: count only/accuracy only/both,
+UNT/оба языка составов метрик, newlyUnlocked/storage failure, retry сохраняет mode.
+M09 Rotate/resize/split/fold в QUESTION/FEEDBACK/FINISHED и на выборе уровня;
+реальная смерть процесса с восстановлением, одно событие результата/навигации,
+порядок конкретных options сохраняется. Force-stop не подменять process death.
+M10 Reboot с сохранённой попыткой: явный согласованный outcome для monotonic deadline.
+M11 About: full names, font2.0, sound icon60dp не перекрывает заголовок, документы,
+Back экранный/системный, прежний About scrollY, resize/pоворот при открытом диалоге.
+M12 Звук first cold click/быстрые клики/navigation: K/C/W/WIN/LOSE, mute на активном
+stream и pending load, unmute без replay, restart сохранённого mute, Home/lock screen
+во время result/load, media volume0/RINGER_SILENT/DND, headphones и другое audio app.
+M13 Accessibility TalkBack: fractions numerator/denominator descriptions, language
+selected, buttons disabled, focus после dialogs, result title, sound on/off action.
+M14 Offline/no GMS/child account: все математические занятия доступны без регистрации,
+PGS auto auth/profile prompt, actual SDK requests и Analytics advertising ID absence.
+M15 Backup/transfer prefs/progress + locale upgrade; никакой новый game result из
+испорченного snapshot, storage commit failure пользователю виден после будущего исправления.
+M16 Fresh minified release наAPI29 и36: все Safe Args/Parcelable пути, logo->hub,
+R8 resource removal и font-license notice; проверять именно подписанный новый артефакт.
+Ни один M01–M16 не помечен выполненным в этом аудите.
+
+13. ПОРЯДОК ИСПРАВЛЕНИЙ И КОМАНДЫ ВЛАДЕЛЬЦУ
+
+1) Зафиксировать published maxversion/upload key и исправить A01; пересобрать после
+   разрешения владельцем, старый APK не переименовывать как доказательство новой версии.
+2) Получить решение по U01/U02 из актуальных SDK-условий/Console/трафика. Синхронно
+   обновлять privacy/Data safety, если реально меняется сбор. Не удалять SDK по догадке.
+3) A02 с отдельными миграционными сценариями; не повторять уже откатившийся небезопасный fallback.
+4) При воспроизведении A03/A04/A05/A06 — минимальные исправления и targeted regression
+   tests, проверить mode/deadline/feedback; адаптивность A05 ранее отложена, согласовать
+   изменение геометрии отдельно, а не менять её в read-only аудите.
+5) A07/A10/A17/A18 и ФИО после предоставления данных; A08 только после I/O измерения.
+6) A09/A11/A14/A15/A16 — небольшая уборка после доказательной проверки, не трогать
+   полезные binding/keep/license. Комментарии только отдельной командой владельца.
+7) A19–A21 — выбранная backup/размер/shrink политика; затем зависимости пораздельно.
+8) Новый unit + release/lint + minified smoke + ручная матрица + Play prelaunch/internal track.
+
+Команды PowerShell (только рекомендации; НЕ запускались в этом аудите, кроме unit):
+Set-Location -LiteralPath 'D:\Android Project\NumCompSim_Release'
+$env:GRADLE_USER_HOME = 'D:\Android Project\NumCompSim_Release\.gradle'
+$env:JAVA_HOME = 'C:\Users\Galyaminsky\.jdks\ms-17.0.21.0.2'
+.\gradlew.bat testDebugUnitTest --no-daemon --console=plain --warning-mode all
+.\gradlew.bat assembleRelease --no-daemon --console=plain --warning-mode all
+.\gradlew.bat bundleRelease --no-daemon --console=plain --warning-mode all
+.\gradlew.bat lintRelease --no-daemon --console=plain --warning-mode all
+При офлайн-полном кэше можно добавить --offline, при отсутствии нужных artifacts
+разрешить загрузку после проверки сети. Для диагностики loopback повторить unit
+с --stacktrace в нормальном shell; запрет других Gradle задач в этом аудите соблюдён.
+Для выбора обновлений владельцем отдельно: dependencyInsight по releaseRuntimeClasspath
+для конкретной библиотеки (не выдаётся за уже выполненное разрешение транзитивных версий).
+Signing для bundle/assemble обеспечить существующим безопасным способом владельца;
+не передавать passwords в командной строке и не коммитить keystore.
+
+После сборки проверить НОВЫЙ путь, не старый переименованный APK:
+& 'C:\Users\Galyaminsky\AppData\Local\Android\Sdk\build-tools\36.0.0\aapt2.exe' dump badging '.\app\build\outputs\apk\release\app-release.apk'
+& 'C:\Users\Galyaminsky\AppData\Local\Android\Sdk\build-tools\36.0.0\apksigner.bat' verify --verbose '.\app\build\outputs\apk\release\app-release.apk'
+Путь output может отличаться — сверить фактически созданный output-metadata.
+APK Analyzer/bundletool: размер по ABI/language, merged permissions, SDKs, ELF/ZIP16KB.
+Сохранить SHA-256 AAB/APK и именно соответствующий mapping.txt до загрузки в Play.
+Проверить Console target API/64-bit/16KB requirements, Data safety/Target Audience/privacy URL.
+
+14. ОТБРОШЕНО ПОСЛЕ ПЕРЕПРОВЕРКИ
+
+X01 «Gradle версия расходится с output-metadata» — нет, обе2.5/8. Настоящая ошибка
+назначения2.6 и бинарная проверка описаны A01, не выдумано расхождение источников.
+X02 «В сравнениях по-прежнему unchecked restore без обработки» — текущий restore
+валидирует и catches RuntimeException, поздно публикует state; остался deprecated API.
+X03 «На app source только INTERNET, значит SDK не добавили permissions» — старый
+merged manifest добавил network/wake/referrer; рекламные3 удалены действительно.
+X04 «Нет logEvent -> Firebase не собирает данные» — auto-init/provider и документация
+S02 опровергают вывод; также отсутствие consent API само по себе не доказывает нарушение
+всех применимых законов, тут проверка Families/фактических данных U01.
+X05 «Любое наличие google-services.json = секретная утечка» — клиентский конфиг,
+Firebase-only keys публичны при правильных ограничениях; U02 сохраняет проверку Console.
+X06 «allowBackup=true = эксплуатируемая уязвимость» — не доказано, политика A19.
+X07 «portrait гарантирует отсутствие поворота target36 tablet» — неверно поS06.
+X08 «Все layout дети без individual constraints сломаны» — Flow в дробных expressions
+задаёт размещение referenced ids; не включены в дефекты constraints.
+X09 «Все non-scroll экраны доказанно обрезаны» — нет runtime, есть только ограничения
+и конкретные сценарии A04/M02. Insets/compact/Flow учтены.
+X10 «ncs_v2_addition_intro/result_failure мертвы» — живые generated binding inflate.
+X11 «BindingAdapter функции не вызываются по имени» — вызываются генератором по атрибутам.
+X12 «Preview attrs не используются» — есть ?attr/tools/style употребления.
+X13 «Лицензия шрифта мусорная строка» — намеренный notice; сохранять при shrink.
+X14 «nunito_sans_bold/extrabold лишние» — использованы, кандидаты только Nunito без Sans.
+X15 «В uk есть активная локаль» — runtime не найден; следы только документационные/исторические.
+X16 «kk/en неполные, потому что в strings.xml меньше строк» — учитываются другие XML;
+недостающие keys nontranslatable, ru корректно получает свой base.
+X17 «Разное количество %d у plurals — mismatch» — число quantities разное; единичный
+Android getQuantityString использует один выбранный item. EN result intentionally иной,
+все требуемые позиционные аргументы переданы.
+X18 «Любое совпадение строк с RU — машинный неперевод» — примеры/цифры/бренд/проценты
+и «Арифметика» допустимы. Настоящая KK лингвистическая экспертиза ещё нужна.
+X19 «2+2 единственный тест в ExampleUnitTest» — ещё2 настоящих теста процентов.
+X20 «Replay = Bundle round-trip = process death» — разные уровни, статус не смешан.
+X21 «UNT нужна отдельная sign quota/full equality balance» — не утверждено владельцем,
+полный набор сохраняет квоты, префикс не обязан их повторять.
+X22 «isUnlocked=true неиспользуемый код/новая таймерная регрессия» — вызывается и было
+сознательно сохранено; исправлять надо противоположный текст A18, не блокировать игры.
+X23 «commit надо везде заменить apply» — language/progress используют durable result,
+фактический main-thread cost ещё измерять. Store failure моделировать с учётом memory.
+X24 «Звук не имеет общего выключателя/не освобождается» — текущая реализация уже имеет
+pref/listener/stop/release; A06 касается foreground, не возвращает прежний неверный диагноз.
+X25 «Все play вызовы гарантируют звук» — cold loading/navigation release может подавить;
+слышимый результат проверять устройством. Отсутствие звука языка/mute — не crash.
+X26 «minify=true без явного shrinkResources означает R8 выключен» — R8 включён;
+AGP9.3 имеет новый DSL, effective resource removal проверять отдельно A21.
+X27 «APK64-bit отсутствует» — в существующем ZIP есть arm64-v8a/x86_64.
+X28 «APK unsigned, потому что нет signingConfigs» — apksigner v2 succeeds;
+происхождение ключа/Play match неизвестно. v1 false приmin29 не ошибка.
+X29 «Исторические lint198 errors актуальны на HEAD» — источники изменены/нет новых
+отчётов, DataBinding quickfix issue не доказывает malformed XML. Нового lint не запускали.
+X30 «Набор unit сейчас352 PASS» — current daemon не запустился; только старый XML.
+X31 «Статистический audit_after доказывает Android скорость/нет ANR/полное покрытие» —
+десктопные окна/seed и domain invariants не равны Android lifecycle/графике/пользователю.
+
+15. САМОПРОВЕРКА, ВНЕШНИЕ ИСТОЧНИКИ И ОСТАВШИЕСЯ ДАННЫЕ
+
+Перепроверены наиболее рискованные ложные выводы: version по бинарному APK; классы
+binding вместо R.layout; ?attr/Flow; текущий restore comparison вместо старого отчёта;
+new sound mute вместо старого аудита; source vs merged manifest; legacy/new AGP DSL;
+русский base fallback; per-quantity formats и согласованное EN представление;
+seed replay vs настоящий transport; memory vs disk приcommit=false; unsigned vs отсутствие DSL.
+Каждая A-находка содержит evidence/влияние/предложение/проверку/риск/границу уверенности.
+Широкие архитектурные перемещения отделены от точечных исправлений.
+
+Что не доказано: свежая компиляция/успех unit/R8/Lint/AAB, выпуск из HEAD,
+runtime crashes/ANR/точный clipping/OOM/слышимый звук, post-reboot transport,
+отсутствие всех неиспользуемых частных методов/imports (без compiler/Lint это нельзя
+гарантировать), безопасность всех транзитивных SDK/внешних экспортированных Activity,
+legal/Families одобрение, ключи/ограничения Google Cloud, публичная privacy URL,
+носительская редактура KK и педагогическая апробация. Это границы, а не скрытые PASS.
+Нужны данные владельца: published versionCode и upload key fingerprint без private key,
+консольные настройки SDK/Data safety/Target Audience, утверждённое второе ФИО,
+результат приведённых команд, устройства/языковая экспертиза.
+
+Официальные источники, прочитаны02.12.2026; полный вывод основан прежде всего на проекте:
+S01 Families: https://support.google.com/googleplay/android-developer/answer/9893335?hl=en
+S02 Firebase collection: https://firebase.google.com/docs/analytics/android/configure-data-collection
+S03 Play Games auth: https://developer.android.com/games/pgs/platform-authentication
+S04 Resource optimizer DSL: https://developer.android.com/topic/performance/app-optimization/customize-which-resources-to-keep
+S05 Firebase key security: https://firebase.google.com/support/guides/security-checklist
+S06 Target36 behavior: https://developer.android.com/about/versions/16/behavior-changes-16
+S07 Firebase release table: https://firebase.google.com/support/release-notes/android
+S01 использован для общего требования пригодности SDK/возрастной декларации, а не
+как доказательство запрета именно22.1.0. S02 различает analytics collection и AAID.
+S03 описывает автоматическую platform auth, её фактический запуск в этом APK не наблюдался.
+S04 различает новый optimization DSL и поддерживаемые legacy флаги, это учтено A21.
+S05 условен на корректные API restrictions. S06 подтверждает необходимость tablet resize.
+S07 подтверждает лишь указанные BoM/plugin/Analytics номера на дату чтения; остальные
+latest оставлены к проверке, без номеров по памяти. CVE clearance не выполнялся.
+
+Далее — автоматически снятые описи без изменения исходников: suites/tests, layout,
+точные sound calls, longest localized strings, historical diagnostic summaries.
+
+ПРИЛОЖЕНИЕ A. СОХРАНЁННЫЕ JUNIT SUITES (01.12.2026, НЕ НОВЫЙ ПРОГОН)
+AppSettingsStoreTest | tests=2; failures=0; errors=0; skipped=0; seconds=0.041; timestamp=2026-12-01T07:13:16.897Z
+  Проверки: timerDefaultsToEnabledWithoutWritingAPreference; timerIsPersistedAcrossOwnersAndLanguageConfirmationNeverResetsIt
+ArithmeticAnswerDeadlineTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.01; timestamp=2026-12-01T07:13:16.944Z
+  Проверки: finishedGameRejectsFurtherAnswers; answerImmediatelyBeforeDeadlineIsAccepted; untimedAnswersIgnoreDeadlineButKeepIdentityAndFinishedGuards; answerAtOrAfterDeadlineIsRejectedEvenBeforeTimerCallback; repeatedAnswerForPreviousQuestionIsRejectedEvenWhenValuesMatch; absentCurrentQuestionRejectsAnswer; explicitTimedModeMatchesDefaultDeadlineBehavior
+ArithmeticFailureReasonTest | tests=4; failures=0; errors=0; skipped=0; seconds=0.012; timestamp=2026-12-01T07:13:16.958Z
+  Проверки: inconsistentFailedResultIsRejected; onlyAccuracyIsMissing; bothGoalsAreMissingIncludingZeroAnswers; onlyCorrectAnswerMinimumIsMissing
+ArithmeticGameViewModelTest | tests=2; failures=0; errors=0; skipped=0; seconds=0.001; timestamp=2026-12-01T07:13:16.973Z
+  Проверки: acceptanceKeepsIdentityAndFinishedGuardsInBothModes; configuredUntimedBoundariesRetainCountAndAccuracyRequirements
+ArithmeticHistoryTest | tests=10; failures=0; errors=0; skipped=0; seconds=3.726; timestamp=2026-12-01T07:13:16.981Z
+  Проверки: twentyThousandPresentedQuestionsPerOperationAndLevelReportCategoryDriftAndObeyAllConstraints; twoEqualAnswersOnDifferentFactsForbidAThirdEqualAnswer; everyLegalTwoQuestionTestHistoryHasASuccessorForEveryCategoryAndFormat; exhaustedOneCategoryUsesBasicWithoutRelaxingEitherConstraint; restorePreservesTailAndAnswersWithoutReregisteringTheCurrentQuestion; depthIsPerLevelAndTheOldestPresentedFactExpires; commutativeFactsIgnoreOrientationAndAllFactsIgnoreUnknownPosition; constantRandomBitsStillTerminateOnEveryOperationAndLevel; invalidOrForeignHistoryIsRejectedInsteadOfSilentlyIgnored; newGamesAndRepositoryCallsCannotLeakOrMutateHistory
+ArithmeticSavedQuestionTest | tests=2; failures=0; errors=0; skipped=0; seconds=0.002; timestamp=2026-12-01T07:13:20.710Z
+  Проверки: malformedTransportCannotProducePlayableQuestions; allOperationsAndPositionsPreserveDisplayedOptionsAndAnswer
+AuditAfterComparisonTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.014; timestamp=2026-12-01T07:14:56.742Z
+  Проверки: readerRejectsTrailingDataDuplicateKeysAndMalformedNumbers; fractionRegressionChecksCountsAndObservationDenominators; equationTargetsUseTwelveEasyTemplatesAndEightNormalHardTemplates; readerHandlesNestedBaselineShapeEscapesAndNumericKinds; finalPresentedCategoryCanFailEvenWhenItsPrimaryDrawMeetsTheQuota; missingAfterOrZeroDenominatorCannotPassATarget; strictViolationIsNotHiddenByALargeDenominator
+GenerationAuditTest | tests=1; failures=0; errors=0; skipped=1; seconds=0.006; timestamp=2026-12-01T07:14:56.757Z
+  Проверки: auditExistingGenerationScenarios
+ComparisonBasicSessionGeneratorTest | tests=11; failures=0; errors=0; skipped=0; seconds=55.946; timestamp=2026-12-01T07:13:20.717Z
+  Проверки: easyGeneratesTwoThousandCompleteSessions; hardGeneratesTwoThousandCompleteSessions; normalSessionMeetsAllQuotasAndRanges; normalGeneratesTwoThousandCompleteSessions; testSessionIsCompleteValidBalancedAndUnique; testAndEasyGeneratorsFollowSignAndDistancePlansForTheSameSeed; hardSessionMeetsAllQuotasAndRanges; hardStillContainsTenEqualitiesBetweenDifferentExpressions; testGeneratesTwoThousandCompleteSessions; easySessionHasExactDistancesAndMostlyTwoDigitNumbers; sameSeedReproducesCompleteSessionsAndDifferentSeedsChangeThem
+ComparisonCanonicalKeyTest | tests=6; failures=0; errors=0; skipped=0; seconds=0.001; timestamp=2026-12-01T07:14:16.666Z
+  Проверки: differentExpressionsWithEqualValuesKeepDifferentKeys; swappingSidesKeepsKeyEvenWhenCorrectSignChanges; additionAndMultiplicationOperandSwapsKeepKey; subtractionOperandOrderRemainsSignificant; divisionOperandOrderRemainsSignificant; operationRemainsPartOfStructure
+ComparisonDifficultyClassifierTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.003; timestamp=2026-12-01T07:14:16.678Z
+  Проверки: multiplicationUsesBothFactorsAtLevelBounds; testAndEasyHaveNoCalculationDifficultyRule; hardSubtractionDetectsBorrowAtAnyPlace; divisionUsesDivisorAndQuotientAtLevelBounds; normalAdditionUsesUnitsCarryOnly; normalSubtractionUsesTensBorrow; hardAdditionDetectsCarryAtAnyPlace
+ComparisonDistanceClassifierTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.005; timestamp=2026-12-01T07:14:16.684Z
+  Проверки: testHasNoCategoriesAndEqualityHasNoCategory; hardMixedMultiplicationAndDivisionUseDifferentBoundaries; normalMultiplicationAndDivisionUseOwnBoundaries; hardArithmeticGroupChecksAllBoundariesIncludingSubtraction; hardTabularGroupChecksAllBoundariesAndUnreachableDistance; easyChecksEveryBoundaryAndOutsideRange; normalAdditionAndSubtractionUseArithmeticBoundaries
+ComparisonDistancePlannerTest | tests=8; failures=0; errors=0; skipped=0; seconds=0.008; timestamp=2026-12-01T07:14:16.692Z
+  Проверки: lessAndGreaterOrientationsDoNotAffectAssignments; allLevelsHaveCorrectSizeAndCategoryQuotas; assignmentsAreNotFixedBlocksOrCycles; rejectsIncompleteSignPlans; acceptsBothTestVariantsAndRejectsOldOrIncorrectQuotas; sameSeedReproducesAssignments; bothRoundingVariantsStillOccurForNormal; differentSeedsChangeOrderWithoutChangingFixedQuotas
+ComparisonFullGameScenarioTest | tests=10; failures=0; errors=0; skipped=0; seconds=1.022; timestamp=2026-12-01T07:14:16.705Z
+  Проверки: fiftySeedUntimedSessionsHaveValidMathAndReportSignStatistics; untimedResultsCoverEveryCorrectCountAtEveryLevel; mixedAnswersRespectExactPassingBoundaryAndMinimum; expiryDuringFeedbackKeepsAnswerAndWaitsForFeedback; generatedFullSessionsEndAtMaximumForEveryLevel; untimedGeneratedPrefixesRespectTheExistingAccuracyBoundaries; expiryBeforeAnswerExcludesDisplayedQuestion; sequentialDataRequestsCreateIndependentSessions; allWrongAnswersReachMaximumButFail; duplicateAnswerCannotAdvanceBeforeFeedback
+ComparisonGameSessionTest | tests=10; failures=0; errors=0; skipped=0; seconds=0.011; timestamp=2026-12-01T07:14:17.732Z
+  Проверки: requiresCompleteSingleLevelSet; answerIsCountedImmediatelyAndNextQuestionWaitsForFeedback; untimedSessionsFinishAtConfiguredCountOnlyAfterFinalFeedback; timeExpiryExcludesUnansweredQuestion; timeExpiryDuringFeedbackKeepsAnswerUntilFeedbackEnds; questionsArePresentedInProvidedOrder; minimumDoesNotFinishAndInvalidTransitionsAreRejected; maximumEndsOnlyAfterFeedbackAndRejectsFurtherAnswers; untimedExpiryEventsNeverFinishQuestionOrFeedbackEarly; explicitTimedModeRetainsMaximumAndExpiryBehavior
+ComparisonIndependentGenerationAuditTest | tests=7; failures=0; errors=0; skipped=0; seconds=28.013; timestamp=2026-12-01T07:14:17.747Z
+  Проверки: normalLevelAcrossOneThousandSeeds; hardFindingFailsEvenWhenASoftFindingIsAlsoPresent; testLevelAcrossOneThousandSeeds; softFindingDoesNotSkipLaterChecksAndHardViolationStillThrows; hardLevelAcrossTwoThousandSeeds; softFindingsAreReportedWithoutFailingTheMandatoryGate; easyLevelAcrossOneThousandSeeds
+ComparisonOperationPlannerTest | tests=8; failures=0; errors=0; skipped=0; seconds=0.082; timestamp=2026-12-01T07:14:45.764Z
+  Проверки: sameSeedReproducesBothPlans; differentSeedsProduceDiverseSequencesWithUnchangedQuotas; readyQuestionShuffleLimitsFinalSignRunsAndPreservesEveryQuestionAndGroupRound; hardHasExactlyTenOfEachGroup; constantRandomBitsDoNotRequireRandomRetries; plansAreNotFixedCyclesOrUnshuffledBlocks; impossibleSignRunConstraintFailsExplicitlyWithoutRelaxation; normalHasExactlyNineOfEachOperation
+ComparisonQuestionValidatorTest | tests=5; failures=0; errors=0; skipped=0; seconds=0.005; timestamp=2026-12-01T07:14:45.848Z
+  Проверки: numberLevelsCheckBothBoundsAndFormat; normalAndHardRejectZeroOperandsAndNonpositiveResults; hardMixedAndTabularPairsCheckTheirOwnBounds; hardArithmeticGroupChecksNewBoundsWithoutApplyingThemToMixedPairs; normalChecksAllOperationsAndNumberRangesInBothOrientations
+ComparisonSavedStateTest | tests=2; failures=0; errors=0; skipped=0; seconds=0.054; timestamp=2026-12-01T07:14:45.855Z
+  Проверки: untimedFinalFeedbackAndExpiryRemainIndependentOfAndroidScheduling; domainReplayPreservesCountersQuestionAndPendingFeedbackForBothModes
+ComparisonSessionDataSourceTest | tests=4; failures=0; errors=0; skipped=0; seconds=0.088; timestamp=2026-12-01T07:14:45.911Z
+  Проверки: sequentialRequestsAreIndependent; sameSeedIsReproducibleAcrossDataSourceInstances; providesCompleteSetsForEveryLevel; existingArithmeticOperationsRemainAvailable
+ComparisonSessionTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.002; timestamp=2026-12-01T07:14:46.002Z
+  Проверки: exactAccuracyBoundaryPassesAndOneFewerCorrectAnswerFails; minimumIsRequiredButDoesNotEndSession; fractionalAccuracyBoundariesUseActualAnswerCountsAndTruncatedPercentages; maximumAnsweredEndsSessionAndRejectsFurtherAnswers; wrongAnswersCountAndZeroIsSafe; settingsMatchEveryLevel; untimedCountersUseConfiguredLimitAndCountEveryAcceptedAnswer
+ComparisonSignPlannerTest | tests=6; failures=0; errors=0; skipped=0; seconds=0.213; timestamp=2026-12-01T07:14:46.006Z
+  Проверки: sameSeedReproducesEachLevelPlan; differentSeedsKeepQuotasAndCanChangeOrder; testExtraInequalityCanGoToEitherSignAndIsSeedReproducible; twoThousandSeedsPreserveQuotasLimitRunsAndDoNotProduceAFixedCycle; everyLevelHasExactSizeAndSignQuotas; outputIsNotAFixedCycleOrUnshuffledBlocks
+EquationGameSessionTest | tests=12; failures=0; errors=0; skipped=0; seconds=0.16; timestamp=2026-12-01T07:14:46.224Z
+  Проверки: untimedFiveAnswersFinishAfterFeedbackWithFourOfFivePassingAndThreeFailing; untimedResultsCoverEveryCorrectCountAtEveryLevel; successAndBothIndependentFailureConditionsForEveryLevel; nullInputDuplicateAnswerAndStaleQuestionNeverChangeCounters; fiftySequentialQuestionsAtEveryLevelPreserveGeneratorHistoryRules; accuracyIsComparedExactlyAndMinimumDoesNotEndTheSession; initialGenerationFailureDoesNotReturnAnIncompleteSession; eachLevelHasApprovedSettingsAndStartsWithAValidatedQuestion; generationFailureIsExplicitAndDoesNotLoseOrDoubleCountAcceptedAnswer; expiryBeforeAnswerFinishesWithNoAnswersAndIsIdempotent; expiryAfterAcceptedAnswerRetainsItAndBlocksAdvancement; explicitAndDefaultTimedSessionsCanContinuePastFiveAndStillExpire
+EquationGeneratorTest | tests=17; failures=0; errors=0; skipped=0; seconds=7.892; timestamp=2026-12-01T07:14:46.389Z
+  Проверки: hardSixtyThousandQuestionsMeetTemplateTargets; eachApprovedTemplateCanBeRequestedWithoutEstablishingQuotas; rejectedExactRepeatAlsoKeepsTheSelectedTemplate; easySixtyThousandQuestionsMeetGroupAndTemplateTargets; normalSixtyThousandQuestionsMeetTemplateTargets; oneHundredSeedsPerLevelWithTwentyConsecutiveQuestions; equalitySideAndCommutativePermutationsCannotReappear; failedNumberCandidateRetriesTheSameSelectedTemplate; aThirdIdenticalStructureIsImpossibleWhenTheTemplateIsRestricted; testSixtyThousandQuestionsPreserveTheExistingAlgorithmAndHistory; attemptBudgetAndWrongLevelFailExplicitly; sameSeedAndSameHistoryProduceTheSameSequence; testRetainsItsPerAttemptTemplateSelectionAndCanonicalHistory; exhaustedNumberSearchFailsWithoutSwitchingTemplates; easyGroupBoundaryAndAllSixIndicesSelectTheExpectedTemplate; everyBalancedTemplateCanYieldToTheExistingThirdStructureRestriction; onlyTheLastSixEquationsBlockAnExactRepeat
+EquationProgressStoreTest | tests=10; failures=0; errors=0; skipped=0; seconds=0.01; timestamp=2026-12-01T07:14:54.283Z
+  Проверки: repeatedAndFailedAttemptsNeverResetOrAdvancePastTheirOwnSuccessor; malformedMissingAndWrongTypeValuesSafelyFallBackWithoutRepairWrites; cannotSkipLevelsByCompletingLockedSessions; firstLaunchOnlyUnlocksTestAndDoesNotWrite; failedUnfinishedAndTooShortSessionsDoNotWrite; untimedCompletionRetriesFailedWritesWithoutDoubleAdvanceOrRollback; savingAndRestoringUsesOnlyTheHighestLevelName; successfulFinishedSessionsUnlockAllLevelsSequentiallyAndHardIsLast; otherCategoryKeysAreNeitherReadAsUnlocksNorModified; diskWriteFailureIsReportedExplicitly
+EquationsGameViewModelTest | tests=21; failures=0; errors=0; skipped=0; seconds=0.128; timestamp=2026-12-01T07:14:54.313Z
+  Проверки: untimedLevelsIgnoreTimeAndFinishAtFiveOnlyAfterTheLastFeedback; digitsDeletionClearEmptyAndOverflowDoNotCreateAnswers; recreationDuringFeedbackPreservesItsOriginalEndAndDoesNotRecountAnswer; incompleteSnapshotOrMissingSeedFailsExplicitlyInsteadOfStartingANewGame; correctAndWrongAnswersBothAdvanceAndPreserveTheGeneratorHistory; restoredFinalUntimedFeedbackFinishesOnceAtItsOriginalBoundary; legacyV2WithoutModeRemainsTimedAndUnknownNewModeFailsExplicitly; onlySuccessfulFinishedSessionsPersistUnlocksAndCompletionIsIdempotent; finishedResultsAreDeliveredOnceAcrossRepeatedRefreshAndReplay; deadlineDuringFeedbackFinishesDomainButPreservesThe500msDisplay; changingLaunchSettingDoesNotChangeAnActiveOrRestoredMode; untimedCompletionUsesTheUnchangedProgressStoreOnceAfterFeedback; versionOneIsRejectedOnEveryRecreationWithoutReplayingOrWritingProgress; untimedLaunchArgumentAndRejectedAnswersKeepTheFiveQuestionBudget; explicitTimedModePreservesDeadlineReplayAndUnlimitedQuestionAdvancement; untimedReplayKeepsModeFeedbackAnswersAndFinalResultAcrossLongAbsence; formatterPreservesTemplateParenthesesAndNeverSolvesTheEquation; backgroundExpiryAndFinishedReplayNeverReenableInput; replayRestoresInputCountersCurrentQuestionAndTheFutureGeneratorSequence; allLevelsUseDomainDurationAndRejectAtTheExactDeadline; acceptedAnswerAutomaticallyAdvancesAt500msAndCannotBeAcceptedTwice
+EquationValidatorTest | tests=9; failures=0; errors=0; skipped=0; seconds=0.013; timestamp=2026-12-01T07:14:54.295Z
+  Проверки: explicitHistoryChecksCommutativityEqualitySidesWindowAndStructureRuns; declaredTemplateCannotHideDifferentTreesOrExtraUnknowns; expressionEvaluationRejectsInvalidArithmeticWithoutExceptions; easySupportsAllOperationsAndUnknownInEachPosition; boundsApplyToEveryIntermediateNotOnlyTheFinalEquality; testHasExactlyFourFormsAndInclusiveBounds; everyHardTemplateHasValidAndInvalidExamples; everyNormalTemplateHasValidAndInvalidExamples; ambiguousAndDegenerateEquationsAreNotValidatedByOneSubstitution
+ExampleUnitTest | tests=3; failures=0; errors=0; skipped=0; seconds=0.001; timestamp=2026-12-01T07:14:54.442Z
+  Проверки: answerPercentagePreservesExactPercentagesWithoutOverflow; addition_isCorrect; answerPercentageUsesZeroForNoAnswersAndTruncatesFractions
+FractionEasyQuestionGeneratorTest | tests=7; failures=0; errors=0; skipped=0; seconds=0.033; timestamp=2026-12-01T07:14:54.447Z
+  Проверки: reducibleSourceRecordIsNotChangedBeforeReadingItsComponents; sameSeedReproducesEachTypeAndExactOptionOrder; correctPositionIsNotFixedForEitherType; allFortyFiveSourceRecordsWorkForBothTypes; minimumDenominatorWorksWithRepeatedRandomBitsForBothTypes; oneHundredSeedsForEachTypeProduceValidQuestions; mixedSequenceOfRequestedTypesIsReproducibleWithoutSharedState
+FractionGameSessionTest | tests=26; failures=0; errors=0; skipped=0; seconds=0.094; timestamp=2026-12-01T07:14:54.487Z
+  Проверки: untimedPlayConsumesTheWholeExistingSetAtEveryLevelIncludingWrongAnswers; defaultAndExplicitTimedPlayKeepDeadlineFeedbackAndSnapshotRestoration; restoringQuestionPreservesQuestionsOptionsAnswersPositionAndDeadline; repeatedStaleForeignAndInvalidOptionsDoNotChangeStatistics; reconstructedQuestionsRejectOldObjectEventsAndCopiedListsCannotMutateSession; untimedResultsCoverEveryCorrectCountAtEveryLevel; deadlineDuringFeedbackWaitsForItsEndWithoutAcceptingAnotherAnswer; untimedLastAnswerWaitsForFeedbackAndRejectsAllLaterAnswerEvents; untimedQuestionAndFeedbackIgnoreElapsedGameTime; acceptanceCountsImmediatelyAndFeedbackEndsAtExactlyFiveHundredMs; untimedStartStillRequiresCompleteSetAndSafeFeedbackTimes; lastAnswerFinishesOnlyAfterFeedbackAndFinishedEventsAreIdempotent; untimedFinalFeedbackReconstructionKeepsItsBoundaryAtEveryLevel; testEquivalentCorrectDisplayedFractionIsAccepted; untimedInvalidForeignStaleAndFeedbackAnswersDoNotConsumeTheSet; malformedSnapshotsAndOverflowingOrNegativeTimesAreRejected; restoringSynchronizesExpiredQuestionAndFeedbackIncludingLastAnswer; untimedMalformedPhaseSnapshotsAreRejectedWithoutChangingTheSource; exactSuccessThresholdsForEveryLevel; answersMustBeStrictlyBeforeDeadline; unansweredQuestionAndZeroAnswersAreNotCounted; snapshotsRestoreBothModesAndUntimedFeedbackNeverTurnsIntoAnExpiredGame; simultaneousDeadlinesAndLargeTimeJumpFinishExactlyOnce; settingsMatchLiteralTimedAndUntimedTablesAtEveryLevel; untimedFullSetsRespectExistingSuccessBoundaries; restoringFeedbackPreservesSelectionAndDoesNotRecountOrRestartDelay
+FractionHardQuestionGeneratorTest | tests=10; failures=0; errors=0; skipped=0; seconds=0.041; timestamp=2026-12-01T07:14:54.584Z
+  Проверки: repeatedRandomBitsDoNotCauseRetryLoops; conversionCoversWholePartsOneThroughThreeAndPreservesReducibleSources; sameSeedReproducesEachTypeAndExactOptionOrder; conversionSearchSkipsIntegerSources; searchSkipsSameDenominatorsIntegerZeroNegativeAndLcm63; correctPositionVariesForAllThreeTypes; everyAllowedNonintegerConversionSourceCanBeSelected; oneHundredSeedsForEachTypeProduceValidQuestions; suppliedRandomReproducesMixedSequencesWithoutSharedState; arithmeticAllowsProperAndImproperSumsAndLcmExactly60
+FractionIndependentReleaseTest | tests=1; failures=0; errors=0; skipped=0; seconds=0.008; timestamp=2026-12-01T07:14:54.627Z
+  Проверки: generatedAnswersAgreeWithIndependentIntegerArithmetic
+FractionMathValidatorTest | tests=13; failures=0; errors=0; skipped=0; seconds=0.002; timestamp=2026-12-01T07:14:54.637Z
+  Проверки: hardArithmeticRejectsIntegerZeroNegativeUnreducedAndWrongResults; testFractionChecksOriginalBoundsAndProperness; hardConversionAllowsWholePartsOneThroughThreeAndReducibleSources; hardConversionRejectsInvalidSourceWholePartAndFractionalPart; easyChecksSourceBoundsAndAnswersFromOriginalRecord; normalComparisonAllowsEquivalentFractionsAndAllThreeSigns; normalArithmeticRejectsInvalidOperandsAndNoncanonicalOrWrongAnswers; hardArithmeticAllowsLcmExactly60AndImproperNonintegerSum; normalArithmeticAllowsSameDenominatorsAndLcmExactly24; normalReductionRequiresReducibleSourceAndFullyReducedAnswer; hardArithmeticRequiresProperBoundedOperandsAndDifferentDenominators; normalArithmeticRejectsZeroNegativeIntegerAndImproperResults; testPartsAndFractionAnswerUseMathematicalValue
+FractionNormalQuestionGeneratorTest | tests=10; failures=0; errors=0; skipped=0; seconds=0.152; timestamp=2026-12-01T07:14:54.642Z
+  Проверки: comparisonsNeverShowIdenticalRecordsAndSessionsKeepAllSigns; arithmeticReachesSameDifferentAndBoundaryDenominatorsIncludingLcm24; repeatedRandomBitsStillTerminateForEveryType; oneHundredSeedsForEachTypeProduceValidQuestions; boundedSearchSkipsIntegerZeroNegativeAndExcessiveLcmCandidates; comparisonSupportsAllSignsIncludingDifferentEquivalentRecords; reductionPreservesSourceAndProducesFullyReducedAnswer; sameSeedReproducesConditionsAndExactOptionOrderForEveryType; sequenceOfRequestedTypesIsReproducibleWithoutSharedState; correctPositionVariesForAllFourTypes
+FractionQuestionTest | tests=21; failures=0; errors=0; skipped=0; seconds=0.016; timestamp=2026-12-01T07:14:54.798Z
+  Проверки: wrongRuntimeFormatsAreRejectedDespiteErasedGenericLists; optionCountMatchesExerciseFormat; duplicateNumericOptionsAreRejectedEvenWhenTheyAreWrong; reductionSeparatesOriginalConditionFromReducedCorrectAnswer; mixedAnswerPreservesFractionalRecordAndRequiresProperFractionalPart; arithmeticDoesNotReduceStoredOperands; testPictureStoresCountsAndReturnsFractionWithoutReducingIt; reductionRejectsSoleEquivalentButIncompletelyReducedAnswer; comparisonRequiresEverySignOnceAndUsesMathematicalValue; arithmeticAlsoRequiresReducedCorrectOption; missingCorrectOptionsAreRejectedForEveryAnswerFormat; hardConversionStoresOriginalAndReturnsMixedNumber; conversionRejectsIncompleteCorrectPartAndEquivalentMixedOptions; emptyAndOversizedOptionSetsAreRejected; easyExercisesUseOriginalNumeratorAndDenominator; optionOrderIsPreservedAndInputListIsCopied; normalComparisonUsesTypedSignsAndMathematicalEquality; duplicateAndEquivalentFractionsAreRejectedForCorrectAndWrongOptions; arithmeticSupportsBothLevelsAndOnlyFractionAnswers; invalidConditionsAreRejectedByExistingMathValidators; mixedDistractorsDoNotOverflowOrAcquireNewWholePartBounds
+FractionSessionGeneratorTest | tests=8; failures=0; errors=0; skipped=0; seconds=0.444; timestamp=2026-12-01T07:14:54.816Z
+  Проверки: constantRandomStillBuildsFullSessionsWithoutRelaxingRules; mixedTypeSessionsDoNotRetainOneFixedBlockOrder; sameSeedsReproduceConditionsAndEveryOptionOrder; canonicalKeysRespectRawEasyRecordsButMathematicalEquivalenceElsewhere; noHistoryLeaksBetweenSessionsOrLevels; keysIgnoreAdditionAndComparisonSwapsButPreserveTypeAndOrderedSubtraction; oneHundredSeedsForEveryLevelProduceCompleteValidUniqueSessions; exhaustedCandidateFiltersFailExplicitlyForEverySingleGeneratorType
+FractionTest | tests=12; failures=0; errors=0; skipped=0; seconds=0.006; timestamp=2026-12-01T07:14:55.263Z
+  Проверки: arithmeticReducesWideIntermediateValuesBeforeCheckingIntBounds; reductionIsExactAndDoesNotMutateOriginal; subtractionHandlesEqualAndDifferentDenominators; comparisonOrdersDifferentValuesExactly; improperFractionsRemainFractions; zeroDenominatorIsRejected; comparisonHandlesIntBoundariesWithoutOverflow; unrepresentableArithmeticResultsThrowInsteadOfWrapping; constructionPreservesOriginalRepresentation; reductionHandlesIntMinValueWithoutAbsOverflow; additionHandlesEqualAndDifferentDenominators; mathematicalEqualityIsIndependentOfRepresentation
+FractionTestQuestionGeneratorTest | tests=6; failures=0; errors=0; skipped=0; seconds=0.009; timestamp=2026-12-01T07:14:55.272Z
+  Проверки: everyAllowedPictureCanProduceFourDistinctOptions; repeatedRandomBitsDoNotCauseCandidateRetryLoops; sameSeedReproducesConditionsAndExactOptionOrder; suppliedRandomReproducesASequenceWithoutSharedGeneratorState; oneHundredSeedsProduceValidQuestionsWithoutFailure; correctPositionIsNotFixedAcrossSeeds
+GameRepositoryTest | tests=33; failures=0; errors=0; skipped=0; seconds=1.452; timestamp=2026-12-01T07:14:55.288Z
+  Проверки: multiplicationPercentageBoundariesMatchEveryLevelInBothFormats; multiplicationModelCoversEveryFactorPairAndRejectsInvalidProducts; subtractionCategoriesPartitionAllAllowedPairsAndEveryPairIsReachableInBothFormats; additionPercentageBoundariesUseLevelEvenWhenMaximumsMatch; questionsRespectEveryLevelRangeAndContainOneCorrectOption; divisionModelCoversEveryPairAndRejectsZeroInexactAndOverflow; allValidEquationsAtEachLevelBoundaryResolveTheMissingValue; multiplicationCategoryAndFormatFrequenciesStayWithinTwoPointsForTwentyThousandQuestionsPerLevel; multiplicationQuestionsRespectBothFormatsAndAllLevelBounds; divisionCategoryAndFormatFrequenciesStayWithinTwoPointsForTwentyThousandQuestionsPerLevel; divisionCategoriesPartitionAllOrderedPairsAndEveryPairIsReachableInBothFormats; generateUseCasePassesAdditionLevelAndPreservesOtherOperationArguments; additionCategoryFrequenciesStayWithinTwoPercentagePointsForTwentyThousandQuestionsPerLevel; subtractionPercentageBoundariesUseLevelAndPreserveZeroPriorityInBothFormats; countAndAccuracyThresholdsHaveIndependentBoundaryCases; multiplicationCategoriesPartitionAllOrderedPairsAndEveryPairIsReachableInBothFormats; subtractionQuestionsCoverBothFormatsAndStayWithinEveryLevelRange; multiplicationFormatsAreApproximatelyBalancedAndZeroCanBeWrong; divisionPercentageBoundariesMatchEveryLevelInBothFormats; additionCategoriesPartitionAllAllowedOrderedPairsAndEveryPairIsReachable; accuracyHandlesNoAnswersAndAllCorrectOrWrong; subtractionAllowsZeroAndMaximumBoundaryCases; divisionQuestionsStayExactAndRespectAllLevelBoundsAndFormats; gameResultRetainsOperationAndDefaultsToAddition; divisionFormatsAreApproximatelyBalancedAndZeroCanOnlyBeWrong; additionPreservesSingleOptionAndFullOptionRangeSupport; subtractionRejectsInvalidOptionCountsForEveryLevel; questionComputesCorrectAnswerAtRangeBoundaries; additionRejectsInvalidOptionCountsForEveryLevel; subtractionCategoryAndFormatFrequenciesStayWithinTwoPointsForTwentyThousandQuestionsPerLevel; settingsMatchEveryLevel; accuracyTruncationRespectsEachLevelThresholdBoundary; repeatedSubtractionGenerationUsesBothFormatsApproximatelyEqually
+
+ПРИЛОЖЕНИЕ B. ВСЕ MAIN LAYOUT: ПРОКРУТКА И SYSTEM FIT
+activity_main.xml: root=androidx.fragment.app.FragmentContainerView, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_addition_intro.xml: root=ScrollView, scroll nodes=1, fitsSystemWindows nodes=1
+ncs_v2_answer_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_brand_header.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_comparison_game.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_comparison_level.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_comparison_result.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_comparison_rules.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_division_intro.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_documents_dialog.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=1, fitsSystemWindows nodes=0
+ncs_v2_equation_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_equations_game.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_equations_level.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_equations_navigation.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_equations_result.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_equations_rules.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_feedback_item.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fraction_answer_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fraction_mixed.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fraction_parts.xml: root=me.proton.jobforandroid.compositionofnumbers.presentation.FractionPartsView, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fraction.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_brand.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_comparison_expression.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_expression.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_footer_comparison.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_footer_regular.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_game_arithmetic.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_comparison.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_feedback.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_mixed.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_numerator.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_picture.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_game_reduction.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_level.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_navigation.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_result_failure.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_result_success.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_rule_fraction.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_fractions_rules_easy.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_rules_hard.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_rules_normal.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_fractions_rules_test.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_game.xml: root=ScrollView, scroll nodes=1, fitsSystemWindows nodes=1
+ncs_v2_language_dialog.xml: root=ScrollView, scroll nodes=1, fitsSystemWindows nodes=0
+ncs_v2_lesson_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_lesson_selection.xml: root=LinearLayout, scroll nodes=1, fitsSystemWindows nodes=1
+ncs_v2_level_item.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_level_selection.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_main_hub.xml: root=androidx.constraintlayout.widget.ConstraintLayout, scroll nodes=1, fitsSystemWindows nodes=1
+ncs_v2_metric_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_multiplication_intro.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_progress_item.xml: root=FrameLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_result_failure.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_result_success.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_subtraction_intro.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+ncs_v2_timer_item.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_timer_toggle_card.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=0
+ncs_v2_welcome.xml: root=LinearLayout, scroll nodes=0, fitsSystemWindows nodes=1
+Неинтерактивные include/item layouts не обязаны иметь собственный ScrollView/insets.
+
+ПРИЛОЖЕНИЕ C. ПОЛНЫЙ ИНВЕНТАРЬ SOUND PLAY-CALLS
+ChooseLevelFragment.kt:92 | sounds?.play(R.raw.key_press)
+ChooseLevelFragment.kt:122 | sounds?.play(R.raw.key_press)
+ChooseLevelFragment.kt:181 | sounds?.play(R.raw.key_press)
+ComparisonGameFragment.kt:154 | sounds?.play(R.raw.key_press)
+ComparisonGameFragment.kt:172 | sounds?.play(if (gameSession.lastAnswerCorrect == true) R.raw.answer_correct else R.raw.answer_wrong)
+ComparisonLevelFragment.kt:49 | sounds?.play(R.raw.key_press)
+ComparisonLevelFragment.kt:59 | sounds?.play(R.raw.key_press)
+ComparisonLevelFragment.kt:66 | sounds?.play(R.raw.key_press)
+ComparisonResultFragment.kt:51 | sounds?.play(if (result.isSuccess) R.raw.game_win else R.raw.game_lose)
+ComparisonResultFragment.kt:119 | sounds?.play(R.raw.key_press)
+ComparisonResultFragment.kt:135 | sounds?.play(R.raw.key_press)
+ComparisonRulesFragment.kt:34 | sounds?.play(R.raw.key_press)
+DivisionIntroFragment.kt:32 | sounds?.play(R.raw.key_press)
+EquationsGameFragment.kt:78 | if (model.digit(digit)) sounds?.play(R.raw.key_press)
+EquationsGameFragment.kt:83 | if (model.canEdit) sounds?.play(R.raw.key_press)
+EquationsGameFragment.kt:87 | if (model.canEdit) sounds?.play(R.raw.key_press)
+EquationsGameFragment.kt:92 | if (accepted) sounds?.play(if (model.lastAnswerCorrect == true) R.raw.answer_correct else R.raw.answer_wrong)
+EquationsGameFragment.kt:93 | else if (model.canEdit) sounds?.play(R.raw.key_press)
+EquationsGameFragment.kt:98 | sounds?.play(R.raw.key_press)
+EquationsLevelFragment.kt:27 | sounds?.play(R.raw.key_press)
+EquationsLevelFragment.kt:34 | sounds?.play(R.raw.key_press)
+EquationsLevelFragment.kt:88 | sounds?.play(R.raw.key_press)
+EquationsResultFragment.kt:36 | if (!soundTriggered) { soundTriggered = true; sounds?.play(sound) }
+EquationsResultFragment.kt:88 | sounds?.play(R.raw.key_press)
+EquationsResultFragment.kt:101 | sounds?.play(R.raw.key_press)
+EquationsRulesFragment.kt:71 | sounds?.play(R.raw.key_press)
+EquationsRulesFragment.kt:78 | sounds?.play(R.raw.key_press)
+FractionsGameFragment.kt:79 | sounds?.play(R.raw.key_press)
+FractionsGameFragment.kt:169 | sounds?.play(if (accepted.lastAnswerCorrect) R.raw.answer_correct else R.raw.answer_wrong)
+FractionsGameFragment.kt:176 | sounds?.play(R.raw.key_press)
+FractionsLevelFragment.kt:49 | sounds?.play(R.raw.key_press)
+FractionsLevelFragment.kt:64 | sounds?.play(R.raw.key_press)
+FractionsLevelFragment.kt:72 | sounds?.play(R.raw.key_press)
+FractionsResultFragment.kt:33 | sounds?.play(resultSound)
+FractionsResultFragment.kt:78 | sounds?.play(R.raw.key_press)
+FractionsResultFragment.kt:88 | sounds?.play(R.raw.key_press)
+FractionsRulesFragment.kt:32 | sounds?.play(R.raw.key_press)
+GameFinishedFragment.kt:68 | sounds?.play(if (result.winner) R.raw.game_win else R.raw.game_lose)
+GameFinishedFragment.kt:167 | sounds?.play(R.raw.key_press)
+GameFinishedFragment.kt:184 | sounds?.play(R.raw.key_press)
+GameFragment.kt:101 | sounds?.play(R.raw.key_press)
+GameFragment.kt:140 | sounds?.play(if (answer == question.rightAnswer) R.raw.answer_correct else R.raw.answer_wrong)
+MainHubFragment.kt:34 | bindExistingLogoNavigation(view, R.id.mainHubFragment) { sounds?.play(R.raw.key_press) }
+MainHubFragment.kt:41 | sounds?.play(R.raw.key_press)
+MainHubFragment.kt:48 | sounds?.play(R.raw.key_press)
+MainHubFragment.kt:55 | sounds?.play(R.raw.key_press)
+MainHubFragment.kt:62 | sounds?.play(R.raw.key_press)
+MainHubFragment.kt:76 | timerToggle.setOnClickListener { sounds?.play(R.raw.key_press) }
+MultiplicationIntroFragment.kt:32 | sounds?.play(R.raw.key_press)
+NcsV2LessonSelectionFragment.kt:92 | sounds?.play(R.raw.key_press)
+NcsV2LessonSelectionFragment.kt:105 | sounds?.play(R.raw.key_press)
+NcsV2LessonSelectionFragment.kt:120 | sounds?.play(R.raw.key_press)
+NcsV2WelcomeFragment.kt:58 | sounds?.play(R.raw.key_press)
+NcsV2WelcomeFragment.kt:64 | sounds?.play(R.raw.key_press)
+NcsV2WelcomeFragment.kt:89 | sounds?.play(R.raw.key_press)
+NcsV2WelcomeFragment.kt:195 | privacyLink.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.privacy_policy_full_text) }
+NcsV2WelcomeFragment.kt:196 | termsLink.setOnClickListener { sounds?.play(R.raw.key_press); selectDocument(R.string.terms_and_conditions_full_text) }
+NcsV2WelcomeFragment.kt:197 | backButton.setOnClickListener { sounds?.play(R.raw.key_press); showAbout() }
+NcsV2WelcomeFragment.kt:238 | .setOnClickListener { sounds?.play(R.raw.key_press); dialog.dismiss() }
+SubtractionIntroFragment.kt:32 | sounds?.play(R.raw.key_press)
+WelcomeFragment.kt:48 | sounds?.play(R.raw.key_press)
+Всего текстовых строк sounds?.play: 61; владельцев UiSoundPool: 22. Из них в20 файлах
+вызов UiSoundPool(requireContext начинается на одной строке; ещё2 вызова многострочные
+(GameFinishedFragment, ComparisonResultFragment). Это особенности записи, не отсутствие pool.
+Один обработчик/cycle может обслуживать несколько интерактивных элементов; число строк не равно числу кнопок.
+
+ПРИЛОЖЕНИЕ D. ДЛИННЫЕ RU/KK ИНТЕРФЕЙСНЫЕ СТРОКИ
+values-ru/strings.xml | fractions_restore_error | chars=86 | Не удалось восстановить сохранённую тренировку. Выбери сложность, чтобы начать заново.
+values-ru/strings.xml | ncs_v2_fraction_mixed_accessibility | chars=83 | Смешанное число: целая часть %1$d, дробная часть — числитель %2$d, знаменатель %3$d
+values-ru/strings.xml | fractions_generation_error | chars=81 | Не удалось подготовить тренировку. Вернись к выбору сложности и попробуй ещё раз.
+values-ru/strings.xml | ncs_v2_multiplication_intro_explanation | chars=66 | Умножай числа и находи пропущенное.\nВместо ? выбери верное число.
+values-ru/strings.xml | ncs_v2_subtraction_intro_explanation | chars=66 | Вычитай числа и находи пропущенное.\nВместо ? выбери верное число.
+values-ru/strings.xml | fractions_easy_rule | chars=63 | Сверху — числитель,\nснизу — знаменатель.\nНазови нужное число.
+values-ru/strings.xml | equations_result_accuracy_missing | chars=60 | Минимум %1$d ответов выполнен, но точность пока ниже %2$d%%.
+values-ru/strings.xml | ncs_v2_comparison_result_failure_dynamic | chars=57 | Для успеха нужны минимум %1$d ответов\nи точность %2$d%%.
+values-kk/strings.xml | ncs_v2_about_description | chars=108 | Мектеп оқушыларына арналған математикалық жаттықтырғыш: ауызша есептеу, салыстыру, бөлшектер және теңдеулер.
+values-kk/lint_missing_translations.xml | fractions_restore_error | chars=93 | Сақталған жаттығуды қалпына келтіру мүмкін болмады. Қайта бастау үшін қиындық деңгейін таңда.
+values-kk/lint_missing_translations.xml | fractions_generation_error | chars=82 | Жаттығуды дайындау мүмкін болмады. Қиындық деңгейін таңдауға оралып, қайталап көр.
+values-kk/lint_missing_translations.xml | equations_result_accuracy_missing | chars=79 | Кемінде %1$d жауап беру талабы орындалды, бірақ дәлдік әзірге %2$d%%-дан төмен.
+values-kk/lint_missing_translations.xml | ncs_v2_fraction_mixed_accessibility | chars=71 | Аралас сан: бүтін бөлігі %1$d, бөлшек бөлігінің алымы %2$d, бөлімі %3$d
+values-kk/lint_missing_translations.xml | equations_restore_error | chars=70 | Ойынды қалпына келтіру мүмкін болмады. Қиындық деңгейін таңдауға орал.
+values-kk/strings.xml | ncs_v2_comparison_result_failure_accuracy_dynamic | chars=68 | %3$d жауап бердің — жарайсың!\nБірақ дәлдік әзірге %2$d%%-дан төмен.
+values-kk/lint_missing_translations.xml | equations_generation_error | chars=68 | Тапсырманы құрастыру мүмкін болмады. Қиындық деңгейін таңдауға орал.
+values-en/strings.xml | ncs_v2_about_description | chars=113 | A math practice app for schoolchildren: mental math, comparing numbers and expressions, fractions, and equations.
+values-en/lint_missing_translations.xml | fractions_easy_rule | chars=79 | The numerator is on top.\nThe denominator is below.\nChoose the correct number.
+values-en/lint_missing_translations.xml | fractions_generation_error | chars=76 | Could not prepare the session. Return to difficulty selection and try again.
+values-en/lint_missing_translations.xml | fractions_restore_error | chars=72 | Could not restore the saved session. Choose a difficulty to start again.
+values-en/strings.xml | ncs_v2_comparison_result_failure_dynamic | chars=70 | To succeed, answer at least %1$d questions\nand reach %2$d%% accuracy.
+values-en/lint_missing_translations.xml | equations_result_accuracy_missing | chars=67 | You answered at least %1$d questions, but accuracy is below %2$d%%.
+values-en/strings.xml | ncs_v2_result_failure_count_perfect_description | chars=65 | No mistakes — great job!\nGet %3$d more right to reach your goal.
+values-en/lint_missing_translations.xml | ncs_v2_fraction_mixed_accessibility | chars=63 | Mixed number: whole part %1$d, numerator %2$d, denominator %3$d
+Длина в символах служит списком для устройства, не доказывает ширину/ошибку переноса.
+
+ПРИЛОЖЕНИЕ E. ДОПОЛНИТЕЛЬНАЯ ПЕРЕПРОВЕРКА ФОРМАТОВ И СОХРАННОСТИ
+Повторно разрешены string aliases во всех4 объединённых наборах; для plurals
+сопоставлены соответствующие quantity (при отсутствии в base используется other).
+Конфликтов типов одного и того же позиционного аргумента:0; циклов/неразрешённых
+string aliases не обнаружено. Дополнительные аргументы EN/KK сверены с call sites:
+ComparisonGameFragment:239–248 (relation/expressions), GameFinishedFragment:109–112,
+ComparisonResultFragment:83–110, FractionsGameFragment:246–248,
+FractionsResultFragment:52–70, EquationsGameFragment:199–200,
+EquationsResultFragment:45–51,64–67. Дополнительные поля используются в локализованном
+тексте, а не требуют исчезнувшего аргумента; отдельной format-crash находки не получено.
+Повторный поиск sound_enabled/isSoundEnabled/setSoundEnabled/UiSoundPool в src/test:
+совпадений нет; A07 подтверждён независимо от названий классов тестов.
+Шаблоны PRIVATE KEY/client_secret/storePassword/keyPassword/authorization/bearer/api-token
+в main Kotlin/XML и Gradle/proguard совпадений не дали; значения google-services.json
+не печатались, облачные ограничения и история Git этим не проверены.
+Повторно проверены родительские D:\AGENTS.md и D:\Android Project\AGENTS.md: не найдены.
+SHA-256 каждого tracked-файла совпал между контрольными снимками до создания отчёта
+и после его записи. git diff --check без замечаний; tracked diff пуст.
+git status --short --untracked-files=all: единственная строка ?? FINAL_AUDIT_2.6.txt.
+Отчёт не игнорируется и не добавлен в Git index. Исправления не применялись.

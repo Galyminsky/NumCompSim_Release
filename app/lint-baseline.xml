@@ -1,0 +1,995 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Temporary workaround: only the 110 XmlEscapeNeeded findings recorded in LINT_FIX_2.6.txt. -->
+<issues format="5" by="lint 9.3.1">
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="14"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="18"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="22"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="26"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="30"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_answer_item.xml"
+            line="65"
+            column="29" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_level.xml"
+            line="13"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_level.xml"
+            line="145"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_level.xml"
+            line="157"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_level.xml"
+            line="170"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_level.xml"
+            line="183"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="14"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="18"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="22"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="26"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="30"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="34"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="38"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="42"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="46"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="190"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="209"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="229"
+            column="43" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_comparison_result.xml"
+            line="264"
+            column="32" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="20"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="24"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="28"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="32"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="36"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_equation_item.xml"
+            line="126"
+            column="24" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_feedback_item.xml"
+            line="12"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_feedback_item.xml"
+            line="16"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_feedback_item.xml"
+            line="20"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="11"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="15"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="19"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="23"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="27"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="31"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="189"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="202"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="215"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="236"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="249"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="262"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="285"
+            column="33" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_game.xml"
+            line="326"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="14"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="18"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="22"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="26"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="30"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="34"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="38"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="57"
+            column="35" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="129"
+            column="43" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_item.xml"
+            line="143"
+            column="39" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="13"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="17"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="163"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="176"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="190"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_lesson_selection.xml"
+            line="204"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="13"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="17"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="21"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="25"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="29"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="33"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="87"
+            column="39" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="106"
+            column="39" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_item.xml"
+            line="116"
+            column="46" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="13"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="17"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="21"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="25"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="29"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="33"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="165"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="177"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="190"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_level_selection.xml"
+            line="203"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_metric_item.xml"
+            line="13"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_metric_item.xml"
+            line="17"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_metric_item.xml"
+            line="21"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_metric_item.xml"
+            line="25"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_metric_item.xml"
+            line="29"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_progress_item.xml"
+            line="9"
+            column="25" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_progress_item.xml"
+            line="16"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_progress_item.xml"
+            line="20"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_progress_item.xml"
+            line="82"
+            column="29" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="10"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="14"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="18"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="22"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="26"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="30"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="34"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="38"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="183"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_failure.xml"
+            line="203"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="10"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="14"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="18"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="22"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="161"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_result_success.xml"
+            line="181"
+            column="37" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_timer_item.xml"
+            line="9"
+            column="25" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_timer_item.xml"
+            line="11"
+            column="19" />
+    </issue>
+
+    <issue
+        id="XmlEscapeNeeded"
+        message="`&lt;` must be escaped (as `&amp;lt;`) in attribute values">
+        <location
+            file="src/main/res/layout/ncs_v2_timer_item.xml"
+            line="15"
+            column="19" />
+    </issue>
+
+</issues>

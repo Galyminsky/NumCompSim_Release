@@ -30,7 +30,7 @@ class ComparisonLevelFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2ComparisonLevelStartButton.installButtonPressAnimation()
         binding.ncsV2ComparisonLevelBackButton.installButtonPressAnimation()
         savedInstanceState?.getString(SELECTED_LEVEL_KEY)?.let {

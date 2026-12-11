@@ -20,8 +20,8 @@ class EquationsRulesFragment : Fragment(R.layout.ncs_v2_equations_rules) {
     private var sounds: UiSoundPool? = null
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        bindExistingLogoNavigation(view, R.id.equationsRulesFragment)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        bindExistingLogoNavigation(view, R.id.equationsRulesFragment) { sounds?.play(R.raw.key_press) }
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         val level = EquationLevel.values().firstOrNull { it.name == arguments?.getString("level") }
             ?: EquationLevel.TEST
         val (label, example, body) = when (level) {
