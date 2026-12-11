@@ -1,6 +1,7 @@
 package me.proton.jobforandroid.compositionofnumbers.presentation
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -34,7 +35,7 @@ class MainHubFragment : Fragment() {
         bindExistingLogoNavigation(view, R.id.mainHubFragment) { sounds?.play(R.raw.key_press) }
         // Reuse the same native elevation as the existing hub cards.
         view.findViewById<View>(R.id.ncs_v2_hub_timer_card).elevation = binding.ncsV2HubArithmeticCard.elevation
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2HubArithmeticCard.setOnClickListener {
             val navController = findNavController()
             if (navController.currentDestination?.id == R.id.mainHubFragment) {
@@ -71,7 +72,9 @@ class MainHubFragment : Fragment() {
         val timerToggle = binding.root.findViewById<ToggleButton>(R.id.ncs_v2_timer_toggle)
         timerToggle.isChecked = settings.isTimerEnabled()
         timerToggle.setOnCheckedChangeListener { _, enabled ->
-            settings.setTimerEnabled(enabled)
+            if (!settings.setTimerEnabled(enabled)) {
+                Log.w("MainHubFragment", "Timer setting changed in memory but could not be saved to disk")
+            }
         }
         timerToggle.setOnClickListener { sounds?.play(R.raw.key_press) }
     }

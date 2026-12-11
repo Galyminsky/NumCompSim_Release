@@ -23,7 +23,7 @@ class SubtractionIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         bindExistingLogoNavigation(view, R.id.subtractionIntroFragment) { sounds?.play(R.raw.key_press) }
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2ReadyButton.installButtonPressAnimation()
         binding.ncsV2ReadyButton.setOnClickListener {
             val navController = findNavController()

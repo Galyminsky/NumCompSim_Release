@@ -61,7 +61,7 @@ class ChooseLevelFragment : Fragment() {
                 if (startPending && !selectionInProgress) selectedLevel?.let { launchGameFragment(it) }
             }
         })
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
         binding.ncsV2BackButton.installButtonPressAnimation { !selectionInProgress && !navigationStarted }
         binding.ncsV2StartGameButton.installButtonPressAnimation()
         val savedLevel: Level? = findNavController().currentBackStackEntry

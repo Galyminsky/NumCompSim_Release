@@ -25,7 +25,7 @@ class FractionsResultFragment : Fragment() {
         val args = FractionsResultFragmentArgs.fromBundle(requireArguments())
         val timerEnabled = requireArguments().getBoolean(AppSettingsStore.TIMER_ENABLED_ARGUMENT, true)
         val resultSound = if (args.success) R.raw.game_win else R.raw.game_lose
-        sounds = UiSoundPool(requireContext(), R.raw.key_press, resultSound)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press, resultSound)
         resultSoundTriggered = resultSoundTriggered ||
             (savedInstanceState?.getBoolean(RESULT_SOUND_TRIGGERED) == true)
         if (!resultSoundTriggered) {

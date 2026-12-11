@@ -31,7 +31,7 @@ class EquationsResultFragment : Fragment(R.layout.ncs_v2_equations_result) {
             result.answeredCount.toLong() * settings.accuracyPercent
         val percent = if (result.answeredCount == 0) 0 else (result.correctCount.toLong() * 100 / result.answeredCount).toInt()
         val sound = if (success) R.raw.game_win else R.raw.game_lose
-        sounds = UiSoundPool(requireContext(), sound, R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, sound, R.raw.key_press)
         soundTriggered = soundTriggered || savedInstanceState?.getBoolean("equationsResultSound") == true
         if (!soundTriggered) { soundTriggered = true; sounds?.play(sound) }
         view.findViewById<TextView>(R.id.equations_result_level).setText(levelLabel(level))

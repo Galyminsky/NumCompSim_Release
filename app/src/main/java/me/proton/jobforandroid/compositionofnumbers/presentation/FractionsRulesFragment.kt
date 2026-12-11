@@ -39,7 +39,7 @@ class FractionsRulesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         bindExistingLogoNavigation(view, R.id.fractionsRulesFragment) { sounds?.play(R.raw.key_press) }
-        sounds = UiSoundPool(requireContext(), R.raw.key_press)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press)
     }
 
     override fun onDestroyView() {

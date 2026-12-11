@@ -113,4 +113,37 @@ class AppSettingsStoreTest {
         assertFalse(nextOwner.isTimerEnabled())
         assertTrue(nextOwner.hasExplicitLanguageChoice())
     }
+
+    @Test fun failedTimerCommitReportsFailureAndCanBeRetriedWithoutChangingOtherKeys() {
+        val disk = Disk()
+        val settings = AppSettingsStore(disk.preferences)
+        assertTrue(settings.setSoundEnabled(false))
+        assertTrue(settings.confirmLanguageChoice())
+        disk.commitSucceeds = false
+        assertFalse(settings.setTimerEnabled(false))
+        assertFalse(settings.isTimerEnabled())
+        assertFalse(settings.isSoundEnabled())
+        assertTrue(settings.hasExplicitLanguageChoice())
+        disk.commitSucceeds = true
+        assertTrue(settings.setTimerEnabled(false))
+        assertEquals(mapOf("sound_enabled" to false, "explicit_language_choice" to true,
+            "timerEnabled" to false), disk.values)
+    }
+
+    @Test fun failedLanguageConfirmationReportsFailureWithoutResettingSoundOrTimer() {
+        val disk = Disk()
+        val settings = AppSettingsStore(disk.preferences)
+        assertTrue(settings.setSoundEnabled(false))
+        assertTrue(settings.setTimerEnabled(false))
+        disk.commitSucceeds = false
+        assertFalse(settings.confirmLanguageChoice())
+        // A failed commit has still published its value in SharedPreferences memory.
+        assertTrue(settings.hasExplicitLanguageChoice())
+        assertFalse(settings.isSoundEnabled())
+        assertFalse(settings.isTimerEnabled())
+        disk.commitSucceeds = true
+        assertTrue(settings.confirmLanguageChoice())
+        assertEquals(mapOf("sound_enabled" to false, "timerEnabled" to false,
+            "explicit_language_choice" to true), disk.values)
+    }
 }

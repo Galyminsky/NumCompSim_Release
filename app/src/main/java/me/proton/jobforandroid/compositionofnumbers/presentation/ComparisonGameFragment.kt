@@ -75,7 +75,7 @@ class ComparisonGameFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sounds = UiSoundPool(requireContext(), R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
+        sounds = UiSoundPool(requireContext(), this, R.raw.key_press, R.raw.answer_correct, R.raw.answer_wrong)
         binding.ncsV2ComparisonGameBackButton.installButtonPressAnimation()
         val level = requireNotNull(BundleCompat.getSerializable(requireArguments(), LEVEL_ARGUMENT, ComparisonLevel::class.java))
         binding.ncsV2ComparisonGameTitle.setText(when (level) {

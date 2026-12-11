@@ -635,4 +635,20 @@
     <string name="ncs_v2_arithmetic_result_untimed_accuracy_target">Цель: %1$d%%</string>
     <string name="ncs_v2_sound_on_description">Звук включён. Выключить звук</string>
     <string name="ncs_v2_sound_off_description">Звук выключен. Включить звук</string>
+    <string name="ncs_v2_about_title">О приложении</string>
+    <string name="ncs_v2_about_brand">СчётЕнот</string>
+    <string name="ncs_v2_about_description">Математический тренажёр для школьников: устный счёт, сравнение, дроби и уравнения.</string>
+    <string name="ncs_v2_about_consultants">Педагогические консультанты</string>
+    <string name="ncs_v2_about_teacher_first_name">Швагерус Мария Александровна</string>
+    <string name="ncs_v2_about_teacher_first_role">Учитель начальных классов</string>
+    <string name="ncs_v2_about_teacher_first_contribution">Методические консультации по учебным заданиям.</string>
+    <string name="ncs_v2_about_teacher_second_name">Сейтказина Динара Кайратовна</string>
+    <string name="ncs_v2_about_teacher_second_role">Учитель казахского языка</string>
+    <string name="ncs_v2_about_teacher_second_contribution">Консультации по казахской локализации.</string>
+    <string name="ncs_v2_about_development">Разработка</string>
+    <string name="ncs_v2_about_developer">GALYAMINSKY</string>
+    <string name="ncs_v2_about_version">Версия %1$s</string>
+    <string name="ncs_v2_about_subtitle">Математика для детей</string>
+    <string name="ncs_v2_logo_return_to_hub">Вернуться на главный хаб</string>
+    <string name="ncs_v2_logo_open_welcome">Открыть экран приветствия</string>
 </resources>
